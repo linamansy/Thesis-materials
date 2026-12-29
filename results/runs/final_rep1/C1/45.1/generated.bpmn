@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_Shop" name="E-Shop system" processRef="Process_Shop"/>
+    <bpmn:participant id="Participant_Bank" name="Bank" processRef="Process_Bank"/>
+    <bpmn:messageFlow id="Message_Login" sourceRef="Customer_LoginRequest" targetRef="Shop_LoginStart" name="Login request"/>
+    <bpmn:messageFlow id="Message_LoginResult" sourceRef="Shop_LoginResult" targetRef="Customer_LoginConfirmation" name="Login confirmation"/>
+    <bpmn:messageFlow id="Message_Order" sourceRef="Customer_OrderRequest" targetRef="Shop_OrderReceived" name="Order"/>
+    <bpmn:messageFlow id="Message_Cancel" sourceRef="Customer_CancelRequest" targetRef="Shop_CancelReceived" name="Cancel"/>
+    <bpmn:messageFlow id="Message_PaymentData" sourceRef="Customer_PaymentData" targetRef="Shop_PaymentDataReceived" name="Payment data"/>
+    <bpmn:messageFlow id="Message_BankRequest" sourceRef="Shop_BankRequest" targetRef="Bank_PaymentRequest" name="Payment request"/>
+    <bpmn:messageFlow id="Message_BankConfirmation" sourceRef="Bank_Confirmation" targetRef="Shop_BankConfirmationReceived" name="Bank confirmation"/>
+    <bpmn:messageFlow id="Message_CustomerConfirmation" sourceRef="Shop_CustomerConfirmation" targetRef="Customer_BankConfirmation" name="Payment confirmation"/>
+    <bpmn:messageFlow id="Message_Address" sourceRef="Customer_AddressData" targetRef="Shop_AddressReceived" name="Shipping and billing address"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" name="Ordering in an Online Shop" isExecutable="false">
+    <bpmn:startEvent id="Customer_Start" name="Start">
+      <bpmn:outgoing>Customer_F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Customer_Login" name="Log in">
+      <bpmn:incoming>Customer_F1</bpmn:incoming>
+      <bpmn:outgoing>Customer_F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Customer_LoginRequest" name="Send login request">
+      <bpmn:incoming>Customer_F2</bpmn:incoming>
+      <bpmn:outgoing>Customer_F3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Customer_LoginConfirmation" name="Wait for login confirmation">
+      <bpmn:incoming>Customer_F3</bpmn:incoming>
+      <bpmn:outgoing>Customer_F4</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Customer_LoginOK" name="Login successful?">
+      <bpmn:incoming>Customer_F4</bpmn:incoming>
+      <bpmn:outgoing>Customer_F5</bpmn:outgoing>
+      <bpmn:outgoing>Customer_F6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Customer_SelectProduct" name="Select a product">
+      <bpmn:incoming>Customer_F5</bpmn:incoming>
+      <bpmn:incoming>Customer_F11</bpmn:incoming>
+      <bpmn:outgoing>Customer_F7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Customer_AddToCart" name="Add product to cart">
+      <bpmn:incoming>Customer_F7</bpmn:incoming>
+      <bpmn:outgoing>Customer_F8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Customer_SaveProduct" name="Save product">
+      <bpmn:incoming>Customer_F8</bpmn:incoming>
+      <bpmn:outgoing>Customer_F9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Customer_AllSelected" name="All products selected?">
+      <bpmn:incoming>Customer_F9</bpmn:incoming>
+      <bpmn:outgoing>Customer_F10</bpmn:outgoing>
+      <bpmn:outgoing>Customer_F11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Customer_FinishOrder" name="Finish order">
+      <bpmn:incoming>Customer_F10</bpmn:incoming>
+      <bpmn:outgoing>Customer_F12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Customer_OrderRequest" name="Send order">
+      <bpmn:incoming>Customer_F12</bpmn:incoming>
+      <bpmn:outgoing>Customer_F13</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:parallelGateway id="Customer_ParallelSplit" gatewayDirection="Diverging">
+      <bpmn:incoming>Customer_F13</bpmn:incoming>
+      <bpmn:outgoing>Customer_F14</bpmn:outgoing>
+      <bpmn:outgoing>Customer_F18</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Customer_EnterPayment" name="Enter payment data">
+      <bpmn:incoming>Customer_F14</bpmn:incoming>
+      <bpmn:outgoing>Customer_F15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Customer_PaymentData" name="Send payment data">
+      <bpmn:incoming>Customer_F15</bpmn:incoming>
+      <bpmn:outgoing>Customer_F16</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Customer_BankConfirmation" name="Wait for bank confirmation">
+      <bpmn:incoming>Customer_F16</bpmn:incoming>
+      <bpmn:outgoing>Customer_F17</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Customer_EnterShippingAddress" name="Enter shipping address">
+      <bpmn:incoming>Customer_F18</bpmn:incoming>
+      <bpmn:outgoing>Customer_F19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Customer_BillingEqual" name="Billing address same as shipping?">
+      <bpmn:incoming>Customer_F19</bpmn:incoming>
+      <bpmn:outgoing>Customer_F20</bpmn:outgoing>
+      <bpmn:outgoing>Customer_F21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Customer_EnterBillingAddress" name="Enter independent billing address">
+      <bpmn:incoming>Customer_F21</bpmn:incoming>
+      <bpmn:outgoing>Customer_F22</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Customer_AddressMerge" gatewayDirection="Converging">
+      <bpmn:incoming>Customer_F20</bpmn:incoming>
+      <bpmn:incoming>Customer_F22</bpmn:incoming>
+      <bpmn:outgoing>Customer_F23</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="Customer_AddressData" name="Send address">
+      <bpmn:incoming>Customer_F23</bpmn:incoming>
+      <bpmn:outgoing>Customer_F24</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:parallelGateway id="Customer_ParallelJoin" gatewayDirection="Converging">
+      <bpmn:incoming>Customer_F17</bpmn:incoming>
+      <bpmn:incoming>Customer_F24</bpmn:incoming>
+      <bpmn:outgoing>Customer_F25</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:intermediateThrowEvent id="Customer_CancelRequest" name="Cancel shopping">
+      <bpmn:incoming>Customer_F6</bpmn:incoming>
+      <bpmn:outgoing>Customer_F26</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:exclusiveGateway id="Customer_EndMerge" gatewayDirection="Converging">
+      <bpmn:incoming>Customer_F25</bpmn:incoming>
+      <bpmn:incoming>Customer_F26</bpmn:incoming>
+      <bpmn:outgoing>Customer_F27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Customer_End" name="Shopping experience ends">
+      <bpmn:incoming>Customer_F27</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Customer_F1" sourceRef="Customer_Start" targetRef="Customer_Login"/>
+    <bpmn:sequenceFlow id="Customer_F2" sourceRef="Customer_Login" targetRef="Customer_LoginRequest"/>
+    <bpmn:sequenceFlow id="Customer_F3" sourceRef="Customer_LoginRequest" targetRef="Customer_LoginConfirmation"/>
+    <bpmn:sequenceFlow id="Customer_F4" sourceRef="Customer_LoginConfirmation" targetRef="Customer_LoginOK"/>
+    <bpmn:sequenceFlow id="Customer_F5" name="Yes" sourceRef="Customer_LoginOK" targetRef="Customer_SelectProduct"/>
+    <bpmn:sequenceFlow id="Customer_F6" name="No" sourceRef="Customer_LoginOK" targetRef="Customer_CancelRequest"/>
+    <bpmn:sequenceFlow id="Customer_F7" sourceRef="Customer_SelectProduct" targetRef="Customer_AddToCart"/>
+    <bpmn:sequenceFlow id="Customer_F8" sourceRef="Customer_AddToCart" targetRef="Customer_SaveProduct"/>
+    <bpmn:sequenceFlow id="Customer_F9" sourceRef="Customer_SaveProduct" targetRef="Customer_AllSelected"/>
+    <bpmn:sequenceFlow id="Customer_F10" name="Yes" sourceRef="Customer_AllSelected" targetRef="Customer_FinishOrder"/>
+    <bpmn:sequenceFlow id="Customer_F11" name="No" sourceRef="Customer_AllSelected" targetRef="Customer_SelectProduct"/>
+    <bpmn:sequenceFlow id="Customer_F12" sourceRef="Customer_FinishOrder" targetRef="Customer_OrderRequest"/>
+    <bpmn:sequenceFlow id="Customer_F13" sourceRef="Customer_OrderRequest" targetRef="Customer_ParallelSplit"/>
+    <bpmn:sequenceFlow id="Customer_F14" sourceRef="Customer_ParallelSplit" targetRef="Customer_EnterPayment"/>
+    <bpmn:sequenceFlow id="Customer_F15" sourceRef="Customer_EnterPayment" targetRef="Customer_PaymentData"/>
+    <bpmn:sequenceFlow id="Customer_F16" sourceRef="Customer_PaymentData" targetRef="Customer_BankConfirmation"/>
+    <bpmn:sequenceFlow id="Customer_F17" sourceRef="Customer_BankConfirmation" targetRef="Customer_ParallelJoin"/>
+    <bpmn:sequenceFlow id="Customer_F18" sourceRef="Customer_ParallelSplit" targetRef="Customer_EnterShippingAddress"/>
+    <bpmn:sequenceFlow id="Customer_F19" sourceRef="Customer_EnterShippingAddress" targetRef="Customer_BillingEqual"/>
+    <bpmn:sequenceFlow id="Customer_F20" name="Yes" sourceRef="Customer_BillingEqual" targetRef="Customer_AddressMerge"/>
+    <bpmn:sequenceFlow id="Customer_F21" name="No" sourceRef="Customer_BillingEqual" targetRef="Customer_EnterBillingAddress"/>
+    <bpmn:sequenceFlow id="Customer_F22" sourceRef="Customer_EnterBillingAddress" targetRef="Customer_AddressMerge"/>
+    <bpmn:sequenceFlow id="Customer_F23" sourceRef="Customer_AddressMerge" targetRef="Customer_AddressData"/>
+    <bpmn:sequenceFlow id="Customer_F24" sourceRef="Customer_AddressData" targetRef="Customer_ParallelJoin"/>
+    <bpmn:sequenceFlow id="Customer_F25" sourceRef="Customer_ParallelJoin" targetRef="Customer_EndMerge"/>
+    <bpmn:sequenceFlow id="Customer_F26" sourceRef="Customer_CancelRequest" targetRef="Customer_EndMerge"/>
+    <bpmn:sequenceFlow id="Customer_F27" sourceRef="Customer_EndMerge" targetRef="Customer_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Shop" name="E-Shop system" isExecutable="false">
+    <bpmn:startEvent id="Shop_LoginStart" name="Login request received">
+      <bpmn:outgoing>Shop_F1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Shop_CheckCredentials" name="Check credentials">
+      <bpmn:incoming>Shop_F1</bpmn:incoming>
+      <bpmn:outgoing>Shop_F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Shop_LoginResult" name="Send login confirmation">
+      <bpmn:incoming>Shop_F2</bpmn:incoming>
+      <bpmn:outgoing>Shop_F3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:eventBasedGateway id="Shop_WaitForCustomer" name="Wait for order or cancellation">
+      <bpmn:incoming>Shop_F3</bpmn:incoming>
+      <bpmn:outgoing>Shop_F4</bpmn:outgoing>
+      <bpmn:outgoing>Shop_F5</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Shop_OrderReceived" name="Order received">
+      <bpmn:incoming>Shop_F4</bpmn:incoming>
+      <bpmn:outgoing>Shop_F6</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Shop_CancelReceived" name="Cancellation received">
+      <bpmn:incoming>Shop_F5</bpmn:incoming>
+      <bpmn:outgoing>Shop_F18</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Shop_AddGiftWrapping" name="Add paid gift wrapping (preselected)">
+      <bpmn:incoming>Shop_F6</bpmn:incoming>
+      <bpmn:outgoing>Shop_F7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Shop_PreparationSplit" gatewayDirection="Diverging">
+      <bpmn:incoming>Shop_F7</bpmn:incoming>
+      <bpmn:outgoing>Shop_F8</bpmn:outgoing>
+      <bpmn:outgoing>Shop_F12</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Shop_PreparePayment" name="Prepare payment">
+      <bpmn:incoming>Shop_F8</bpmn:incoming>
+      <bpmn:outgoing>Shop_F9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Shop_PaymentDataReceived" name="Payment data received">
+      <bpmn:incoming>Shop_F9</bpmn:incoming>
+      <bpmn:outgoing>Shop_F10</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Shop_BankRequest" name="Request bank confirmation">
+      <bpmn:incoming>Shop_F10</bpmn:incoming>
+      <bpmn:outgoing>Shop_F11</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Shop_BankConfirmationReceived" name="Bank confirmation received">
+      <bpmn:incoming>Shop_F11</bpmn:incoming>
+      <bpmn:outgoing>Shop_F19</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Shop_CustomerConfirmation" name="Forward payment confirmation">
+      <bpmn:incoming>Shop_F19</bpmn:incoming>
+      <bpmn:outgoing>Shop_F20</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Shop_PrepareShipment" name="Prepare shipment">
+      <bpmn:incoming>Shop_F12</bpmn:incoming>
+      <bpmn:outgoing>Shop_F13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Shop_AddressReceived" name="Address received">
+      <bpmn:incoming>Shop_F13</bpmn:incoming>
+      <bpmn:outgoing>Shop_F14</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:parallelGateway id="Shop_PreparationJoin" gatewayDirection="Converging">
+      <bpmn:incoming>Shop_F20</bpmn:incoming>
+      <bpmn:incoming>Shop_F14</bpmn:incoming>
+      <bpmn:outgoing>Shop_F15</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Shop_FinishOrder" name="Finish order">
+      <bpmn:incoming>Shop_F15</bpmn:incoming>
+      <bpmn:outgoing>Shop_F16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Shop_EndMerge" gatewayDirection="Converging">
+      <bpmn:incoming>Shop_F16</bpmn:incoming>
+      <bpmn:incoming>Shop_F18</bpmn:incoming>
+      <bpmn:outgoing>Shop_F17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Shop_End" name="Process ends">
+      <bpmn:incoming>Shop_F17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Shop_F1" sourceRef="Shop_LoginStart" targetRef="Shop_CheckCredentials"/>
+    <bpmn:sequenceFlow id="Shop_F2" sourceRef="Shop_CheckCredentials" targetRef="Shop_LoginResult"/>
+    <bpmn:sequenceFlow id="Shop_F3" sourceRef="Shop_LoginResult" targetRef="Shop_WaitForCustomer"/>
+    <bpmn:sequenceFlow id="Shop_F4" sourceRef="Shop_WaitForCustomer" targetRef="Shop_OrderReceived"/>
+    <bpmn:sequenceFlow id="Shop_F5" sourceRef="Shop_WaitForCustomer" targetRef="Shop_CancelReceived"/>
+    <bpmn:sequenceFlow id="Shop_F6" sourceRef="Shop_OrderReceived" targetRef="Shop_AddGiftWrapping"/>
+    <bpmn:sequenceFlow id="Shop_F7" sourceRef="Shop_AddGiftWrapping" targetRef="Shop_PreparationSplit"/>
+    <bpmn:sequenceFlow id="Shop_F8" sourceRef="Shop_PreparationSplit" targetRef="Shop_PreparePayment"/>
+    <bpmn:sequenceFlow id="Shop_F9" sourceRef="Shop_PreparePayment" targetRef="Shop_PaymentDataReceived"/>
+    <bpmn:sequenceFlow id="Shop_F10" sourceRef="Shop_PaymentDataReceived" targetRef="Shop_BankRequest"/>
+    <bpmn:sequenceFlow id="Shop_F11" sourceRef="Shop_BankRequest" targetRef="Shop_BankConfirmationReceived"/>
+    <bpmn:sequenceFlow id="Shop_F12" sourceRef="Shop_PreparationSplit" targetRef="Shop_PrepareShipment"/>
+    <bpmn:sequenceFlow id="Shop_F13" sourceRef="Shop_PrepareShipment" targetRef="Shop_AddressReceived"/>
+    <bpmn:sequenceFlow id="Shop_F14" sourceRef="Shop_AddressReceived" targetRef="Shop_PreparationJoin"/>
+    <bpmn:sequenceFlow id="Shop_F15" sourceRef="Shop_PreparationJoin" targetRef="Shop_FinishOrder"/>
+    <bpmn:sequenceFlow id="Shop_F16" sourceRef="Shop_FinishOrder" targetRef="Shop_EndMerge"/>
+    <bpmn:sequenceFlow id="Shop_F17" sourceRef="Shop_EndMerge" targetRef="Shop_End"/>
+    <bpmn:sequenceFlow id="Shop_F18" sourceRef="Shop_CancelReceived" targetRef="Shop_EndMerge"/>
+    <bpmn:sequenceFlow id="Shop_F19" sourceRef="Shop_BankConfirmationReceived" targetRef="Shop_CustomerConfirmation"/>
+    <bpmn:sequenceFlow id="Shop_F20" sourceRef="Shop_CustomerConfirmation" targetRef="Shop_PreparationJoin"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Bank" name="Bank" isExecutable="false">
+    <bpmn:startEvent id="Bank_PaymentRequest" name="Payment request received">
+      <bpmn:outgoing>Bank_F1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Bank_VerifyPayment" name="Verify payment">
+      <bpmn:incoming>Bank_F1</bpmn:incoming>
+      <bpmn:outgoing>Bank_F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Bank_Confirmation" name="Send payment confirmation">
+      <bpmn:incoming>Bank_F2</bpmn:incoming>
+      <bpmn:outgoing>Bank_F3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Bank_End" name="Process ends">
+      <bpmn:incoming>Bank_F3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Bank_F1" sourceRef="Bank_PaymentRequest" targetRef="Bank_VerifyPayment"/>
+    <bpmn:sequenceFlow id="Bank_F2" sourceRef="Bank_VerifyPayment" targetRef="Bank_Confirmation"/>
+    <bpmn:sequenceFlow id="Bank_F3" sourceRef="Bank_Confirmation" targetRef="Bank_End"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <omgdc:Bounds x="80" y="80" width="1900" height="390"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Shop_di" bpmnElement="Participant_Shop" isHorizontal="true">
+        <omgdc:Bounds x="80" y="550" width="1900" height="330"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Bank_di" bpmnElement="Participant_Bank" isHorizontal="true">
+        <omgdc:Bounds x="80" y="960" width="1900" height="180"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Customer_Start_di" bpmnElement="Customer_Start"><omgdc:Bounds x="110" y="210" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Login_di" bpmnElement="Customer_Login"><omgdc:Bounds x="180" y="188" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_LoginRequest_di" bpmnElement="Customer_LoginRequest"><omgdc:Bounds x="320" y="210" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_LoginConfirmation_di" bpmnElement="Customer_LoginConfirmation"><omgdc:Bounds x="390" y="210" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_LoginOK_di" bpmnElement="Customer_LoginOK" isMarkerVisible="true"><omgdc:Bounds x="460" y="203" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_SelectProduct_di" bpmnElement="Customer_SelectProduct"><omgdc:Bounds x="540" y="188" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_AddToCart_di" bpmnElement="Customer_AddToCart"><omgdc:Bounds x="680" y="188" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_SaveProduct_di" bpmnElement="Customer_SaveProduct"><omgdc:Bounds x="820" y="188" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_AllSelected_di" bpmnElement="Customer_AllSelected" isMarkerVisible="true"><omgdc:Bounds x="960" y="203" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_FinishOrder_di" bpmnElement="Customer_FinishOrder"><omgdc:Bounds x="1050" y="188" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_OrderRequest_di" bpmnElement="Customer_OrderRequest"><omgdc:Bounds x="1180" y="210" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ParallelSplit_di" bpmnElement="Customer_ParallelSplit" isMarkerVisible="true"><omgdc:Bounds x="1250" y="203" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_EnterPayment_di" bpmnElement="Customer_EnterPayment"><omgdc:Bounds x="1330" y="125" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_PaymentData_di" bpmnElement="Customer_PaymentData"><omgdc:Bounds x="1460" y="147" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_BankConfirmation_di" bpmnElement="Customer_BankConfirmation"><omgdc:Bounds x="1540" y="147" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_EnterShippingAddress_di" bpmnElement="Customer_EnterShippingAddress"><omgdc:Bounds x="1330" y="275" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_BillingEqual_di" bpmnElement="Customer_BillingEqual" isMarkerVisible="true"><omgdc:Bounds x="1455" y="290" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_EnterBillingAddress_di" bpmnElement="Customer_EnterBillingAddress"><omgdc:Bounds x="1535" y="355" width="110" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_AddressMerge_di" bpmnElement="Customer_AddressMerge" isMarkerVisible="true"><omgdc:Bounds x="1680" y="290" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_AddressData_di" bpmnElement="Customer_AddressData"><omgdc:Bounds x="1760" y="297" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ParallelJoin_di" bpmnElement="Customer_ParallelJoin" isMarkerVisible="true"><omgdc:Bounds x="1640" y="203" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_CancelRequest_di" bpmnElement="Customer_CancelRequest"><omgdc:Bounds x="540" y="365" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_EndMerge_di" bpmnElement="Customer_EndMerge" isMarkerVisible="true"><omgdc:Bounds x="1820" y="203" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_End_di" bpmnElement="Customer_End"><omgdc:Bounds x="1900" y="210" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shop_LoginStart_di" bpmnElement="Shop_LoginStart"><omgdc:Bounds x="110" y="630" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_CheckCredentials_di" bpmnElement="Shop_CheckCredentials"><omgdc:Bounds x="180" y="608" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_LoginResult_di" bpmnElement="Shop_LoginResult"><omgdc:Bounds x="320" y="630" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_WaitForCustomer_di" bpmnElement="Shop_WaitForCustomer"><omgdc:Bounds x="400" y="623" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_OrderReceived_di" bpmnElement="Shop_OrderReceived"><omgdc:Bounds x="490" y="585" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_CancelReceived_di" bpmnElement="Shop_CancelReceived"><omgdc:Bounds x="490" y="700" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_AddGiftWrapping_di" bpmnElement="Shop_AddGiftWrapping"><omgdc:Bounds x="560" y="563" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_PreparationSplit_di" bpmnElement="Shop_PreparationSplit" isMarkerVisible="true"><omgdc:Bounds x="720" y="608" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_PreparePayment_di" bpmnElement="Shop_PreparePayment"><omgdc:Bounds x="800" y="565" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_PaymentDataReceived_di" bpmnElement="Shop_PaymentDataReceived"><omgdc:Bounds x="930" y="587" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_BankRequest_di" bpmnElement="Shop_BankRequest"><omgdc:Bounds x="1000" y="587" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_BankConfirmationReceived_di" bpmnElement="Shop_BankConfirmationReceived"><omgdc:Bounds x="1080" y="587" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_CustomerConfirmation_di" bpmnElement="Shop_CustomerConfirmation"><omgdc:Bounds x="1160" y="587" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_PrepareShipment_di" bpmnElement="Shop_PrepareShipment"><omgdc:Bounds x="800" y="710" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_AddressReceived_di" bpmnElement="Shop_AddressReceived"><omgdc:Bounds x="930" y="732" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_PreparationJoin_di" bpmnElement="Shop_PreparationJoin" isMarkerVisible="true"><omgdc:Bounds x="1260" y="648" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_FinishOrder_di" bpmnElement="Shop_FinishOrder"><omgdc:Bounds x="1370" y="633" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_EndMerge_di" bpmnElement="Shop_EndMerge" isMarkerVisible="true"><omgdc:Bounds x="1600" y="648" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_End_di" bpmnElement="Shop_End"><omgdc:Bounds x="1710" y="655" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Bank_PaymentRequest_di" bpmnElement="Bank_PaymentRequest"><omgdc:Bounds x="250" y="1030" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_VerifyPayment_di" bpmnElement="Bank_VerifyPayment"><omgdc:Bounds x="360" y="1008" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_Confirmation_di" bpmnElement="Bank_Confirmation"><omgdc:Bounds x="520" y="1030" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_End_di" bpmnElement="Bank_End"><omgdc:Bounds x="620" y="1030" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Customer_F1_di" bpmnElement="Customer_F1"><omgdi:waypoint x="146" y="228"/><omgdi:waypoint x="180" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F2_di" bpmnElement="Customer_F2"><omgdi:waypoint x="280" y="228"/><omgdi:waypoint x="320" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F3_di" bpmnElement="Customer_F3"><omgdi:waypoint x="356" y="228"/><omgdi:waypoint x="390" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F4_di" bpmnElement="Customer_F4"><omgdi:waypoint x="426" y="228"/><omgdi:waypoint x="460" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F5_di" bpmnElement="Customer_F5"><omgdi:waypoint x="510" y="228"/><omgdi:waypoint x="540" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F6_di" bpmnElement="Customer_F6"><omgdi:waypoint x="485" y="253"/><omgdi:waypoint x="485" y="383"/><omgdi:waypoint x="540" y="383"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F7_di" bpmnElement="Customer_F7"><omgdi:waypoint x="640" y="228"/><omgdi:waypoint x="680" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F8_di" bpmnElement="Customer_F8"><omgdi:waypoint x="780" y="228"/><omgdi:waypoint x="820" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F9_di" bpmnElement="Customer_F9"><omgdi:waypoint x="920" y="228"/><omgdi:waypoint x="960" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F10_di" bpmnElement="Customer_F10"><omgdi:waypoint x="1010" y="228"/><omgdi:waypoint x="1050" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F11_di" bpmnElement="Customer_F11"><omgdi:waypoint x="985" y="253"/><omgdi:waypoint x="985" y="285"/><omgdi:waypoint x="590" y="285"/><omgdi:waypoint x="590" y="268"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F12_di" bpmnElement="Customer_F12"><omgdi:waypoint x="1150" y="228"/><omgdi:waypoint x="1180" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F13_di" bpmnElement="Customer_F13"><omgdi:waypoint x="1216" y="228"/><omgdi:waypoint x="1250" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F14_di" bpmnElement="Customer_F14"><omgdi:waypoint x="1275" y="203"/><omgdi:waypoint x="1275" y="165"/><omgdi:waypoint x="1330" y="165"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F15_di" bpmnElement="Customer_F15"><omgdi:waypoint x="1430" y="165"/><omgdi:waypoint x="1460" y="165"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F16_di" bpmnElement="Customer_F16"><omgdi:waypoint x="1496" y="165"/><omgdi:waypoint x="1540" y="165"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F17_di" bpmnElement="Customer_F17"><omgdi:waypoint x="1576" y="165"/><omgdi:waypoint x="1665" y="165"/><omgdi:waypoint x="1665" y="203"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F18_di" bpmnElement="Customer_F18"><omgdi:waypoint x="1275" y="253"/><omgdi:waypoint x="1275" y="315"/><omgdi:waypoint x="1330" y="315"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F19_di" bpmnElement="Customer_F19"><omgdi:waypoint x="1430" y="315"/><omgdi:waypoint x="1455" y="315"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F20_di" bpmnElement="Customer_F20"><omgdi:waypoint x="1505" y="315"/><omgdi:waypoint x="1680" y="315"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F21_di" bpmnElement="Customer_F21"><omgdi:waypoint x="1480" y="340"/><omgdi:waypoint x="1480" y="395"/><omgdi:waypoint x="1535" y="395"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F22_di" bpmnElement="Customer_F22"><omgdi:waypoint x="1645" y="395"/><omgdi:waypoint x="1705" y="395"/><omgdi:waypoint x="1705" y="340"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F23_di" bpmnElement="Customer_F23"><omgdi:waypoint x="1730" y="315"/><omgdi:waypoint x="1760" y="315"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F24_di" bpmnElement="Customer_F24"><omgdi:waypoint x="1796" y="315"/><omgdi:waypoint x="1805" y="315"/><omgdi:waypoint x="1805" y="228"/><omgdi:waypoint x="1690" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F25_di" bpmnElement="Customer_F25"><omgdi:waypoint x="1690" y="228"/><omgdi:waypoint x="1820" y="228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F26_di" bpmnElement="Customer_F26"><omgdi:waypoint x="576" y="383"/><omgdi:waypoint x="1845" y="383"/><omgdi:waypoint x="1845" y="253"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F27_di" bpmnElement="Customer_F27"><omgdi:waypoint x="1870" y="228"/><omgdi:waypoint x="1900" y="228"/></bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Shop_F1_di" bpmnElement="Shop_F1"><omgdi:waypoint x="146" y="648"/><omgdi:waypoint x="180" y="648"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F2_di" bpmnElement="Shop_F2"><omgdi:waypoint x="280" y="648"/><omgdi:waypoint x="320" y="648"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F3_di" bpmnElement="Shop_F3"><omgdi:waypoint x="356" y="648"/><omgdi:waypoint x="400" y="648"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F4_di" bpmnElement="Shop_F4"><omgdi:waypoint x="450" y="648"/><omgdi:waypoint x="470" y="648"/><omgdi:waypoint x="470" y="603"/><omgdi:waypoint x="490" y="603"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F5_di" bpmnElement="Shop_F5"><omgdi:waypoint x="425" y="673"/><omgdi:waypoint x="425" y="718"/><omgdi:waypoint x="490" y="718"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F6_di" bpmnElement="Shop_F6"><omgdi:waypoint x="526" y="603"/><omgdi:waypoint x="560" y="603"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F7_di" bpmnElement="Shop_F7"><omgdi:waypoint x="680" y="603"/><omgdi:waypoint x="700" y="603"/><omgdi:waypoint x="700" y="633"/><omgdi:waypoint x="720" y="633"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F8_di" bpmnElement="Shop_F8"><omgdi:waypoint x="770" y="633"/><omgdi:waypoint x="780" y="633"/><omgdi:waypoint x="780" y="605"/><omgdi:waypoint x="800" y="605"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F9_di" bpmnElement="Shop_F9"><omgdi:waypoint x="900" y="605"/><omgdi:waypoint x="930" y="605"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F10_di" bpmnElement="Shop_F10"><omgdi:waypoint x="966" y="605"/><omgdi:waypoint x="1000" y="605"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F11_di" bpmnElement="Shop_F11"><omgdi:waypoint x="1036" y="605"/><omgdi:waypoint x="1080" y="605"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F12_di" bpmnElement="Shop_F12"><omgdi:waypoint x="745" y="658"/><omgdi:waypoint x="745" y="750"/><omgdi:waypoint x="800" y="750"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F13_di" bpmnElement="Shop_F13"><omgdi:waypoint x="900" y="750"/><omgdi:waypoint x="930" y="750"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F14_di" bpmnElement="Shop_F14"><omgdi:waypoint x="966" y="750"/><omgdi:waypoint x="1285" y="750"/><omgdi:waypoint x="1285" y="698"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F15_di" bpmnElement="Shop_F15"><omgdi:waypoint x="1310" y="673"/><omgdi:waypoint x="1370" y="673"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F16_di" bpmnElement="Shop_F16"><omgdi:waypoint x="1470" y="673"/><omgdi:waypoint x="1600" y="673"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F17_di" bpmnElement="Shop_F17"><omgdi:waypoint x="1650" y="673"/><omgdi:waypoint x="1710" y="673"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F18_di" bpmnElement="Shop_F18"><omgdi:waypoint x="526" y="718"/><omgdi:waypoint x="1625" y="718"/><omgdi:waypoint x="1625" y="698"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F19_di" bpmnElement="Shop_F19"><omgdi:waypoint x="1116" y="605"/><omgdi:waypoint x="1160" y="605"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F20_di" bpmnElement="Shop_F20"><omgdi:waypoint x="1196" y="605"/><omgdi:waypoint x="1285" y="605"/><omgdi:waypoint x="1285" y="648"/></bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Bank_F1_di" bpmnElement="Bank_F1"><omgdi:waypoint x="286" y="1048"/><omgdi:waypoint x="360" y="1048"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_F2_di" bpmnElement="Bank_F2"><omgdi:waypoint x="460" y="1048"/><omgdi:waypoint x="520" y="1048"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_F3_di" bpmnElement="Bank_F3"><omgdi:waypoint x="556" y="1048"/><omgdi:waypoint x="620" y="1048"/></bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Message_Login_di" bpmnElement="Message_Login"><omgdi:waypoint x="338" y="210"/><omgdi:waypoint x="338" y="520"/><omgdi:waypoint x="128" y="520"/><omgdi:waypoint x="128" y="630"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_LoginResult_di" bpmnElement="Message_LoginResult"><omgdi:waypoint x="338" y="630"/><omgdi:waypoint x="338" y="485"/><omgdi:waypoint x="408" y="485"/><omgdi:waypoint x="408" y="246"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Order_di" bpmnElement="Message_Order"><omgdi:waypoint x="1198" y="246"/><omgdi:waypoint x="1198" y="510"/><omgdi:waypoint x="508" y="510"/><omgdi:waypoint x="508" y="585"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Cancel_di" bpmnElement="Message_Cancel"><omgdi:waypoint x="558" y="401"/><omgdi:waypoint x="558" y="495"/><omgdi:waypoint x="508" y="495"/><omgdi:waypoint x="508" y="700"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_PaymentData_di" bpmnElement="Message_PaymentData"><omgdi:waypoint x="1478" y="183"/><omgdi:waypoint x="1478" y="520"/><omgdi:waypoint x="948" y="520"/><omgdi:waypoint x="948" y="587"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_BankRequest_di" bpmnElement="Message_BankRequest"><omgdi:waypoint x="1018" y="623"/><omgdi:waypoint x="1018" y="900"/><omgdi:waypoint x="268" y="900"/><omgdi:waypoint x="268" y="1030"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_BankConfirmation_di" bpmnElement="Message_BankConfirmation"><omgdi:waypoint x="538" y="1030"/><omgdi:waypoint x="538" y="920"/><omgdi:waypoint x="1098" y="920"/><omgdi:waypoint x="1098" y="623"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_CustomerConfirmation_di" bpmnElement="Message_CustomerConfirmation"><omgdi:waypoint x="1178" y="587"/><omgdi:waypoint x="1178" y="495"/><omgdi:waypoint x="1558" y="495"/><omgdi:waypoint x="1558" y="183"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Address_di" bpmnElement="Message_Address"><omgdi:waypoint x="1778" y="333"/><omgdi:waypoint x="1778" y="850"/><omgdi:waypoint x="948" y="850"/><omgdi:waypoint x="948" y="732"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

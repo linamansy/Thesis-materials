@@ -1,0 +1,736 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="http://bpmn.io/schema/bpmn">
+<bpmn:collaboration id="Collaboration_SalesProcess">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_Sales" name="Sales Staff / Customer Support" processRef="Process_Sales"/>
+    <bpmn:messageFlow id="Flow_Msg_Inquiry" name="Inquiry" sourceRef="Task_Customer_Inquire" targetRef="Start_Sales_Inquiry"/>
+    <bpmn:messageFlow id="Flow_Msg_Quote" name="Provide Quote" sourceRef="Task_Sales_Provide_Quote" targetRef="Task_Customer_Review_Quote"/>
+    <bpmn:messageFlow id="Flow_Msg_Approval" name="Approve Quote" sourceRef="Task_Customer_Review_Quote" targetRef="Task_Sales_Process_Order"/>
+    <bpmn:messageFlow id="Flow_Msg_Confirmation" name="Order Confirmation" sourceRef="Task_Sales_Record_Order" targetRef="End_Customer_Order_Placed"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer_Need" name="Need Product/Service"/>
+    <bpmn:task id="Task_Customer_Inquire" name="Inquire about Product/Service"/>
+    <bpmn:task id="Task_Customer_Select_Product" name="Select Product/Service"/>
+    <bpmn:task id="Task_Customer_Review_Quote" name="Review Quote"/>
+    <bpmn:endEvent id="End_Customer_Order_Placed" name="Order Confirmed"/>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_Customer_Need" targetRef="Task_Customer_Inquire"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="Task_Customer_Inquire" targetRef="Task_Customer_Select_Product"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="Task_Customer_Select_Product" targetRef="Task_Customer_Review_Quote"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="Task_Customer_Review_Quote" targetRef="End_Customer_Order_Placed"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Sales" isExecutable="false">
+    <bpmn:startEvent id="Start_Sales_Inquiry" name="Inquiry Received">
+      <bpmn:messageEventDefinition id="Med_Inquiry"/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Sales_Collect_Info" name="Collect Info &amp; Address Concerns"/>
+    <bpmn:exclusiveGateway id="Gateway_Interested" name="Interested?"/>
+    <bpmn:task id="Task_Sales_Guide_Selection" name="Guide Selection"/>
+    <bpmn:task id="Task_Sales_Provide_Quote" name="Provide Quote"/>
+    <bpmn:task id="Task_Sales_Process_Order" name="Process Order"/>
+    <bpmn:task id="Task_Sales_Record_Order" name="Record Order in System"/>
+    <bpmn:endEvent id="End_Sales_Done" name="Process Complete"/>
+    <bpmn:sequenceFlow id="S1" sourceRef="Start_Sales_Inquiry" targetRef="Task_Sales_Collect_Info"/>
+    <bpmn:sequenceFlow id="S2" sourceRef="Task_Sales_Collect_Info" targetRef="Gateway_Interested"/>
+    <bpmn:sequenceFlow id="S3" sourceRef="Gateway_Interested" targetRef="Task_Sales_Guide_Selection">
+      <bpmn:conditionExpression id="Cond_Yes">Yes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="S4" sourceRef="Task_Sales_Guide_Selection" targetRef="Task_Sales_Provide_Quote"/>
+    <bpmn:sequenceFlow id="S5" sourceRef="Task_Sales_Provide_Quote" targetRef="Task_Sales_Process_Order"/>
+    <bpmn:sequenceFlow id="S6" sourceRef="Task_Sales_Process_Order" targetRef="Task_Sales_Record_Order"/>
+    <bpmn:sequenceFlow id="S7" sourceRef="Task_Sales_Record_Order" targetRef="End_Sales_Done"/>
+    <bpmn:sequenceFlow id="S8" sourceRef="Gateway_Interested" targetRef="End_Sales_Done">
+      <bpmn:conditionExpression id="Cond_No">No</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+  
+    <bpmn:sequenceFlow id="auto_link_out_Gateway_Interested_to_Task_Sales_Guide_Selection" sourceRef="Gateway_Interested" targetRef="Task_Sales_Guide_Selection"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_SalesProcess">
+      <bpmndi:BPMNShape id="Participant_Customer_DI" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="800" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Sales_DI" bpmnElement="Participant_Sales" isHorizontal="true">
+        <dc:Bounds x="160" y="300" width="800" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Customer_Need_DI" bpmnElement="Start_Customer_Need">
+        <dc:Bounds x="210" y="140" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Customer_Inquire_DI" bpmnElement="Task_Customer_Inquire">
+        <dc:Bounds x="280" y="118" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Customer_Select_Product_DI" bpmnElement="Task_Customer_Select_Product">
+        <dc:Bounds x="420" y="118" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Customer_Review_Quote_DI" bpmnElement="Task_Customer_Review_Quote">
+        <dc:Bounds x="560" y="118" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Customer_Order_Placed_DI" bpmnElement="End_Customer_Order_Placed">
+        <dc:Bounds x="750" y="138" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Sales_Inquiry_DI" bpmnElement="Start_Sales_Inquiry">
+        <dc:Bounds x="210" y="360" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sales_Collect_Info_DI" bpmnElement="Task_Sales_Collect_Info">
+        <dc:Bounds x="280" y="338" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Interested_DI" bpmnElement="Gateway_Interested" isMarkerVisible="true">
+        <dc:Bounds x="410" y="353" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sales_Guide_Selection_DI" bpmnElement="Task_Sales_Guide_Selection">
+        <dc:Bounds x="490" y="338" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sales_Provide_Quote_DI" bpmnElement="Task_Sales_Provide_Quote">
+        <dc:Bounds x="620" y="338" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sales_Process_Order_DI" bpmnElement="Task_Sales_Process_Order">
+        <dc:Bounds x="750" y="338" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sales_Record_Order_DI" bpmnElement="Task_Sales_Record_Order">
+        <dc:Bounds x="880" y="338" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Sales_Done_DI" bpmnElement="End_Sales_Done">
+        <dc:Bounds x="980" y="360" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_DI" bpmnElement="F1">
+        <di:waypoint x="246" y="158"/>
+        <di:waypoint x="280" y="158"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_DI" bpmnElement="F2">
+        <di:waypoint x="380" y="158"/>
+        <di:waypoint x="420" y="158"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_DI" bpmnElement="F3">
+        <di:waypoint x="520" y="158"/>
+        <di:waypoint x="560" y="158"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_DI" bpmnElement="F4">
+        <di:waypoint x="660" y="158"/>
+        <di:waypoint x="750" y="158"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S1_DI" bpmnElement="S1">
+        <di:waypoint x="246" y="378"/>
+        <di:waypoint x="280" y="378"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S2_DI" bpmnElement="S2">
+        <di:waypoint x="380" y="378"/>
+        <di:waypoint x="410" y="378"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S3_DI" bpmnElement="S3">
+        <di:waypoint x="460" y="378"/>
+        <di:waypoint x="490" y="378"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S4_DI" bpmnElement="S4">
+        <di:waypoint x="590" y="378"/>
+        <di:waypoint x="620" y="378"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S5_DI" bpmnElement="S5">
+        <di:waypoint x="720" y="378"/>
+        <di:waypoint x="750" y="378"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S6_DI" bpmnElement="S6">
+        <di:waypoint x="850" y="378"/>
+        <di:waypoint x="880" y="378"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S7_DI" bpmnElement="S7">
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980" y="378"/>
+        <di:waypoint x="980"
+</bpmn:definitions>

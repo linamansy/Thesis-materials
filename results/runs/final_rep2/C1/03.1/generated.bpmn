@@ -1,0 +1,497 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Buyer_Pool" name="Company (Italy)" processRef="Buyer_Process"/>
+    <bpmn:participant id="Supplier_Pool" name="Supplier company" processRef="Supplier_Process"/>
+    <bpmn:messageFlow id="Message_Order" name="Purchase order" sourceRef="Buyer_OrderSent" targetRef="Supplier_Start"/>
+    <bpmn:messageFlow id="Message_Delivery" name="Ordered stock and delivery" sourceRef="Supplier_SendDelivery" targetRef="Buyer_DeliveryReceived"/>
+    <bpmn:messageFlow id="Message_Invoice" name="Bill with fixed payment due date" sourceRef="Supplier_SendInvoice" targetRef="Buyer_InvoiceReceived"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Buyer_Process" isExecutable="false">
+    <bpmn:laneSet id="Buyer_Lanes">
+      <bpmn:lane id="Procurement_Lane" name="Procurement team">
+        <bpmn:flowNodeRef>Buyer_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_Monitor</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_Threshold</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_ContinueMonitoring</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_EvaluateSuppliers</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_PlaceOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_OrderSent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_UpdateExpectedDate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_ParallelSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_InvoiceReceived</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_RecordDueDate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_WaitDueDate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_PaymentStatus</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_RecordOnTimePayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_PayOverdueBill</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_InvoiceMerge</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Warehouse_Lane" name="Warehouse and inventory system">
+        <bpmn:flowNodeRef>Buyer_DeliveryReceived</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_InspectStock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_RecordStock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_StoreStock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_UpdateInventory</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_ParallelJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buyer_End</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Buyer_Start" name="Start">
+      <bpmn:outgoing>Buyer_F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Buyer_Monitor" name="Monitor inventory levels">
+      <bpmn:incoming>Buyer_F1</bpmn:incoming>
+      <bpmn:incoming>Buyer_F5</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Buyer_Threshold" name="Stock at reorder threshold?">
+      <bpmn:incoming>Buyer_F2</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F3</bpmn:outgoing>
+      <bpmn:outgoing>Buyer_F4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Buyer_ContinueMonitoring" name="Continue monitoring">
+      <bpmn:incoming>Buyer_F4</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Buyer_EvaluateSuppliers" name="Evaluate cost, delivery time, and reliability">
+      <bpmn:incoming>Buyer_F3</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Buyer_PlaceOrder" name="Place purchase order">
+      <bpmn:incoming>Buyer_F6</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Buyer_OrderSent" name="Order sent">
+      <bpmn:incoming>Buyer_F7</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F8</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Buyer_UpdateExpectedDate" name="Update expected delivery date">
+      <bpmn:incoming>Buyer_F8</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Buyer_ParallelSplit">
+      <bpmn:incoming>Buyer_F9</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F10</bpmn:outgoing>
+      <bpmn:outgoing>Buyer_F19</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:intermediateCatchEvent id="Buyer_InvoiceReceived" name="Invoice received">
+      <bpmn:incoming>Buyer_F10</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F11</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Buyer_RecordDueDate" name="Record fixed payment due date">
+      <bpmn:incoming>Buyer_F11</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Buyer_WaitDueDate" name="Wait until invoice due date">
+      <bpmn:incoming>Buyer_F12</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F13</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">invoice.dueDate</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Buyer_PaymentStatus" name="Paid by due date?">
+      <bpmn:incoming>Buyer_F13</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F14</bpmn:outgoing>
+      <bpmn:outgoing>Buyer_F15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Buyer_RecordOnTimePayment" name="Record on-time settlement">
+      <bpmn:incoming>Buyer_F14</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Buyer_PayOverdueBill" name="Settle overdue bill (weeks late)">
+      <bpmn:incoming>Buyer_F15</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Buyer_InvoiceMerge">
+      <bpmn:incoming>Buyer_F16</bpmn:incoming>
+      <bpmn:incoming>Buyer_F17</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateCatchEvent id="Buyer_DeliveryReceived" name="Stock delivered">
+      <bpmn:incoming>Buyer_F19</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F20</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Buyer_InspectStock" name="Inspect stock quality">
+      <bpmn:incoming>Buyer_F20</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F21</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Buyer_RecordStock" name="Record received stock in system">
+      <bpmn:incoming>Buyer_F21</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F22</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Buyer_StoreStock" name="Place stock on shelves or in storage">
+      <bpmn:incoming>Buyer_F22</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F23</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Buyer_UpdateInventory" name="Update inventory levels after restock">
+      <bpmn:incoming>Buyer_F23</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F24</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Buyer_ParallelJoin">
+      <bpmn:incoming>Buyer_F18</bpmn:incoming>
+      <bpmn:incoming>Buyer_F24</bpmn:incoming>
+      <bpmn:outgoing>Buyer_F25</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="Buyer_End" name="Restock complete">
+      <bpmn:incoming>Buyer_F25</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Buyer_F1" sourceRef="Buyer_Start" targetRef="Buyer_Monitor"/>
+    <bpmn:sequenceFlow id="Buyer_F2" sourceRef="Buyer_Monitor" targetRef="Buyer_Threshold"/>
+    <bpmn:sequenceFlow id="Buyer_F3" name="Yes" sourceRef="Buyer_Threshold" targetRef="Buyer_EvaluateSuppliers"/>
+    <bpmn:sequenceFlow id="Buyer_F4" name="No" sourceRef="Buyer_Threshold" targetRef="Buyer_ContinueMonitoring"/>
+    <bpmn:sequenceFlow id="Buyer_F5" sourceRef="Buyer_ContinueMonitoring" targetRef="Buyer_Monitor"/>
+    <bpmn:sequenceFlow id="Buyer_F6" sourceRef="Buyer_EvaluateSuppliers" targetRef="Buyer_PlaceOrder"/>
+    <bpmn:sequenceFlow id="Buyer_F7" sourceRef="Buyer_PlaceOrder" targetRef="Buyer_OrderSent"/>
+    <bpmn:sequenceFlow id="Buyer_F8" sourceRef="Buyer_OrderSent" targetRef="Buyer_UpdateExpectedDate"/>
+    <bpmn:sequenceFlow id="Buyer_F9" sourceRef="Buyer_UpdateExpectedDate" targetRef="Buyer_ParallelSplit"/>
+    <bpmn:sequenceFlow id="Buyer_F10" sourceRef="Buyer_ParallelSplit" targetRef="Buyer_InvoiceReceived"/>
+    <bpmn:sequenceFlow id="Buyer_F11" sourceRef="Buyer_InvoiceReceived" targetRef="Buyer_RecordDueDate"/>
+    <bpmn:sequenceFlow id="Buyer_F12" sourceRef="Buyer_RecordDueDate" targetRef="Buyer_WaitDueDate"/>
+    <bpmn:sequenceFlow id="Buyer_F13" sourceRef="Buyer_WaitDueDate" targetRef="Buyer_PaymentStatus"/>
+    <bpmn:sequenceFlow id="Buyer_F14" name="Yes" sourceRef="Buyer_PaymentStatus" targetRef="Buyer_RecordOnTimePayment"/>
+    <bpmn:sequenceFlow id="Buyer_F15" name="No" sourceRef="Buyer_PaymentStatus" targetRef="Buyer_PayOverdueBill"/>
+    <bpmn:sequenceFlow id="Buyer_F16" sourceRef="Buyer_RecordOnTimePayment" targetRef="Buyer_InvoiceMerge"/>
+    <bpmn:sequenceFlow id="Buyer_F17" sourceRef="Buyer_PayOverdueBill" targetRef="Buyer_InvoiceMerge"/>
+    <bpmn:sequenceFlow id="Buyer_F18" sourceRef="Buyer_InvoiceMerge" targetRef="Buyer_ParallelJoin"/>
+    <bpmn:sequenceFlow id="Buyer_F19" sourceRef="Buyer_ParallelSplit" targetRef="Buyer_DeliveryReceived"/>
+    <bpmn:sequenceFlow id="Buyer_F20" sourceRef="Buyer_DeliveryReceived" targetRef="Buyer_InspectStock"/>
+    <bpmn:sequenceFlow id="Buyer_F21" sourceRef="Buyer_InspectStock" targetRef="Buyer_RecordStock"/>
+    <bpmn:sequenceFlow id="Buyer_F22" sourceRef="Buyer_RecordStock" targetRef="Buyer_StoreStock"/>
+    <bpmn:sequenceFlow id="Buyer_F23" sourceRef="Buyer_StoreStock" targetRef="Buyer_UpdateInventory"/>
+    <bpmn:sequenceFlow id="Buyer_F24" sourceRef="Buyer_UpdateInventory" targetRef="Buyer_ParallelJoin"/>
+    <bpmn:sequenceFlow id="Buyer_F25" sourceRef="Buyer_ParallelJoin" targetRef="Buyer_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Supplier_Process" isExecutable="false">
+    <bpmn:startEvent id="Supplier_Start" name="Purchase order received">
+      <bpmn:outgoing>Supplier_F1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Supplier_PrepareOrder" name="Prepare stock as ordered and issue bill">
+      <bpmn:incoming>Supplier_F1</bpmn:incoming>
+      <bpmn:outgoing>Supplier_F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Supplier_Split">
+      <bpmn:incoming>Supplier_F2</bpmn:incoming>
+      <bpmn:outgoing>Supplier_F3</bpmn:outgoing>
+      <bpmn:outgoing>Supplier_F4</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:intermediateThrowEvent id="Supplier_SendDelivery" name="Send ordered delivery">
+      <bpmn:incoming>Supplier_F3</bpmn:incoming>
+      <bpmn:outgoing>Supplier_F5</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="Supplier_SendInvoice" name="Send bill with fixed due date">
+      <bpmn:incoming>Supplier_F4</bpmn:incoming>
+      <bpmn:outgoing>Supplier_F6</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:parallelGateway id="Supplier_Join">
+      <bpmn:incoming>Supplier_F5</bpmn:incoming>
+      <bpmn:incoming>Supplier_F6</bpmn:incoming>
+      <bpmn:outgoing>Supplier_F7</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="Supplier_End" name="Order fulfilled">
+      <bpmn:incoming>Supplier_F7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Supplier_F1" sourceRef="Supplier_Start" targetRef="Supplier_PrepareOrder"/>
+    <bpmn:sequenceFlow id="Supplier_F2" sourceRef="Supplier_PrepareOrder" targetRef="Supplier_Split"/>
+    <bpmn:sequenceFlow id="Supplier_F3" sourceRef="Supplier_Split" targetRef="Supplier_SendDelivery"/>
+    <bpmn:sequenceFlow id="Supplier_F4" sourceRef="Supplier_Split" targetRef="Supplier_SendInvoice"/>
+    <bpmn:sequenceFlow id="Supplier_F5" sourceRef="Supplier_SendDelivery" targetRef="Supplier_Join"/>
+    <bpmn:sequenceFlow id="Supplier_F6" sourceRef="Supplier_SendInvoice" targetRef="Supplier_Join"/>
+    <bpmn:sequenceFlow id="Supplier_F7" sourceRef="Supplier_Join" targetRef="Supplier_End"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Buyer_Pool_di" bpmnElement="Buyer_Pool" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="1900" height="540"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Procurement_Lane_di" bpmnElement="Procurement_Lane" isHorizontal="true">
+        <omgdc:Bounds x="130" y="80" width="1870" height="270"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Warehouse_Lane_di" bpmnElement="Warehouse_Lane" isHorizontal="true">
+        <omgdc:Bounds x="130" y="350" width="1870" height="270"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Buyer_Start_di" bpmnElement="Buyer_Start">
+        <omgdc:Bounds x="150" y="180" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_Monitor_di" bpmnElement="Buyer_Monitor">
+        <omgdc:Bounds x="230" y="158" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_Threshold_di" bpmnElement="Buyer_Threshold" isMarkerVisible="true">
+        <omgdc:Bounds x="380" y="173" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_ContinueMonitoring_di" bpmnElement="Buyer_ContinueMonitoring">
+        <omgdc:Bounds x="300" y="270" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_EvaluateSuppliers_di" bpmnElement="Buyer_EvaluateSuppliers">
+        <omgdc:Bounds x="500" y="158" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_PlaceOrder_di" bpmnElement="Buyer_PlaceOrder">
+        <omgdc:Bounds x="650" y="158" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_OrderSent_di" bpmnElement="Buyer_OrderSent">
+        <omgdc:Bounds x="790" y="180" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_UpdateExpectedDate_di" bpmnElement="Buyer_UpdateExpectedDate">
+        <omgdc:Bounds x="860" y="158" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_ParallelSplit_di" bpmnElement="Buyer_ParallelSplit">
+        <omgdc:Bounds x="1000" y="173" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_InvoiceReceived_di" bpmnElement="Buyer_InvoiceReceived">
+        <omgdc:Bounds x="1100" y="180" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_RecordDueDate_di" bpmnElement="Buyer_RecordDueDate">
+        <omgdc:Bounds x="1170" y="158" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_WaitDueDate_di" bpmnElement="Buyer_WaitDueDate">
+        <omgdc:Bounds x="1300" y="180" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_PaymentStatus_di" bpmnElement="Buyer_PaymentStatus" isMarkerVisible="true">
+        <omgdc:Bounds x="1390" y="173" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_RecordOnTimePayment_di" bpmnElement="Buyer_RecordOnTimePayment">
+        <omgdc:Bounds x="1490" y="130" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_PayOverdueBill_di" bpmnElement="Buyer_PayOverdueBill">
+        <omgdc:Bounds x="1490" y="250" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_InvoiceMerge_di" bpmnElement="Buyer_InvoiceMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="1650" y="173" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Buyer_DeliveryReceived_di" bpmnElement="Buyer_DeliveryReceived">
+        <omgdc:Bounds x="1100" y="430" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_InspectStock_di" bpmnElement="Buyer_InspectStock">
+        <omgdc:Bounds x="1190" y="408" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_RecordStock_di" bpmnElement="Buyer_RecordStock">
+        <omgdc:Bounds x="1320" y="408" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_StoreStock_di" bpmnElement="Buyer_StoreStock">
+        <omgdc:Bounds x="1450" y="408" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_UpdateInventory_di" bpmnElement="Buyer_UpdateInventory">
+        <omgdc:Bounds x="1580" y="408" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_ParallelJoin_di" bpmnElement="Buyer_ParallelJoin">
+        <omgdc:Bounds x="1740" y="425" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_End_di" bpmnElement="Buyer_End">
+        <omgdc:Bounds x="1880" y="432" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Buyer_F1_di" bpmnElement="Buyer_F1">
+        <omgdi:waypoint x="186" y="198"/>
+        <omgdi:waypoint x="230" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F2_di" bpmnElement="Buyer_F2">
+        <omgdi:waypoint x="330" y="198"/>
+        <omgdi:waypoint x="380" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F3_di" bpmnElement="Buyer_F3">
+        <omgdi:waypoint x="430" y="198"/>
+        <omgdi:waypoint x="500" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F4_di" bpmnElement="Buyer_F4">
+        <omgdi:waypoint x="405" y="223"/>
+        <omgdi:waypoint x="405" y="310"/>
+        <omgdi:waypoint x="350" y="310"/>
+        <omgdi:waypoint x="350" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F5_di" bpmnElement="Buyer_F5">
+        <omgdi:waypoint x="300" y="310"/>
+        <omgdi:waypoint x="210" y="310"/>
+        <omgdi:waypoint x="210" y="145"/>
+        <omgdi:waypoint x="280" y="145"/>
+        <omgdi:waypoint x="280" y="158"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F6_di" bpmnElement="Buyer_F6">
+        <omgdi:waypoint x="600" y="198"/>
+        <omgdi:waypoint x="650" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F7_di" bpmnElement="Buyer_F7">
+        <omgdi:waypoint x="750" y="198"/>
+        <omgdi:waypoint x="790" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F8_di" bpmnElement="Buyer_F8">
+        <omgdi:waypoint x="826" y="198"/>
+        <omgdi:waypoint x="860" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F9_di" bpmnElement="Buyer_F9">
+        <omgdi:waypoint x="960" y="198"/>
+        <omgdi:waypoint x="1000" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F10_di" bpmnElement="Buyer_F10">
+        <omgdi:waypoint x="1050" y="198"/>
+        <omgdi:waypoint x="1100" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F11_di" bpmnElement="Buyer_F11">
+        <omgdi:waypoint x="1136" y="198"/>
+        <omgdi:waypoint x="1170" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F12_di" bpmnElement="Buyer_F12">
+        <omgdi:waypoint x="1270" y="198"/>
+        <omgdi:waypoint x="1300" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F13_di" bpmnElement="Buyer_F13">
+        <omgdi:waypoint x="1336" y="198"/>
+        <omgdi:waypoint x="1390" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F14_di" bpmnElement="Buyer_F14">
+        <omgdi:waypoint x="1415" y="173"/>
+        <omgdi:waypoint x="1415" y="170"/>
+        <omgdi:waypoint x="1540" y="170"/>
+        <omgdi:waypoint x="1540" y="130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F15_di" bpmnElement="Buyer_F15">
+        <omgdi:waypoint x="1415" y="223"/>
+        <omgdi:waypoint x="1415" y="290"/>
+        <omgdi:waypoint x="1490" y="290"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F16_di" bpmnElement="Buyer_F16">
+        <omgdi:waypoint x="1590" y="170"/>
+        <omgdi:waypoint x="1620" y="170"/>
+        <omgdi:waypoint x="1620" y="173"/>
+        <omgdi:waypoint x="1675" y="173"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F17_di" bpmnElement="Buyer_F17">
+        <omgdi:waypoint x="1590" y="290"/>
+        <omgdi:waypoint x="1630" y="290"/>
+        <omgdi:waypoint x="1630" y="223"/>
+        <omgdi:waypoint x="1675" y="223"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F18_di" bpmnElement="Buyer_F18">
+        <omgdi:waypoint x="1700" y="198"/>
+        <omgdi:waypoint x="1720" y="198"/>
+        <omgdi:waypoint x="1720" y="450"/>
+        <omgdi:waypoint x="1740" y="450"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F19_di" bpmnElement="Buyer_F19">
+        <omgdi:waypoint x="1025" y="223"/>
+        <omgdi:waypoint x="1025" y="448"/>
+        <omgdi:waypoint x="1100" y="448"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F20_di" bpmnElement="Buyer_F20">
+        <omgdi:waypoint x="1136" y="448"/>
+        <omgdi:waypoint x="1190" y="448"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F21_di" bpmnElement="Buyer_F21">
+        <omgdi:waypoint x="1290" y="448"/>
+        <omgdi:waypoint x="1320" y="448"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F22_di" bpmnElement="Buyer_F22">
+        <omgdi:waypoint x="1420" y="448"/>
+        <omgdi:waypoint x="1450" y="448"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F23_di" bpmnElement="Buyer_F23">
+        <omgdi:waypoint x="1550" y="448"/>
+        <omgdi:waypoint x="1580" y="448"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F24_di" bpmnElement="Buyer_F24">
+        <omgdi:waypoint x="1680" y="448"/>
+        <omgdi:waypoint x="1740" y="450"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Buyer_F25_di" bpmnElement="Buyer_F25">
+        <omgdi:waypoint x="1790" y="450"/>
+        <omgdi:waypoint x="1880" y="450"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNShape id="Supplier_Pool_di" bpmnElement="Supplier_Pool" isHorizontal="true">
+        <omgdc:Bounds x="100" y="700" width="1900" height="240"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Supplier_Start_di" bpmnElement="Supplier_Start">
+        <omgdc:Bounds x="180" y="790" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Supplier_PrepareOrder_di" bpmnElement="Supplier_PrepareOrder">
+        <omgdc:Bounds x="330" y="768" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Supplier_Split_di" bpmnElement="Supplier_Split">
+        <omgdc:Bounds x="500" y="783" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Supplier_SendDelivery_di" bpmnElement="Supplier_SendDelivery">
+        <omgdc:Bounds x="1080" y="730" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Supplier_SendInvoice_di" bpmnElement="Supplier_SendInvoice">
+        <omgdc:Bounds x="1080" y="850" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Supplier_Join_di" bpmnElement="Supplier_Join">
+        <omgdc:Bounds x="1300" y="793" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Supplier_End_di" bpmnElement="Supplier_End">
+        <omgdc:Bounds x="1480" y="800" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Supplier_F1_di" bpmnElement="Supplier_F1">
+        <omgdi:waypoint x="216" y="808"/>
+        <omgdi:waypoint x="330" y="808"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Supplier_F2_di" bpmnElement="Supplier_F2">
+        <omgdi:waypoint x="450" y="808"/>
+        <omgdi:waypoint x="500" y="808"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Supplier_F3_di" bpmnElement="Supplier_F3">
+        <omgdi:waypoint x="525" y="783"/>
+        <omgdi:waypoint x="525" y="748"/>
+        <omgdi:waypoint x="1080" y="748"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Supplier_F4_di" bpmnElement="Supplier_F4">
+        <omgdi:waypoint x="525" y="833"/>
+        <omgdi:waypoint x="525" y="868"/>
+        <omgdi:waypoint x="1080" y="868"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Supplier_F5_di" bpmnElement="Supplier_F5">
+        <omgdi:waypoint x="1116" y="748"/>
+        <omgdi:waypoint x="1325" y="748"/>
+        <omgdi:waypoint x="1325" y="793"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Supplier_F6_di" bpmnElement="Supplier_F6">
+        <omgdi:waypoint x="1116" y="868"/>
+        <omgdi:waypoint x="1350" y="868"/>
+        <omgdi:waypoint x="1350" y="818"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Supplier_F7_di" bpmnElement="Supplier_F7">
+        <omgdi:waypoint x="1350" y="818"/>
+        <omgdi:waypoint x="1480" y="818"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Message_Order_di" bpmnElement="Message_Order">
+        <omgdi:waypoint x="808" y="180"/>
+        <omgdi:waypoint x="808" y="650"/>
+        <omgdi:waypoint x="198" y="650"/>
+        <omgdi:waypoint x="198" y="790"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Delivery_di" bpmnElement="Message_Delivery">
+        <omgdi:waypoint x="1098" y="730"/>
+        <omgdi:waypoint x="1098" y="500"/>
+        <omgdi:waypoint x="1118" y="500"/>
+        <omgdi:waypoint x="1118" y="466"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Invoice_di" bpmnElement="Message_Invoice">
+        <omgdi:waypoint x="1098" y="850"/>
+        <omgdi:waypoint x="1098" y="650"/>
+        <omgdi:waypoint x="1145" y="650"/>
+        <omgdi:waypoint x="1145" y="198"/>
+        <omgdi:waypoint x="1136" y="198"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

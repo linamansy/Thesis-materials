@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_CRS" name="Computer Repair Service (CRS)" processRef="Process_CRS"/>
+    <bpmn:messageFlow id="Message_Submit" name="Defective computer" sourceRef="Customer_Submit" targetRef="CRS_Start"/>
+    <bpmn:messageFlow id="Message_Estimate" name="Repair cost calculation and service information" sourceRef="CRS_SendEstimate" targetRef="Customer_ReceiveEstimate"/>
+    <bpmn:messageFlow id="Message_Accept" name="Accept estimate" sourceRef="Customer_Accept" targetRef="CRS_Accepted"/>
+    <bpmn:messageFlow id="Message_Decline" name="Decline estimate" sourceRef="Customer_Decline" targetRef="CRS_Declined"/>
+    <bpmn:messageFlow id="Message_Complete" name="Repair complete" sourceRef="CRS_SendComplete" targetRef="Customer_ReceiveComplete"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Customer_Start" name="Start">
+      <bpmn:outgoing>Customer_Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Customer_BringComputer" name="Bring in defective computer">
+      <bpmn:incoming>Customer_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Customer_Submit" name="Hand over computer">
+      <bpmn:incoming>Customer_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Customer_ReceiveEstimate" name="Receive repair cost calculation">
+      <bpmn:incoming>Customer_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_4</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Customer_Decision" name="Are the costs acceptable?">
+      <bpmn:incoming>Customer_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Customer_Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="Customer_Accept" name="Accept repair">
+      <bpmn:incoming>Customer_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Customer_ReceiveComplete" name="Receive repaired computer">
+      <bpmn:incoming>Customer_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_8</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Customer_Decline" name="Decline repair">
+      <bpmn:incoming>Customer_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_9</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Customer_TakeHome" name="Take computer home unrepaired">
+      <bpmn:incoming>Customer_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Customer_Merge">
+      <bpmn:incoming>Customer_Flow_8</bpmn:incoming>
+      <bpmn:incoming>Customer_Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Customer_End" name="Done">
+      <bpmn:incoming>Customer_Flow_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Customer_Flow_1" sourceRef="Customer_Start" targetRef="Customer_BringComputer"/>
+    <bpmn:sequenceFlow id="Customer_Flow_2" sourceRef="Customer_BringComputer" targetRef="Customer_Submit"/>
+    <bpmn:sequenceFlow id="Customer_Flow_3" sourceRef="Customer_Submit" targetRef="Customer_ReceiveEstimate"/>
+    <bpmn:sequenceFlow id="Customer_Flow_4" sourceRef="Customer_ReceiveEstimate" targetRef="Customer_Decision"/>
+    <bpmn:sequenceFlow id="Customer_Flow_5" name="Yes" sourceRef="Customer_Decision" targetRef="Customer_Accept"/>
+    <bpmn:sequenceFlow id="Customer_Flow_6" name="No" sourceRef="Customer_Decision" targetRef="Customer_Decline"/>
+    <bpmn:sequenceFlow id="Customer_Flow_7" sourceRef="Customer_Accept" targetRef="Customer_ReceiveComplete"/>
+    <bpmn:sequenceFlow id="Customer_Flow_8" sourceRef="Customer_ReceiveComplete" targetRef="Customer_Merge"/>
+    <bpmn:sequenceFlow id="Customer_Flow_9" sourceRef="Customer_Decline" targetRef="Customer_TakeHome"/>
+    <bpmn:sequenceFlow id="Customer_Flow_10" sourceRef="Customer_TakeHome" targetRef="Customer_Merge"/>
+    <bpmn:sequenceFlow id="Customer_Flow_11" sourceRef="Customer_Merge" targetRef="Customer_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_CRS" isExecutable="false">
+    <bpmn:startEvent id="CRS_Start" name="Computer received">
+      <bpmn:outgoing>CRS_Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="CRS_Inspect" name="Check the reported defect">
+      <bpmn:incoming>CRS_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>CRS_Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="CRS_Calculate" name="Calculate repair cost and provide required service information">
+      <bpmn:incoming>CRS_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>CRS_Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="CRS_SendEstimate" name="Send calculation and information">
+      <bpmn:incoming>CRS_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>CRS_Flow_4</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:eventBasedGateway id="CRS_WaitForDecision" name="Wait for customer decision">
+      <bpmn:incoming>CRS_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>CRS_Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>CRS_Flow_6</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="CRS_Accepted" name="Customer accepts">
+      <bpmn:incoming>CRS_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>CRS_Flow_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="CRS_Declined" name="Customer declines">
+      <bpmn:incoming>CRS_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>CRS_Flow_10</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="CRS_Repair" name="Repair hardware and configure software in either order; test after each activity and repeat an arbitrary repair activity if an error is detected">
+      <bpmn:incoming>CRS_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>CRS_Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="CRS_SendComplete" name="Notify customer repair is complete">
+      <bpmn:incoming>CRS_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>CRS_Flow_9</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="CRS_End" name="Process complete">
+      <bpmn:incoming>CRS_Flow_9</bpmn:incoming>
+      <bpmn:incoming>CRS_Flow_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="CRS_Flow_1" sourceRef="CRS_Start" targetRef="CRS_Inspect"/>
+    <bpmn:sequenceFlow id="CRS_Flow_2" sourceRef="CRS_Inspect" targetRef="CRS_Calculate"/>
+    <bpmn:sequenceFlow id="CRS_Flow_3" sourceRef="CRS_Calculate" targetRef="CRS_SendEstimate"/>
+    <bpmn:sequenceFlow id="CRS_Flow_4" sourceRef="CRS_SendEstimate" targetRef="CRS_WaitForDecision"/>
+    <bpmn:sequenceFlow id="CRS_Flow_5" sourceRef="CRS_WaitForDecision" targetRef="CRS_Accepted"/>
+    <bpmn:sequenceFlow id="CRS_Flow_6" sourceRef="CRS_WaitForDecision" targetRef="CRS_Declined"/>
+    <bpmn:sequenceFlow id="CRS_Flow_7" sourceRef="CRS_Accepted" targetRef="CRS_Repair"/>
+    <bpmn:sequenceFlow id="CRS_Flow_8" sourceRef="CRS_Repair" targetRef="CRS_SendComplete"/>
+    <bpmn:sequenceFlow id="CRS_Flow_9" sourceRef="CRS_SendComplete" targetRef="CRS_End"/>
+    <bpmn:sequenceFlow id="CRS_Flow_10" sourceRef="CRS_Declined" targetRef="CRS_End"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Customer_Pool_DI" bpmnElement="Participant_Customer" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="1600" height="300"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CRS_Pool_DI" bpmnElement="Participant_CRS" isHorizontal="true">
+        <omgdc:Bounds x="100" y="500" width="1600" height="550"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Customer_Start_DI" bpmnElement="Customer_Start">
+        <omgdc:Bounds x="140" y="202" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_BringComputer_DI" bpmnElement="Customer_BringComputer">
+        <omgdc:Bounds x="220" y="180" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Submit_DI" bpmnElement="Customer_Submit">
+        <omgdc:Bounds x="370" y="202" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ReceiveEstimate_DI" bpmnElement="Customer_ReceiveEstimate">
+        <omgdc:Bounds x="570" y="202" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Decision_DI" bpmnElement="Customer_Decision" isMarkerVisible="true">
+        <omgdc:Bounds x="710" y="195" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Accept_DI" bpmnElement="Customer_Accept">
+        <omgdc:Bounds x="840" y="202" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ReceiveComplete_DI" bpmnElement="Customer_ReceiveComplete">
+        <omgdc:Bounds x="1070" y="202" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Decline_DI" bpmnElement="Customer_Decline">
+        <omgdc:Bounds x="860" y="302" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_TakeHome_DI" bpmnElement="Customer_TakeHome">
+        <omgdc:Bounds x="1010" y="280" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Merge_DI" bpmnElement="Customer_Merge" isMarkerVisible="true">
+        <omgdc:Bounds x="1320" y="195" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_End_DI" bpmnElement="Customer_End">
+        <omgdc:Bounds x="1470" y="202" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="CRS_Start_DI" bpmnElement="CRS_Start">
+        <omgdc:Bounds x="140" y="682" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CRS_Inspect_DI" bpmnElement="CRS_Inspect">
+        <omgdc:Bounds x="230" y="660" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CRS_Calculate_DI" bpmnElement="CRS_Calculate">
+        <omgdc:Bounds x="390" y="660" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CRS_SendEstimate_DI" bpmnElement="CRS_SendEstimate">
+        <omgdc:Bounds x="550" y="682" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CRS_WaitForDecision_DI" bpmnElement="CRS_WaitForDecision">
+        <omgdc:Bounds x="650" y="675" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CRS_Accepted_DI" bpmnElement="CRS_Accepted">
+        <omgdc:Bounds x="740" y="642" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CRS_Declined_DI" bpmnElement="CRS_Declined">
+        <omgdc:Bounds x="740" y="792" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CRS_Repair_DI" bpmnElement="CRS_Repair">
+        <omgdc:Bounds x="850" y="620" width="220" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CRS_SendComplete_DI" bpmnElement="CRS_SendComplete">
+        <omgdc:Bounds x="1180" y="682" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CRS_End_DI" bpmnElement="CRS_End">
+        <omgdc:Bounds x="1470" y="682" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Customer_Flow_1_DI" bpmnElement="Customer_Flow_1">
+        <omgdi:waypoint x="176" y="220"/>
+        <omgdi:waypoint x="220" y="220"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_2_DI" bpmnElement="Customer_Flow_2">
+        <omgdi:waypoint x="320" y="220"/>
+        <omgdi:waypoint x="370" y="220"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_3_DI" bpmnElement="Customer_Flow_3">
+        <omgdi:waypoint x="406" y="220"/>
+        <omgdi:waypoint x="570" y="220"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_4_DI" bpmnElement="Customer_Flow_4">
+        <omgdi:waypoint x="606" y="220"/>
+        <omgdi:waypoint x="710" y="220"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_5_DI" bpmnElement="Customer_Flow_5">
+        <omgdi:waypoint x="760" y="220"/>
+        <omgdi:waypoint x="840" y="220"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_6_DI" bpmnElement="Customer_Flow_6">
+        <omgdi:waypoint x="735" y="245"/>
+        <omgdi:waypoint x="735" y="320"/>
+        <omgdi:waypoint x="860" y="320"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_7_DI" bpmnElement="Customer_Flow_7">
+        <omgdi:waypoint x="876" y="220"/>
+        <omgdi:waypoint x="1070" y="220"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_8_DI" bpmnElement="Customer_Flow_8">
+        <omgdi:waypoint x="1106" y="220"/>
+        <omgdi:waypoint x="1320" y="220"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_9_DI" bpmnElement="Customer_Flow_9">
+        <omgdi:waypoint x="896" y="320"/>
+        <omgdi:waypoint x="1010" y="320"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_10_DI" bpmnElement="Customer_Flow_10">
+        <omgdi:waypoint x="1110" y="320"/>
+        <omgdi:waypoint x="1345" y="320"/>
+        <omgdi:waypoint x="1345" y="245"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_11_DI" bpmnElement="Customer_Flow_11">
+        <omgdi:waypoint x="1370" y="220"/>
+        <omgdi:waypoint x="1470" y="220"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="CRS_Flow_1_DI" bpmnElement="CRS_Flow_1">
+        <omgdi:waypoint x="176" y="700"/>
+        <omgdi:waypoint x="230" y="700"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CRS_Flow_2_DI" bpmnElement="CRS_Flow_2">
+        <omgdi:waypoint x="330" y="700"/>
+        <omgdi:waypoint x="390" y="700"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CRS_Flow_3_DI" bpmnElement="CRS_Flow_3">
+        <omgdi:waypoint x="510" y="700"/>
+        <omgdi:waypoint x="550" y="700"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CRS_Flow_4_DI" bpmnElement="CRS_Flow_4">
+        <omgdi:waypoint x="586" y="700"/>
+        <omgdi:waypoint x="650" y="700"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CRS_Flow_5_DI" bpmnElement="CRS_Flow_5">
+        <omgdi:waypoint x="675" y="675"/>
+        <omgdi:waypoint x="675" y="660"/>
+        <omgdi:waypoint x="740" y="660"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CRS_Flow_6_DI" bpmnElement="CRS_Flow_6">
+        <omgdi:waypoint x="675" y="725"/>
+        <omgdi:waypoint x="675" y="810"/>
+        <omgdi:waypoint x="740" y="810"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CRS_Flow_7_DI" bpmnElement="CRS_Flow_7">
+        <omgdi:waypoint x="776" y="660"/>
+        <omgdi:waypoint x="850" y="660"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CRS_Flow_8_DI" bpmnElement="CRS_Flow_8">
+        <omgdi:waypoint x="1070" y="660"/>
+        <omgdi:waypoint x="1100" y="660"/>
+        <omgdi:waypoint x="1100" y="700"/>
+        <omgdi:waypoint x="1180" y="700"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CRS_Flow_9_DI" bpmnElement="CRS_Flow_9">
+        <omgdi:waypoint x="1216" y="700"/>
+        <omgdi:waypoint x="1470" y="700"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CRS_Flow_10_DI" bpmnElement="CRS_Flow_10">
+        <omgdi:waypoint x="776" y="810"/>
+        <omgdi:waypoint x="800" y="810"/>
+        <omgdi:waypoint x="800" y="950"/>
+        <omgdi:waypoint x="1488" y="950"/>
+        <omgdi:waypoint x="1488" y="718"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Message_Submit_DI" bpmnElement="Message_Submit">
+        <omgdi:waypoint x="388" y="238"/>
+        <omgdi:waypoint x="388" y="450"/>
+        <omgdi:waypoint x="158" y="450"/>
+        <omgdi:waypoint x="158" y="682"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Estimate_DI" bpmnElement="Message_Estimate">
+        <omgdi:waypoint x="568" y="682"/>
+        <omgdi:waypoint x="568" y="460"/>
+        <omgdi:waypoint x="588" y="460"/>
+        <omgdi:waypoint x="588" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Accept_DI" bpmnElement="Message_Accept">
+        <omgdi:waypoint x="858" y="238"/>
+        <omgdi:waypoint x="858" y="430"/>
+        <omgdi:waypoint x="758" y="430"/>
+        <omgdi:waypoint x="758" y="642"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Decline_DI" bpmnElement="Message_Decline">
+        <omgdi:waypoint x="878" y="338"/>
+        <omgdi:waypoint x="878" y="470"/>
+        <omgdi:waypoint x="758" y="470"/>
+        <omgdi:waypoint x="758" y="792"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Complete_DI" bpmnElement="Message_Complete">
+        <omgdi:waypoint x="1198" y="682"/>
+        <omgdi:waypoint x="1198" y="460"/>
+        <omgdi:waypoint x="1088" y="460"/>
+        <omgdi:waypoint x="1088" y="238"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

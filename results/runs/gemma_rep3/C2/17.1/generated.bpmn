@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OrderFulfillment">
+    <bpmn:participant id="p_customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="p_company" name="E-commerce Company" processRef="Process_Company"/>
+    <bpmn:messageFlow id="mf_order" name="Place Order" sourceRef="p_customer" targetRef="se_order_start"/>
+    <bpmn:messageFlow id="mf_confirm" name="Shipping Confirmation" sourceRef="t_dispatch" targetRef="ice_confirm"/>
+    <bpmn:messageFlow id="mf_feedback" name="Feedback Request" sourceRef="t_feedback" targetRef="p_customer"/>
+    <bpmn:messageFlow id="mf_issue" name="Report Issue / Withdrawal" sourceRef="p_customer" targetRef="se_issue_start"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="se_customer_start" name="Need Item"/>
+    <bpmn:task id="t_place_order" name="Place Order"/>
+    <bpmn:intermediateCatchEvent id="ice_confirm" name="Receive Shipping Confirmation">
+      <bpmn:messageEventDefinition id="med_confirm"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="t_receive_goods" name="Receive Goods"/>
+    <bpmn:intermediateCatchEvent id="ice_feedback" name="Receive Feedback Email">
+      <bpmn:messageEventDefinition id="med_feedback"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="t_provide_feedback" name="Provide Feedback"/>
+    <bpmn:intermediateCatchEvent id="se_issue_start" name="Report Issue or Withdraw">
+      <bpmn:messageEventDefinition id="med_issue"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="ee_customer_end" name="End"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="se_customer_start" targetRef="t_place_order"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="t_place_order" targetRef="ice_confirm"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="ice_confirm" targetRef="t_receive_goods"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="t_receive_goods" targetRef="ice_feedback"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="ice_feedback" targetRef="t_provide_feedback"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="t_provide_feedback" targetRef="ee_customer_end"/>
+    
+  </bpmn:process>
+
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="se_order_start" name="Order Received">
+      <bpmn:messageEventDefinition id="med_order"/>
+    </bpmn:startEvent>
+    <bpmn:task id="t_record_order" name="Record Order Details"/>
+    <bpmn:task id="t_process_payment" name="Process Payment"/>
+    <bpmn:exclusiveGateway id="gw_payment" name="Payment Successful?"/>
+    <bpmn:task id="t_notify_fail" name="Notify Payment Failure"/>
+    <bpmn:endEvent id="ee_payment_fail" name="Process Terminated"/>
+    <bpmn:task id="t_check_stock" name="Check Stock Availability"/>
+    <bpmn:exclusiveGateway id="gw_stock" name="In Stock?"/>
+    <bpmn:task id="t_backorder" name="Initiate Back-order and Inform Customer"/>
+    <bpmn:intermediateCatchEvent id="ice_backorder_ready" name="Back-order Received">
+      <bpmn:timerEventDefinition id="ted_backorder"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="t_pick_items" name="Pick Items from Warehouse"/>
+    <bpmn:task id="t_qc" name="Quality Control Check"/>
+    <bpmn:task id="t_packaging" name="Package Items (incl. Gift Wrap)"/>
+    <bpmn:parallelGateway id="gw_parallel_prep"/>
+    <bpmn:task id="t_shipping_docs" name="Prepare Shipping Documents/Labels"/>
+    <bpmn:exclusiveGateway id="gw_intl" name="International?"/>
+    <bpmn:task id="t_customs" name="Prepare Customs Docs"/>
+    <bpmn:task id="t_dispatch" name="Dispatch Order"/>
+    <bpmn:task id="t_update_inv" name="Update Inventory Levels"/>
+    <bpmn:task id="t_feedback" name="Send Feedback Email"/>
+    <bpmn:endEvent id="ee_order_complete" name="Order Fulfilled"/>
+    
+    <bpmn:subProcess id="sub_returns" name="Returns Process">
+      <bpmn:startEvent id="se_ret_start" name="Return Requested"/>
+      <bpmn:task id="t_send_label" name="Send Return Label"/>
+      <bpmn:task id="t_receive_items" name="Receive Returned Items"/>
+      <bpmn:task id="t_inspect" name="Inspect Items"/>
+      <bpmn:task id="t_refund" name="Process Refund or Replacement"/>
+      <bpmn:endEvent id="ee_ret_end" name="Return Done"/>
+      <bpmn:sequenceFlow id="rf1" sourceRef="se_ret_start" targetRef="t_send_label"/>
+      <bpmn:sequenceFlow id="rf2" sourceRef="t_send_label" targetRef="t_receive_items"/>
+      <bpmn:sequenceFlow id="rf3" sourceRef="t_receive_items" targetRef="t_inspect"/>
+      <bpmn:sequenceFlow id="rf4" sourceRef="t_inspect" targetRef="t_refund"/>
+      <bpmn:sequenceFlow id="rf5" sourceRef="t_refund" targetRef="ee_ret_end"/>
+    </bpmn:subProcess>
+    <bpmn:task id="t_handle_return" name="Handle Return/Withdrawal"/>
+    <bpmn:endEvent id="ee_return_end" name="Return Processed"/>
+
+    <bpmn:sequenceFlow id="f_s1" sourceRef="se_order_start" targetRef="t_record_order"/>
+    <bpmn:sequenceFlow id="f_s2" sourceRef="t_record_order" targetRef="t_process_payment"/>
+    <bpmn:sequenceFlow id="f_s3" sourceRef="t_process_payment" targetRef="gw_payment"/>
+    <bpmn:sequenceFlow id="f_s4" name="No" sourceRef="gw_payment" targetRef="t_notify_fail"/>
+    <bpmn:sequenceFlow id="f_s5" name="Yes" sourceRef="gw_payment" targetRef="t_check_stock"/>
+    <bpmn:sequenceFlow id="f_s6" sourceRef="t_notify_fail" targetRef="ee_payment_fail"/>
+    <bpmn:sequenceFlow id="f_s7" sourceRef="t_check_stock" targetRef="gw_stock"/>
+    <bpmn:sequenceFlow id="f_s8" name="No" sourceRef="gw_stock" targetRef="t_backorder"/>
+    <bpmn:sequenceFlow id="f_s9" name="Yes" sourceRef="gw_stock" targetRef="t_pick_items"/>
+    <bpmn:sequenceFlow id="f_s10" sourceRef="t_backorder" targetRef="ice_backorder_ready"/>
+    <bpmn:sequenceFlow id="f_s11" sourceRef="ice_backorder_ready" targetRef="t_pick_items"/>
+    <bpmn:sequenceFlow id="f_s12" sourceRef="t_pick_items" targetRef="t_qc"/>
+    <bpmn:sequenceFlow id="f_s13" sourceRef="t_qc" targetRef="t_packaging"/>
+    <bpmn:sequenceFlow id="f_s14" sourceRef="t_packaging" targetRef="gw_parallel_prep"/>
+    <bpmn:sequenceFlow id="f_s15" sourceRef="gw_parallel_prep" targetRef="t_shipping_docs"/>
+    <bpmn:sequenceFlow id="f_s16" sourceRef="t_shipping_docs" targetRef="gw_intl"/>
+    <bpmn:sequenceFlow id="f_s17" name="Yes" sourceRef="gw_intl" targetRef="t_customs"/>
+    <bpmn:sequenceFlow id="f_s18" name="No" sourceRef="gw_intl" targetRef="t_dispatch"/>
+    <bpmn:sequenceFlow id="f_s19" sourceRef="t_customs" targetRef="t_dispatch"/>
+    <bpmn:sequenceFlow id="f_s20" sourceRef="t_dispatch" targetRef="t_update_inv"/>
+    <bpmn:sequenceFlow id="f_s21" sourceRef="t_update_inv" targetRef="t_feedback"/>
+    <bpmn:sequenceFlow id="f_s22" sourceRef="t_feedback" targetRef="ee_order_complete"/>
+    
+    <bpmn:sequenceFlow id="f_s24" sourceRef="t_handle_return" targetRef="sub_returns"/>
+    <bpmn:sequenceFlow id="f_s25" sourceRef="sub_returns" targetRef="ee_return_end"/>
+  
+    <bpmn:sequenceFlow id="auto_link_in_t_pick_items_to_t_handle_return" sourceRef="t_pick_items" targetRef="t_handle_return"/>
+  </bpmn:process>
+</bpmn:definitions>

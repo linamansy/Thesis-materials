@@ -1,0 +1,669 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="http://bpmn.io/schema/bpmn">
+<bpmn:collaboration id="Collaboration_Eshop">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_EShop" name="E-Shop System" processRef="Process_EShop" />
+    <bpmn:messageFlow id="Flow_Msg_LoginReq" name="Login Credentials" sourceRef="Task_Login" targetRef="Task_VerifyLogin" />
+    <bpmn:messageFlow id="Flow_Msg_LoginRes" name="Login Result" sourceRef="Task_VerifyLogin" targetRef="Catch_LoginRes" />
+    <bpmn:messageFlow id="Flow_Msg_OrderFinish" name="Order Finished" sourceRef="Task_FinishOrder" targetRef="Catch_OrderFinished" />
+    <bpmn:messageFlow id="Flow_Msg_BankConfirm" name="Payment Confirmation" sourceRef="Task_BankProcess" targetRef="Catch_BankConfirm" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer" name="Wants to shop" />
+    <bpmn:task id="Task_Login" name="Log into E-Shop" />
+    <bpmn:intermediateCatchEvent id="Catch_LoginRes" name="Login Confirmation">
+      <bpmn:messageEventDefinition id="MedDef_Login" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_LoginSuccess" name="Login Successful?" />
+    <bpmn:endEvent id="End_LoginFailed" name="Shopping Stops" />
+    <bpmn:task id="Task_SelectProduct" name="Select Product" />
+    <bpmn:task id="Task_AddToCart" name="Add to Cart" />
+    <bpmn:task id="Task_SaveProduct" name="Save Product" />
+    <bpmn:exclusiveGateway id="Gateway_AllSelected" name="All products selected?" />
+    <bpmn:task id="Task_EnterPayment" name="Enter Payment Data" />
+    <bpmn:intermediateCatchEvent id="Catch_BankConfirm" name="Wait for Bank Confirmation">
+      <bpmn:messageEventDefinition id="MedDef_Bank" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_EnterShipping" name="Enter Shipping Address" />
+    <bpmn:exclusiveGateway id="Gateway_AddressCheck" name="Address and Payment Done?" />
+    <bpmn:intermediateCatchEvent id="Catch_OrderFinished" name="Order Finished">
+      <bpmn:messageEventDefinition id="MedDef_Order" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="End_CustomerDone" name="Order Complete" />
+    <bpmn:sequenceFlow id="f1" sourceRef="Start_Customer" targetRef="Task_Login" />
+    <bpmn:sequenceFlow id="f2" sourceRef="Task_Login" targetRef="Catch_LoginRes" />
+    <bpmn:sequenceFlow id="f3" sourceRef="Catch_LoginRes" targetRef="Gateway_LoginSuccess" />
+    <bpmn:sequenceFlow id="f4" sourceRef="Gateway_LoginSuccess" name="No" targetRef="End_LoginFailed" />
+    <bpmn:sequenceFlow id="f5" sourceRef="Gateway_LoginSuccess" name="Yes" targetRef="Task_SelectProduct" />
+    <bpmn:sequenceFlow id="f6" sourceRef="Task_SelectProduct" targetRef="Task_AddToCart" />
+    <bpmn:sequenceFlow id="f7" sourceRef="Task_AddToCart" targetRef="Task_SaveProduct" />
+    <bpmn:sequenceFlow id="f8" sourceRef="Task_SaveProduct" targetRef="Gateway_AllSelected" />
+    <bpmn:sequenceFlow id="f9" sourceRef="Gateway_AllSelected" name="No" targetRef="Task_SelectProduct" />
+    <bpmn:sequenceFlow id="f10" sourceRef="Gateway_AllSelected" name="Yes" targetRef="Task_EnterPayment" />
+    <bpmn:sequenceFlow id="f11" sourceRef="Task_EnterPayment" targetRef="Catch_BankConfirm" />
+    <bpmn:sequenceFlow id="f12" sourceRef="Catch_BankConfirm" targetRef="Task_EnterShipping" />
+    <bpmn:sequenceFlow id="f13" sourceRef="Task_EnterShipping" targetRef="Gateway_AddressCheck" />
+    <bpmn:sequenceFlow id="f14" sourceRef="Gateway_AddressCheck" name="Yes" targetRef="Catch_OrderFinished" />
+    <bpmn:sequenceFlow id="f15" sourceRef="Catch_OrderFinished" targetRef="End_CustomerDone" />
+  </bpmn:process>
+  <bpmn:process id="Process_EShop" isExecutable="false">
+    <bpmn:task id="Task_VerifyLogin" name="Verify Credentials" />
+    <bpmn:task id="Task_FinishOrder" name="Finish Order (incl. Gift Wrap)" />
+    <bpmn:parallelGateway id="Gateway_Parallel" name="Simultaneous Processes" />
+    <bpmn:task id="Task_PaymentProcess" name="Process Payment" />
+    <bpmn:task id="Task_BankProcess" name="Bank Confirmation" />
+    <bpmn:task id="Task_ShipmentProcess" name="Prepare Shipment" />
+    <bpmn:endEvent id="End_EShop" name="Order Processed" />
+    <bpmn:sequenceFlow id="ef1" sourceRef="Task_VerifyLogin" targetRef="Gateway_Parallel" />
+    <bpmn:sequenceFlow id="ef2" sourceRef="Gateway_Parallel" targetRef="Task_PaymentProcess" />
+    <bpmn:sequenceFlow id="ef3" sourceRef="Gateway_Parallel" targetRef="Task_ShipmentProcess" />
+    <bpmn:sequenceFlow id="ef4" sourceRef="Task_PaymentProcess" targetRef="Task_BankProcess" />
+    <bpmn:sequenceFlow id="ef5" sourceRef="Task_BankProcess" targetRef="Task_FinishOrder" />
+    <bpmn:sequenceFlow id="ef6" sourceRef="Task_ShipmentProcess" targetRef="Task_FinishOrder" />
+    <bpmn:sequenceFlow id="ef7" sourceRef="Task_FinishOrder" targetRef="End_EShop" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_Eshop">
+      <bpmndi:BPMNShape id="Participant_Customer_DI" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1200" height="400" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_EShop_DI" bpmnElement="Participant_EShop" isHorizontal="true">
+        <dc:Bounds x="160" y="520" width="1200" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Customer_DI" bpmnElement="Start_Customer">
+        <dc:Bounds x="210" y="150" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Login_DI" bpmnElement="Task_Login">
+        <dc:Bounds x="280" y="128" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_LoginRes_DI" bpmnElement="Catch_LoginRes">
+        <dc:Bounds x="420" y="144" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_LoginSuccess_DI" bpmnElement="Gateway_LoginSuccess" isMarkerVisible="true">
+        <dc:Bounds x="490" y="143" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_LoginFailed_DI" bpmnElement="End_LoginFailed">
+        <dc:Bounds x="580" y="150" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SelectProduct_DI" bpmnElement="Task_SelectProduct">
+        <dc:Bounds x="580" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AddToCart_DI" bpmnElement="Task_AddToCart">
+        <dc:Bounds x="720" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SaveProduct_DI" bpmnElement="Task_SaveProduct">
+        <dc:Bounds x="860" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AllSelected_DI" bpmnElement="Gateway_AllSelected" isMarkerVisible="true">
+        <dc:Bounds x="1000" y="265" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnterPayment_DI" bpmnElement="Task_EnterPayment">
+        <dc:Bounds x="1080" y="128" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_BankConfirm_DI" bpmnElement="Catch_BankConfirm">
+        <dc:Bounds x="1210" y="144" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnterShipping_DI" bpmnElement="Task_EnterShipping">
+        <dc:Bounds x="1260" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AddressCheck_DI" bpmnElement="Gateway_AddressCheck" isMarkerVisible="true">
+        <dc:Bounds x="1390" y="265" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_OrderFinished_DI" bpmnElement="Catch_OrderFinished">
+        <dc:Bounds x="1480" y="144" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_CustomerDone_DI" bpmnElement="End_CustomerDone">
+        <dc:Bounds x="1550" y="150" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VerifyLogin_DI" bpmnElement="Task_VerifyLogin">
+        <dc:Bounds x="280" y="580" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FinishOrder_DI" bpmnElement="Task_FinishOrder">
+        <dc:Bounds x="1260" y="580" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Parallel_DI" bpmnElement="Gateway_Parallel">
+        <dc:Bounds x="420" y="585" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PaymentProcess_DI" bpmnElement="Task_PaymentProcess">
+        <dc:Bounds x="520" y="560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BankProcess_DI" bpmnElement="Task_BankProcess">
+        <dc:Bounds x="670" y="560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ShipmentProcess_DI" bpmnElement="Task_ShipmentProcess">
+        <dc:Bounds x="520" y="660" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_EShop_DI" bpmnElement="End_EShop">
+        <dc:Bounds x="1450" y="592" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Msg_LoginReq_DI" bpmnEdgeRef="Flow_Msg_LoginReq">
+        <di:waypoint x="330" y="208" />
+        <di:waypoint x="330" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Msg_LoginRes_DI" bpmnEdgeRef="Flow_Msg_LoginRes">
+        <di:waypoint x="380" y="580" />
+        <di:waypoint x="380" y="162" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Msg_BankConfirm_DI" bpmnEdgeRef="Flow_Msg_BankConfirm">
+        <di:waypoint x="720" y="580" />
+        <di:waypoint x="720" y="162" />
+        <di:waypoint x="1226" y="162" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Msg_OrderFinish_DI" bpmnEdgeRef="Flow_Msg_OrderFinish">
+        <di:waypoint x="1310" y="580" />
+        <di:waypoint x="1310" y="180" />
+        <di:waypoint x="1516" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f1_DI" bpmnEdgeRef="f1">
+        <di:waypoint x="246" y="168" />
+        <di:waypoint x="280" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_DI" bpmnEdgeRef="f2">
+        <di:waypoint x="380" y="168" />
+        <di:waypoint x="420" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_DI" bpmnEdgeRef="f3">
+        <di:waypoint x="456" y="168" />
+        <di:waypoint x="490" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_DI" bpmnEdgeRef="f4">
+        <di:waypoint x="540" y="193" />
+        <di:waypoint x="540" y="150" />
+        <di:waypoint x="580" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_DI" bpmnEdgeRef="f5">
+        <di:waypoint x="540" y="223" />
+        <di:waypoint x="540" y="250" />
+        <di:waypoint x="580" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_DI" bpmnEdgeRef="f6">
+        <di:waypoint x="680" y="290" />
+        <di:waypoint x="720" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_DI" bpmnEdgeRef="f7">
+        <di:waypoint x="820" y="290" />
+        <di:waypoint x="860" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_DI" bpmnEdgeRef="f8">
+        <di:waypoint x="960" y="290" />
+        <di:waypoint x="1000" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_DI" bpmnEdgeRef="f9">
+        <di:waypoint x="1025" y="265" />
+        <di:waypoint x="1025" y="210" />
+        <di:waypoint x="630" y="210" />
+        <di:waypoint x="630" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_DI" bpmnEdgeRef="f10">
+        <di:waypoint x="1050" y="315" />
+        <di:waypoint x="1130" y="315" />
+        <di:waypoint x="1130" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_DI" bpmnEdgeRef="f11">
+        <di:waypoint x="1180" y="168" />
+        <di:waypoint x="1210" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_DI" bpmnEdgeRef="f12">
+        <di:waypoint x="1246" y="168" />
+        <di:waypoint x="1260" y="168" />
+        <di:waypoint x="1260" y="290" />
+        <di:waypoint x="1360" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_DI" bpmnEdgeRef="f13">
+        <di:waypoint x="1360" y="290" />
+        <di:waypoint x="1390" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_DI" bpmnEdgeRef="f14">
+        <di:waypoint x="1440" y="290" />
+        <di:waypoint x="1480" y="162" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_DI" bpmnEdgeRef="f15">
+        <di:waypoint x="1516" y="168" />
+        <di:waypoint x="1550" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ef1_DI" bpmnEdgeRef="ef1">
+        <di:waypoint x="380" y="620" />
+        <di:waypoint x="420" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ef2_DI" bpmnEdgeRef="ef2">
+        <di:waypoint x="470" y="610" />
+        <di:waypoint x="520" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ef3_DI" bpmnEdgeRef="ef3">
+        <di:waypoint x="470" y="635" />
+        <di:waypoint x="520" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ef4_DI" bpmnEdgeRef="ef4">
+        <di:waypoint x="620" y="600" />
+        <di:waypoint x="670" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ef5_DI" bpmnEdgeRef="ef5">
+        <di:waypoint x="770" y="600" />
+        <di:waypoint x="1260" y="600" />
+        <di:waypoint x="1260" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1360" y="620" />
+        <di:waypoint x="1
+</bpmn:definitions>

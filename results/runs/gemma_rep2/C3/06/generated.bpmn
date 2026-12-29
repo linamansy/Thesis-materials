@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OrderProcess">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_System" name="Online Platform System" processRef="Process_System" />
+    <bpmn:participant id="Participant_Warehouse" name="Warehouse Team" processRef="Process_Warehouse" />
+    <bpmn:participant id="Participant_Logistics" name="Logistics Provider" processRef="Process_Logistics" />
+    <bpmn:messageFlow id="Flow_Order_To_System" name="Place Order" sourceRef="Task_Customer_PlaceOrder" targetRef="Start_System_OrderReceived" />
+    <bpmn:messageFlow id="Flow_System_To_Customer" name="Order Confirmation" sourceRef="Task_System_SendConfirmation" targetRef="Catch_Customer_Confirmation" />
+    <bpmn:messageFlow id="Flow_System_To_Warehouse" name="Order Details" sourceRef="Task_System_NotifyWarehouse" targetRef="Start_Warehouse_OrderReceived" />
+    <bpmn:messageFlow id="Flow_Warehouse_To_Logistics" name="Package Ready" sourceRef="Task_Warehouse_GenerateLabel" targetRef="Start_Logistics_Pickup" />
+    <bpmn:messageFlow id="Flow_Logistics_To_System" name="Tracking Info" sourceRef="Task_Logistics_UpdateTracking" targetRef="Task_System_SendTracking" />
+    <bpmn:messageFlow id="Flow_System_To_Customer_Tracking" name="Tracking Info" sourceRef="Task_System_SendTracking" targetRef="Catch_Customer_Tracking" />
+    <bpmn:messageFlow id="Flow_Logistics_To_Customer" name="Delivery" sourceRef="Task_Logistics_Deliver" targetRef="Catch_Customer_Delivered" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer_Need" name="Need Product" />
+    <bpmn:task id="Task_Customer_PlaceOrder" name="Place Order" />
+    <bpmn:intermediateCatchEvent id="Catch_Customer_Confirmation" name="Receive Confirmation">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Customer_Tracking" name="Receive Tracking Info">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_2" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Customer_Delivered" name="Receive Goods">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_3" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="End_Customer_Done" name="Order Completed" />
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="Start_Customer_Need" targetRef="Task_Customer_PlaceOrder" />
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_Customer_PlaceOrder" targetRef="Catch_Customer_Confirmation" />
+    <bpmn:sequenceFlow id="Flow_C3" sourceRef="Catch_Customer_Confirmation" targetRef="Catch_Customer_Tracking" />
+    <bpmn:sequenceFlow id="Flow_C4" sourceRef="Catch_Customer_Tracking" targetRef="Catch_Customer_Delivered" />
+    <bpmn:sequenceFlow id="Flow_C5" sourceRef="Catch_Customer_Delivered" targetRef="End_Customer_Done" />
+  </bpmn:process>
+  <bpmn:process id="Process_System" isExecutable="false">
+    <bpmn:startEvent id="Start_System_OrderReceived" name="Order Received">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_4" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_System_SendConfirmation" name="Generate &amp; Send Confirmation" />
+    <bpmn:task id="Task_System_NotifyWarehouse" name="Notify Warehouse" />
+    <bpmn:task id="Task_System_SendTracking" name="Send Tracking Info" />
+    <bpmn:endEvent id="End_System_Done" name="System Task Complete" />
+    <bpmn:sequenceFlow id="Flow_S1" sourceRef="Start_System_OrderReceived" targetRef="Task_System_SendConfirmation" />
+    <bpmn:sequenceFlow id="Flow_S2" sourceRef="Task_System_SendConfirmation" targetRef="Task_System_NotifyWarehouse" />
+    <bpmn:sequenceFlow id="Flow_S3" sourceRef="Task_System_NotifyWarehouse" targetRef="Task_System_SendTracking" />
+    <bpmn:sequenceFlow id="Flow_S4" sourceRef="Task_System_SendTracking" targetRef="End_System_Done" />
+  </bpmn:process>
+  <bpmn:process id="Process_Warehouse" isExecutable="false">
+    <bpmn:startEvent id="Start_Warehouse_OrderReceived" name="Order Received">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_5" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Warehouse_PickPack" name="Pick and Pack Items" />
+    <bpmn:task id="Task_Warehouse_GenerateLabel" name="Generate Shipping Label" />
+    <bpmn:endEvent id="End_Warehouse_Done" name="Warehouse Task Complete" />
+    <bpmn:sequenceFlow id="Flow_W1" sourceRef="Start_Warehouse_OrderReceived" targetRef="Task_Warehouse_PickPack" />
+    <bpmn:sequenceFlow id="Flow_W2" sourceRef="Task_Warehouse_PickPack" targetRef="Task_Warehouse_GenerateLabel" />
+    <bpmn:sequenceFlow id="Flow_W3" sourceRef="Task_Warehouse_GenerateLabel" targetRef="End_Warehouse_Done" />
+  </bpmn:process>
+  <bpmn:process id="Process_Logistics" isExecutable="false">
+    <bpmn:startEvent id="Start_Logistics_Pickup" name="Package Ready to Ship">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_6" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Logistics_Pickup" name="Pick Up Package" />
+    <bpmn:task id="Task_Logistics_UpdateTracking" name="Update Tracking Status" />
+    <bpmn:task id="Task_Logistics_Deliver" name="Deliver to Address" />
+    <bpmn:endEvent id="End_Logistics_Done" name="Delivery Complete" />
+    <bpmn:sequenceFlow id="Flow_L1" sourceRef="Start_Logistics_Pickup" targetRef="Task_Logistics_Pickup" />
+    <bpmn:sequenceFlow id="Flow_L2" sourceRef="Task_Logistics_Pickup" targetRef="Task_Logistics_UpdateTracking" />
+    <bpmn:sequenceFlow id="Flow_L3" sourceRef="Task_Logistics_UpdateTracking" targetRef="Task_Logistics_Deliver" />
+    <bpmn:sequenceFlow id="Flow_L4" sourceRef="Task_Logistics_Deliver" targetRef="End_Logistics_Done" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_OrderProcess">
+      <bpmndi:BPMNShape id="Participant_Customer_DI" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1000" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_System_DI" bpmnElement="Participant_System" isHorizontal="true">
+        <dc:Bounds x="160" y="260" width="1000" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Warehouse_DI" bpmnElement="Participant_Warehouse" isHorizontal="true">
+        <dc:Bounds x="160" y="440" width="1000" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Logistics_DI" bpmnElement="Participant_Logistics" isHorizontal="true">
+        <dc:Bounds x="160" y="620" width="1000" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Customer_DI" bpmnElement="Start_Customer_Need">
+        <dc:Bounds x="210" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Customer_PlaceOrder_DI" bpmnElement="Task_Customer_PlaceOrder">
+        <dc:Bounds x="280" y="110" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Customer_Confirmation_DI" bpmnElement="Catch_Customer_Confirmation">
+        <dc:Bounds x="430" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Customer_Tracking_DI" bpmnElement="Catch_Customer_Tracking">
+        <dc:Bounds x="550" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Customer_Delivered_DI" bpmnElement="Catch_Customer_Delivered">
+        <dc:Bounds x="700" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Customer_Done_DI" bpmnElement="End_Customer_Done">
+        <dc:Bounds x="850" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_System_DI" bpmnElement="Start_System_OrderReceived">
+        <dc:Bounds x="210" y="312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_System_SendConfirmation_DI" bpmnElement="Task_System_SendConfirmation">
+        <dc:Bounds x="280" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_System_NotifyWarehouse_DI" bpmnElement="Task_System_NotifyWarehouse">
+        <dc:Bounds x="430" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_System_SendTracking_DI" bpmnElement="Task_System_SendTracking">
+        <dc:Bounds x="580" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_System_DI" bpmnElement="End_System_Done">
+        <dc:Bounds x="750" y="312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Warehouse_DI" bpmnElement="Start_Warehouse_OrderReceived">
+        <dc:Bounds x="210" y="492" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Warehouse_PickPack_DI" bpmnElement="Task_Warehouse_PickPack">
+        <dc:Bounds x="280" y="470" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Warehouse_GenerateLabel_DI" bpmnElement="Task_Warehouse_GenerateLabel">
+        <dc:Bounds x="430" y="470" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Warehouse_DI" bpmnElement="End_Warehouse_Done">
+        <dc:Bounds x="580" y="492" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Logistics_DI" bpmnElement="Start_Logistics_Pickup">
+        <dc:Bounds x="210" y="672" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Logistics_Pickup_DI" bpmnElement="Task_Logistics_Pickup">
+        <dc:Bounds x="280" y="650" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Logistics_UpdateTracking_DI" bpmnElement="Task_Logistics_UpdateTracking">
+        <dc:Bounds x="430" y="650" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Logistics_Deliver_DI" bpmnElement="Task_Logistics_Deliver">
+        <dc:Bounds x="580" y="650" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Logistics_DI" bpmnElement="End_Logistics_Done">
+        <dc:Bounds x="750" y="672" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_C1_DI" bpmnElement="Flow_C1">
+        <di:waypoint x="246" y="150" />
+        <di:waypoint x="280" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C2_DI" bpmnElement="Flow_C2">
+        <di:waypoint x="380" y="150" />
+        <di:waypoint x="430" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C3_DI" bpmnElement="Flow_C3">
+        <di:waypoint x="466" y="150" />
+        <di:waypoint x="550" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C4_DI" bpmnElement="Flow_C4">
+        <di:waypoint x="586" y="150" />
+        <di:waypoint x="700" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C5_DI" bpmnElement="Flow_C5">
+        <di:waypoint x="736" y="150" />
+        <di:waypoint x="850" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S1_DI" bpmnElement="Flow_S1">
+        <di:waypoint x="246" y="330" />
+        <di:waypoint x="280" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S2_DI" bpmnElement="Flow_S2">
+        <di:waypoint x="380" y="330" />
+        <di:waypoint x="430" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S3_DI" bpmnElement="Flow_S3">
+        <di:waypoint x="530" y="330" />
+        <di:waypoint x="580" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S4_DI" bpmnElement="Flow_S4">
+        <di:waypoint x="680" y="330" />
+        <di:waypoint x="750" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_W1_DI" bpmnElement="Flow_W1">
+        <di:waypoint x="246" y="510" />
+        <di:waypoint x="280" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_W2_DI" bpmnElement="Flow_W2">
+        <di:waypoint x="380" y="510" />
+        <di:waypoint x="430" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_W3_DI" bpmnElement="Flow_W3">
+        <di:waypoint x="530" y="510" />
+        <di:waypoint x="580" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_L1_DI" bpmnElement="Flow_L1">
+        <di:waypoint x="246" y="690" />
+        <di:waypoint x="280" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_L2_DI" bpmnElement="Flow_L2">
+        <di:waypoint x="380" y="690" />
+        <di:waypoint x="430" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_L3_DI" bpmnElement="Flow_L3">
+        <di:waypoint x="530" y="690" />
+        <di:waypoint x="580" y:690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_L4_DI" bpmnElement="Flow_L4">
+        <di:waypoint x:680" y="690" />
+        <di:waypoint x="750" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Order_To_System_DI" bpmnElement="Flow_Order_To_System">
+        <di:waypoint x="330" y="190" />
+        <di:waypoint x="330" y="348" />
+        <di:waypoint x="246" y="348" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_System_To_Customer_DI" bpmnElement="Flow_System_To_Customer">
+        <di:waypoint x="330" y="290" />
+        <di:waypoint x="330" y="168" />
+        <di:waypoint x="430" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_System_To_Warehouse_DI" bpmnElement="Flow_System_To_Warehouse">
+        <di:waypoint x="480" y="370" />
+        <di:waypoint x="480" y="470" />
+        <di:waypoint x="246" y="470" />
+        <di:waypoint x="246" y="508" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Warehouse_To_Logistics_DI" bpmnElement="Flow_Warehouse_To_Logistics">
+        <di:waypoint x="480" y="550" />
+        <di:waypoint x="480" y:650" />
+        <di:waypoint x:246" y="650" />
+        <di:waypoint x="246" y="672" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Logistics_To_System_DI" bpmnElement="Flow_Logistics_To_System">
+        <di:waypoint x="480" y="730" />
+        <di:waypoint x="480" y:370" />
+        <di:waypoint x="580" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_System_To_Customer_Tracking_DI" bpmnElement="Flow_System_To_Customer_Tracking">
+        <di:waypoint x="630" y:290" />
+        <di:waypoint x="630" y="168" />
+        <di:waypoint x="586" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Logistics_To_Customer_DI" bpmnElement="Flow_Logistics_To_Customer">
+        <di:waypoint x="680" y="690" />
+        <di:waypoint x="700" y="690" />
+        <di:waypoint x="700" y="168" />
+        <di:waypoint x="736" y="168" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

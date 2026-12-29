@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="Company" processRef="Process_1"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Secretary" name="Secretary">
+        <bpmn:flowNodeRef>Start_Order</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Deadline</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Clarify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Amount</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Invite</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Offers</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Select</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Post</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Label</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Insurance</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PreparePickup</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Handover</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Delivery</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Warehouse" name="Warehousemen">
+        <bpmn:flowNodeRef>Task_Package</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Logistics" name="Logistics department head">
+        <bpmn:flowNodeRef>Task_Insurance</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_Order" name="Private online order contract concluded; no delivery date promised">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Deadline" name="Record 30-day possession deadline">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Clarify" name="Clarify who will arrange shipping">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Amount" name="Large amount?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Invite" name="Invite three logistics companies to offer">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Offers" name="Receive offers; sourcing may take five or six weeks">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Select" name="Select a logistics company">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Post" name="Use normal post shipment">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Merge">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:parallelGateway id="Gateway_Split">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_Label" name="Write package label">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Insurance" name="Parcel insurance necessary?">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Insurance" name="Take out parcel insurance">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Package" name="Package the goods">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_PreparePickup" name="Prepare packaged goods for pickup">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Handover" name="Hand goods over to logistics company or post">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Delivery" name="Possession or control transferred to customer">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Order" targetRef="Task_Deadline"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Deadline" targetRef="Task_Clarify"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Clarify" targetRef="Gateway_Amount"/>
+    <bpmn:sequenceFlow id="Flow_4" name="Yes" sourceRef="Gateway_Amount" targetRef="Task_Invite"/>
+    <bpmn:sequenceFlow id="Flow_5" name="No" sourceRef="Gateway_Amount" targetRef="Task_Post"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Invite" targetRef="Task_Offers"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Offers" targetRef="Task_Select"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_Select" targetRef="Gateway_Merge"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_Post" targetRef="Gateway_Merge"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Gateway_Merge" targetRef="Gateway_Split"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Gateway_Split" targetRef="Task_Label"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Gateway_Split" targetRef="Task_Package"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_Label" targetRef="Gateway_Insurance"/>
+    <bpmn:sequenceFlow id="Flow_14" name="Yes" sourceRef="Gateway_Insurance" targetRef="Task_Insurance"/>
+    <bpmn:sequenceFlow id="Flow_15" name="No" sourceRef="Gateway_Insurance" targetRef="Gateway_Join"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_Insurance" targetRef="Gateway_Join"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_Package" targetRef="Gateway_Join"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Gateway_Join" targetRef="Task_PreparePickup"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Task_PreparePickup" targetRef="Task_Handover"/>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="Task_Handover" targetRef="End_Delivery"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="2200" height="720"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Secretary_di" bpmnElement="Lane_Secretary" isHorizontal="true">
+        <omgdc:Bounds x="130" y="80" width="2170" height="240"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Warehouse_di" bpmnElement="Lane_Warehouse" isHorizontal="true">
+        <omgdc:Bounds x="130" y="320" width="2170" height="220"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Logistics_di" bpmnElement="Lane_Logistics" isHorizontal="true">
+        <omgdc:Bounds x="130" y="540" width="2170" height="260"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_Order_di" bpmnElement="Start_Order">
+        <omgdc:Bounds x="170" y="192" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Deadline_di" bpmnElement="Task_Deadline">
+        <omgdc:Bounds x="250" y="170" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Clarify_di" bpmnElement="Task_Clarify">
+        <omgdc:Bounds x="390" y="170" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Amount_di" bpmnElement="Gateway_Amount" isMarkerVisible="true">
+        <omgdc:Bounds x="540" y="185" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Invite_di" bpmnElement="Task_Invite">
+        <omgdc:Bounds x="650" y="105" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Offers_di" bpmnElement="Task_Offers">
+        <omgdc:Bounds x="790" y="105" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Select_di" bpmnElement="Task_Select">
+        <omgdc:Bounds x="930" y="105" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Post_di" bpmnElement="Task_Post">
+        <omgdc:Bounds x="650" y="225" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Merge_di" bpmnElement="Gateway_Merge" isMarkerVisible="true">
+        <omgdc:Bounds x="1080" y="190" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_di" bpmnElement="Gateway_Split" isMarkerVisible="true">
+        <omgdc:Bounds x="1170" y="190" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Label_di" bpmnElement="Task_Label">
+        <omgdc:Bounds x="1270" y="110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Insurance_di" bpmnElement="Gateway_Insurance" isMarkerVisible="true">
+        <omgdc:Bounds x="1420" y="125" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Insurance_di" bpmnElement="Task_Insurance">
+        <omgdc:Bounds x="1530" y="610" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Package_di" bpmnElement="Task_Package">
+        <omgdc:Bounds x="1270" y="390" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_di" bpmnElement="Gateway_Join" isMarkerVisible="true">
+        <omgdc:Bounds x="1710" y="405" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PreparePickup_di" bpmnElement="Task_PreparePickup">
+        <omgdc:Bounds x="1800" y="170" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Handover_di" bpmnElement="Task_Handover">
+        <omgdc:Bounds x="1940" y="170" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Delivery_di" bpmnElement="End_Delivery">
+        <omgdc:Bounds x="2100" y="192" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="206" y="210"/>
+        <omgdi:waypoint x="250" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="350" y="210"/>
+        <omgdi:waypoint x="390" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="490" y="210"/>
+        <omgdi:waypoint x="540" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="590" y="210"/>
+        <omgdi:waypoint x="620" y="210"/>
+        <omgdi:waypoint x="620" y="145"/>
+        <omgdi:waypoint x="650" y="145"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="590" y="210"/>
+        <omgdi:waypoint x="620" y="210"/>
+        <omgdi:waypoint x="620" y="265"/>
+        <omgdi:waypoint x="650" y="265"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="750" y="145"/>
+        <omgdi:waypoint x="790" y="145"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="890" y="145"/>
+        <omgdi:waypoint x="930" y="145"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="1030" y="145"/>
+        <omgdi:waypoint x="1040" y="145"/>
+        <omgdi:waypoint x="1040" y="215"/>
+        <omgdi:waypoint x="1105" y="215"/>
+        <omgdi:waypoint x="1105" y="190"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="750" y="265"/>
+        <omgdi:waypoint x="1040" y="265"/>
+        <omgdi:waypoint x="1040" y="215"/>
+        <omgdi:waypoint x="1080" y="215"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="1130" y="215"/>
+        <omgdi:waypoint x="1170" y="215"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="1220" y="215"/>
+        <omgdi:waypoint x="1235" y="215"/>
+        <omgdi:waypoint x="1235" y="150"/>
+        <omgdi:waypoint x="1270" y="150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="1195" y="240"/>
+        <omgdi:waypoint x="1195" y="430"/>
+        <omgdi:waypoint x="1270" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <omgdi:waypoint x="1370" y="150"/>
+        <omgdi:waypoint x="1420" y="150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <omgdi:waypoint x="1445" y="175"/>
+        <omgdi:waypoint x="1490" y="175"/>
+        <omgdi:waypoint x="1490" y="650"/>
+        <omgdi:waypoint x="1530" y="650"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <omgdi:waypoint x="1470" y="150"/>
+        <omgdi:waypoint x="1490" y="150"/>
+        <omgdi:waypoint x="1490" y="430"/>
+        <omgdi:waypoint x="1735" y="430"/>
+        <omgdi:waypoint x="1735" y="405"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <omgdi:waypoint x="1630" y="650"/>
+        <omgdi:waypoint x="1680" y="650"/>
+        <omgdi:waypoint x="1680" y="455"/>
+        <omgdi:waypoint x="1735" y="455"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <omgdi:waypoint x="1370" y="430"/>
+        <omgdi:waypoint x="1710" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <omgdi:waypoint x="1760" y="430"/>
+        <omgdi:waypoint x="1780" y="430"/>
+        <omgdi:waypoint x="1780" y="210"/>
+        <omgdi:waypoint x="1800" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <omgdi:waypoint x="1900" y="210"/>
+        <omgdi:waypoint x="1940" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <omgdi:waypoint x="2040" y="210"/>
+        <omgdi:waypoint x="2100" y="210"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

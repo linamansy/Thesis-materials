@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Company" name="Company (Germany)" processRef="Process_Company" />
+    <bpmn:participant id="Participant_Provider" name="External SaaS provider" processRef="Process_Provider" />
+    <bpmn:messageFlow id="MessageFlow_Onboarding" name="Onboarding instructions" sourceRef="Event_Instructions" targetRef="Start_Provider" />
+    <bpmn:messageFlow id="MessageFlow_Ready" name="Configured service" sourceRef="Event_Ready" targetRef="Catch_Ready" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Company">
+      <bpmn:lane id="Lane_Department" name="Requesting department">
+        <bpmn:flowNodeRef>Start_Request</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Submit</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_IT" name="IT and privacy">
+        <bpmn:flowNodeRef>Task_Assess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Approved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Privacy</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Lawful</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Prepare</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_Instructions</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Catch_Ready</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Test</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Test</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Rollout</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Support</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Request</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_Request" name="IT solution requested">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Submit" name="Submit software or hardware request">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Assess" name="Assess compatibility, cost, and resources">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Approved" name="Request approved?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Privacy" name="Confirm lawful basis and minimisation; document written processing agreement and instructions">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Lawful" name="Lawful use and safeguards in place?">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Prepare" name="Procure licenses and prepare solution for controlled testing">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_Instructions" name="Send documented instructions">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Ready" name="Service configured">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Test" name="Test solution in a controlled environment">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Test" name="Testing successful?">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Rollout" name="Roll out solution and provide training if needed">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Support" name="Keep IT support available for troubleshooting">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Request" name="Request closed">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Request" targetRef="Task_Submit" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Submit" targetRef="Task_Assess" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Assess" targetRef="Gateway_Approved" />
+    <bpmn:sequenceFlow id="Flow_4" name="Yes" sourceRef="Gateway_Approved" targetRef="Task_Privacy" />
+    <bpmn:sequenceFlow id="Flow_5" name="No" sourceRef="Gateway_Approved" targetRef="End_Request" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Privacy" targetRef="Gateway_Lawful" />
+    <bpmn:sequenceFlow id="Flow_7" name="Yes" sourceRef="Gateway_Lawful" targetRef="Task_Prepare" />
+    <bpmn:sequenceFlow id="Flow_8" name="No" sourceRef="Gateway_Lawful" targetRef="End_Request" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_Prepare" targetRef="Event_Instructions" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Catch_Ready" targetRef="Task_Test" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_Test" targetRef="Gateway_Test" />
+    <bpmn:sequenceFlow id="Flow_12" name="Yes" sourceRef="Gateway_Test" targetRef="Task_Rollout" />
+    <bpmn:sequenceFlow id="Flow_13" name="No: remediate and retest" sourceRef="Gateway_Test" targetRef="Task_Test" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_Rollout" targetRef="Task_Support" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_Support" targetRef="End_Request" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Event_Instructions" targetRef="Catch_Ready" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_Provider" isExecutable="false">
+    <bpmn:startEvent id="Start_Provider" name="Instructions received">
+      <bpmn:outgoing>Provider_Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Configure" name="Configure hosted service only on company instructions">
+      <bpmn:incoming>Provider_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Provider_Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_Ready" name="Service configured">
+      <bpmn:incoming>Provider_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Provider_Flow_3</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Task_Operate" name="Operate hosted service and process staff data only on company instructions">
+      <bpmn:incoming>Provider_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Provider_Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Provider" name="Service operation ends">
+      <bpmn:incoming>Provider_Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Provider_Flow_1" sourceRef="Start_Provider" targetRef="Task_Configure" />
+    <bpmn:sequenceFlow id="Provider_Flow_2" sourceRef="Task_Configure" targetRef="Event_Ready" />
+    <bpmn:sequenceFlow id="Provider_Flow_3" sourceRef="Event_Ready" targetRef="Task_Operate" />
+    <bpmn:sequenceFlow id="Provider_Flow_4" sourceRef="Task_Operate" targetRef="End_Provider" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Company_di" bpmnElement="Participant_Company" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="2280" height="520" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Department_di" bpmnElement="Lane_Department" isHorizontal="true">
+        <omgdc:Bounds x="130" y="80" width="2250" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_IT_di" bpmnElement="Lane_IT" isHorizontal="true">
+        <omgdc:Bounds x="130" y="230" width="2250" height="370" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_Request_di" bpmnElement="Start_Request">
+        <omgdc:Bounds x="170" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Submit_di" bpmnElement="Task_Submit">
+        <omgdc:Bounds x="280" y="110" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Assess_di" bpmnElement="Task_Assess">
+        <omgdc:Bounds x="460" y="260" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Approved_di" bpmnElement="Gateway_Approved" isMarkerVisible="true">
+        <omgdc:Bounds x="635" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Privacy_di" bpmnElement="Task_Privacy">
+        <omgdc:Bounds x="760" y="260" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Lawful_di" bpmnElement="Gateway_Lawful" isMarkerVisible="true">
+        <omgdc:Bounds x="955" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Prepare_di" bpmnElement="Task_Prepare">
+        <omgdc:Bounds x="980" y="390" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Instructions_di" bpmnElement="Event_Instructions">
+        <omgdc:Bounds x="1122" y="412" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Ready_di" bpmnElement="Catch_Ready">
+        <omgdc:Bounds x="1282" y="412" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Test_di" bpmnElement="Task_Test">
+        <omgdc:Bounds x="1420" y="390" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Test_di" bpmnElement="Gateway_Test" isMarkerVisible="true">
+        <omgdc:Bounds x="1595" y="405" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Rollout_di" bpmnElement="Task_Rollout">
+        <omgdc:Bounds x="1740" y="390" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Support_di" bpmnElement="Task_Support">
+        <omgdc:Bounds x="1920" y="510" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Request_di" bpmnElement="End_Request">
+        <omgdc:Bounds x="2110" y="532" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Participant_Provider_di" bpmnElement="Participant_Provider" isHorizontal="true">
+        <omgdc:Bounds x="100" y="680" width="2280" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Provider_di" bpmnElement="Start_Provider">
+        <omgdc:Bounds x="980" y="734" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Configure_di" bpmnElement="Task_Configure">
+        <omgdc:Bounds x="1090" y="712" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Ready_di" bpmnElement="Event_Ready">
+        <omgdc:Bounds x="1262" y="734" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Operate_di" bpmnElement="Task_Operate">
+        <omgdc:Bounds x="1350" y="712" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Provider_di" bpmnElement="End_Provider">
+        <omgdc:Bounds x="1510" y="734" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="206" y="150" />
+        <omgdi:waypoint x="280" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="380" y="150" />
+        <omgdi:waypoint x="420" y="150" />
+        <omgdi:waypoint x="420" y="300" />
+        <omgdi:waypoint x="460" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="580" y="300" />
+        <omgdi:waypoint x="635" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="685" y="300" />
+        <omgdi:waypoint x="760" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="660" y="325" />
+        <omgdi:waypoint x="660" y="350" />
+        <omgdi:waypoint x="2220" y="350" />
+        <omgdi:waypoint x="2220" y="550" />
+        <omgdi:waypoint x="2146" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="880" y="300" />
+        <omgdi:waypoint x="955" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="980" y="325" />
+        <omgdi:waypoint x="980" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="980" y="325" />
+        <omgdi:waypoint x="980" y="370" />
+        <omgdi:waypoint x="2080" y="370" />
+        <omgdi:waypoint x="2080" y="550" />
+        <omgdi:waypoint x="2110" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="1080" y="430" />
+        <omgdi:waypoint x="1122" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="1318" y="430" />
+        <omgdi:waypoint x="1420" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="1520" y="430" />
+        <omgdi:waypoint x="1595" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="1645" y="430" />
+        <omgdi:waypoint x="1740" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <omgdi:waypoint x="1620" y="455" />
+        <omgdi:waypoint x="1620" y="500" />
+        <omgdi:waypoint x="1470" y="500" />
+        <omgdi:waypoint x="1470" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <omgdi:waypoint x="1840" y="430" />
+        <omgdi:waypoint x="1880" y="430" />
+        <omgdi:waypoint x="1880" y="550" />
+        <omgdi:waypoint x="1920" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <omgdi:waypoint x="2040" y="550" />
+        <omgdi:waypoint x="2110" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <omgdi:waypoint x="1140" y="430" />
+        <omgdi:waypoint x="1140" y="640" />
+        <omgdi:waypoint x="980" y="640" />
+        <omgdi:waypoint x="980" y="752" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Provider_Flow_1_di" bpmnElement="Provider_Flow_1">
+        <omgdi:waypoint x="1016" y="752" />
+        <omgdi:waypoint x="1090" y="752" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Provider_Flow_2_di" bpmnElement="Provider_Flow_2">
+        <omgdi:waypoint x="1210" y="752" />
+        <omgdi:waypoint x="1262" y="752" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Provider_Flow_3_di" bpmnElement="Provider_Flow_3">
+        <omgdi:waypoint x="1298" y="752" />
+        <omgdi:waypoint x="1350" y="752" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Provider_Flow_4_di" bpmnElement="Provider_Flow_4">
+        <omgdi:waypoint x="1470" y="752" />
+        <omgdi:waypoint x="1510" y="752" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Onboarding_di" bpmnElement="MessageFlow_Onboarding">
+        <omgdi:waypoint x="1140" y="430" />
+        <omgdi:waypoint x="1140" y="640" />
+        <omgdi:waypoint x="980" y="640" />
+        <omgdi:waypoint x="980" y="752" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Ready_di" bpmnElement="MessageFlow_Ready">
+        <omgdi:waypoint x="1280" y="752" />
+        <omgdi:waypoint x="1280" y="640" />
+        <omgdi:waypoint x="1300" y="640" />
+        <omgdi:waypoint x="1300" y="430" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

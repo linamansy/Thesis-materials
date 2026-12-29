@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OrderProcess">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_Shop" name="Shop" processRef="Process_Shop"/>
+    <bpmn:participant id="Participant_Warehouse" name="Warehouse Team" processRef="Process_Warehouse"/>
+    <bpmn:participant id="Participant_Logistics" name="Logistics Provider" processRef="Process_Logistics"/>
+    <bpmn:messageFlow id="mf1" name="Place Order" sourceRef="t_place_order" targetRef="se_order_received"/>
+    <bpmn:messageFlow id="mf2" name="Order Confirmation" sourceRef="t_send_conf" targetRef="ice_conf_received"/>
+    <bpmn:messageFlow id="mf3" name="Tracking Info" sourceRef="t_send_tracking" targetRef="ice_tracking_received"/>
+    <bpmn:messageFlow id="mf4" name="Handover" sourceRef="t_generate_label" targetRef="se_shipment_start"/>
+    <bpmn:messageFlow id="mf5" name="Delivery" sourceRef="t_deliver" targetRef="ice_delivered"/>
+    <bpmn:messageFlow id="mf6" name="Withdrawal Email" sourceRef="t_withdraw" targetRef="se_withdrawal_received"/>
+    <bpmn:messageFlow id="mf7" name="Return Items" sourceRef="t_return_items" targetRef="se_return_received"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="se_start" name="Need Kitchen Item"/>
+    <bpmn:task id="t_place_order" name="Place Order"/>
+    <bpmn:intermediateCatchEvent id="ice_conf_received" name="Order Confirmed">
+      <bpmn:messageEventDefinition id="med1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="ice_tracking_received" name="Received Tracking Info">
+      <bpmn:messageEventDefinition id="med2"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="ice_delivered" name="Parcel Arrived">
+      <bpmn:messageEventDefinition id="med3"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="t_withdraw" name="Email Withdrawal (within 2 weeks)"/>
+    <bpmn:task id="t_return_items" name="Send Items Back"/>
+    <bpmn:endEvent id="ee_end" name="Process Finished"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="se_start" targetRef="t_place_order"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="t_place_order" targetRef="ice_conf_received"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="ice_conf_received" targetRef="ice_tracking_received"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="ice_tracking_received" targetRef="ice_delivered"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="ice_delivered" targetRef="t_withdraw"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="t_withdraw" targetRef="t_return_items"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="t_return_items" targetRef="ee_end"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Shop" isExecutable="false">
+    <bpmn:startEvent id="se_order_received" name="Order Received">
+      <bpmn:messageEventDefinition id="med4"/>
+    </bpmn:startEvent>
+    <bpmn:task id="t_gen_conf" name="Generate Confirmation"/>
+    <bpmn:task id="t_send_conf" name="Send Confirmation"/>
+    <bpmn:task id="t_send_tracking" name="Send Tracking Info"/>
+    <bpmn:intermediateCatchEvent id="se_withdrawal_received" name="Withdrawal Received">
+      <bpmn:messageEventDefinition id="med5"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="se_return_received" name="Return Received">
+      <bpmn:messageEventDefinition id="med6"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="ee_shop_end" name="Order Closed"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="se_order_received" targetRef="t_gen_conf"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="t_gen_conf" targetRef="t_send_conf"/>
+    <bpmn:sequenceFlow id="f10" sourceRef="t_send_conf" targetRef="t_send_tracking"/>
+    <bpmn:sequenceFlow id="f11" sourceRef="t_send_tracking" targetRef="se_withdrawal_received"/>
+    <bpmn:sequenceFlow id="f12" sourceRef="se_withdrawal_received" targetRef="se_return_received"/>
+    <bpmn:sequenceFlow id="f13" sourceRef="se_return_received" targetRef="ee_shop_end"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Warehouse" isExecutable="false">
+    <bpmn:startEvent id="se_wh_start" name="Order for Picking"/>
+    <bpmn:task id="t_pick_pack" name="Pick and Pack Items"/>
+    <bpmn:task id="t_generate_label" name="Generate Shipping Label"/>
+    <bpmn:endEvent id="ee_wh_end" name="Ready for Logistics"/>
+    <bpmn:sequenceFlow id="f14" sourceRef="se_wh_start" targetRef="t_pick_pack"/>
+    <bpmn:sequenceFlow id="f15" sourceRef="t_pick_pack" targetRef="t_generate_label"/>
+    <bpmn:sequenceFlow id="f16" sourceRef="t_generate_label" targetRef="ee_wh_end"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Logistics" isExecutable="false">
+    <bpmn:startEvent id="se_shipment_start" name="Shipment Received">
+      <bpmn:messageEventDefinition id="med7"/>
+    </bpmn:startEvent>
+    <bpmn:task id="t_monitor" name="Monitor Shipment"/>
+    <bpmn:task id="t_deliver" name="Deliver to Address"/>
+    <bpmn:endEvent id="ee_log_end" name="Delivered"/>
+    <bpmn:sequenceFlow id="f17" sourceRef="se_shipment_start" targetRef="t_monitor"/>
+    <bpmn:sequenceFlow id="f18" sourceRef="t_monitor" targetRef="t_deliver"/>
+    <bpmn:sequenceFlow id="f19" sourceRef="t_deliver" targetRef="ee_log_end"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_OrderProcess">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1200" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Shop_di" bpmnElement="Participant_Shop" isHorizontal="true">
+        <dc:Bounds x="160" y="300" width="1200" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Warehouse_di" bpmnElement="Participant_Warehouse" isHorizontal="true">
+        <dc:Bounds x="160" y="520" width="1200" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Logistics_di" bpmnElement="Participant_Logistics" isHorizontal="true">
+        <dc:Bounds x="160" y="740" width="1200" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_start_di" bpmnElement="se_start"><dc:Bounds x="210" y="160" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_place_order_di" bpmnElement="t_place_order"><dc:Bounds x="280" y="140" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ice_conf_received_di" bpmnElement="ice_conf_received"><dc:Bounds x="430" y="160" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ice_tracking_received_di" bpmnElement="ice_tracking_received"><dc:Bounds x="550" y="160" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ice_delivered_di" bpmnElement="ice_delivered"><dc:Bounds x="670" y="160" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_withdraw_di" bpmnElement="t_withdraw"><dc:Bounds x="760" y="140" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_return_items_di" bpmnElement="t_return_items"><dc:Bounds x="900" y="140" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee_end_di" bpmnElement="ee_end"><dc:Bounds x="1060" y="160" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_order_received_di" bpmnElement="se_order_received"><dc:Bounds x="210" y="380" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_gen_conf_di" bpmnElement="t_gen_conf"><dc:Bounds x="280" y="360" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_send_conf_di" bpmnElement="t_send_conf"><dc:Bounds x="420" y="360" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_send_tracking_di" bpmnElement="t_send_tracking"><dc:Bounds x="560" y="360" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_withdrawal_received_di" bpmnElement="se_withdrawal_received"><dc:Bounds x="720" y="380" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_return_received_di" bpmnElement="se_return_received"><dc:Bounds x="850" y="380" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee_shop_end_di" bpmnElement="ee_shop_end"><dc:Bounds x="950" y="380" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_wh_start_di" bpmnElement="se_wh_start"><dc:Bounds x="210" y="600" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_pick_pack_di" bpmnElement="t_pick_pack"><dc:Bounds x="280" y="580" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_generate_label_di" bpmnElement="t_generate_label"><dc:Bounds x="420" y="580" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee_wh_end_di" bpmnElement="ee_wh_end"><dc:Bounds x="560" y="600" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_shipment_start_di" bpmnElement="se_shipment_start"><dc:Bounds x="210" y="780" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_monitor_di" bpmnElement="t_monitor"><dc:Bounds x="280" y="760" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_deliver_di" bpmnElement="t_deliver"><dc:Bounds x="420" y="760" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee_log_end_di" bpmnElement="ee_log_end"><dc:Bounds x="560" y="780" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="246" y="178"/><di:waypoint x="280" y="178"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="380" y="180"/><di:waypoint x="430" y="178"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="466" y="178"/><di:waypoint x="550" y="178"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="586" y="178"/><di:waypoint x="670" y="178"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="706" y="178"/><di:waypoint x="760" y="180"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="860" y="180"/><di:waypoint x="900" y="180"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="1000" y="180"/><di:waypoint x="1060" y="178"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8"><di:waypoint x="246" y="400"/><di:waypoint x="280" y="400"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9"><di:waypoint x="380" y="400"/><di:waypoint x="420" y="400"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10"><di:waypoint x="520" y="400"/><di:waypoint x="560" y="400"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11"><di:waypoint x="660" y="400"/><di:waypoint x="720" y="400"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12"><di:waypoint x="756" y="400"/><di:waypoint x="850" y="400"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13"><di:waypoint x="886" y="400"/><di:waypoint x="950" y="400"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14"><di:waypoint x="246" y="620"/><di:waypoint x="280" y="620"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15"><di:waypoint x="380" y="620"/><di:waypoint x="420" y="620"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16"><di:waypoint x="520" y="620"/><di:waypoint x="560" y="620"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f17_di" bpmnElement="f17"><di:waypoint x="246" y="798"/><di:waypoint x="280" y="798"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f18_di" bpmnElement="f18"><di:waypoint x="380" y="800"/><di:waypoint x="420" y="800"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f19_di" bpmnElement="f19"><di:waypoint x="520" y="800"/><di:waypoint x="560" y="800"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf1_di" bpmnElement="mf1"><di:waypoint x="330" y="220"/><di:waypoint x="330" y="380"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf2_di" bpmnElement="mf2"><di:waypoint x="470" y="440"/><di:waypoint x="470" y="196"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf3_di" bpmnElement="mf3"><di:waypoint x="610" y="440"/><di:waypoint x="610" y="196"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf4_di" bpmnElement="mf4"><di:waypoint x="470" y="660"/><di:waypoint x="470" y="780"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf5_di" bpmnElement="mf5"><di:waypoint x="470" y="840"/><di:waypoint x="470" y="220"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf6_di" bpmnElement="mf6"><di:waypoint x="740" y="380"/><di:waypoint x="740" y="220"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf7_di" bpmnElement="mf7"><di:waypoint x="950" y="400"/><di:waypoint x="500" y="580"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OrderFulfillment">
+    <bpmn:participant id="p_customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="p_company" name="E-Commerce Company" processRef="Process_Company"/>
+    <bpmn:messageFlow id="mf_order" name="Place Order" sourceRef="p_customer" targetRef="se_order_received"/>
+    <bpmn:messageFlow id="mf_confirm" name="Shipping Confirmation" sourceRef="t_dispatch" targetRef="ice_confirm"/>
+    <bpmn:messageFlow id="mf_feedback" name="Feedback Request" sourceRef="t_feedback" targetRef="p_customer"/>
+    <bpmn:messageFlow id="mf_issue" name="Report Issue / Withdrawal" sourceRef="p_customer" targetRef="se_issue_received"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="se_customer_start" name="Wants Item"/>
+    <bpmn:task id="t_place_order" name="Place Order"/>
+    <bpmn:intermediateCatchEvent id="ice_confirm" name="Receive Shipping Confirmation">
+      <bpmn:messageEventDefinition id="med_confirm"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="t_receive_item" name="Receive Item"/>
+    <bpmn:intermediateCatchEvent id="ice_feedback" name="Receive Feedback Email">
+      <bpmn:messageEventDefinition id="med_feedback"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="eg_customer_action" name="Action?"/>
+    <bpmn:task id="t_report_issue" name="Report Issue"/>
+    <bpmn:task id="t_withdraw" name="Withdraw (within 14 days)"/>
+    <bpmn:endEvent id="ee_customer_end" name="Process Ended"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="se_customer_start" targetRef="t_place_order"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="t_place_order" targetRef="ice_confirm"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="ice_confirm" targetRef="t_receive_item"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="t_receive_item" targetRef="ice_feedback"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="ice_feedback" targetRef="eg_customer_action"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="eg_customer_action" targetRef="t_report_issue"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="eg_customer_action" targetRef="t_withdraw"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="t_report_issue" targetRef="ee_customer_end"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="t_withdraw" targetRef="ee_customer_end"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="se_order_received" name="Order Received">
+      <bpmn:messageEventDefinition id="med_order"/>
+    </bpmn:startEvent>
+    <bpmn:task id="t_record_order" name="Record Order Details"/>
+    <bpmn:task id="t_process_payment" name="Process Payment"/>
+    <bpmn:exclusiveGateway id="eg_payment_ok" name="Payment Successful?"/>
+    <bpmn:task id="t_notify_fail" name="Notify Payment Failure"/>
+    <bpmn:endEvent id="ee_payment_fail" name="Order Cancelled"/>
+    <bpmn:task id="t_check_stock" name="Check Stock Availability"/>
+    <bpmn:exclusiveGateway id="eg_stock_ok" name="In Stock?"/>
+    <bpmn:task id="t_backorder" name="Initiate Back-order &amp; Inform Customer"/>
+    <bpmn:intermediateCatchEvent id="ice_backorder_ready" name="Back-order Received">
+      <bpmn:messageEventDefinition id="med_backorder"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="t_pick_items" name="Pick Items from Warehouse"/>
+    <bpmn:task id="t_qc" name="Quality Control Check"/>
+    <bpmn:task id="t_package" name="Package Items"/>
+    <bpmn:exclusiveGateway id="eg_gift" name="Gift Wrap Requested?"/>
+    <bpmn:task id="t_wrap" name="Wrap Gift"/>
+    <bpmn:parallelGateway id="pg_shipping_prep"/>
+    <bpmn:task id="t_shipping_docs" name="Prepare Shipping Docs &amp; Labels"/>
+    <bpmn:exclusiveGateway id="eg_intl" name="International?"/>
+    <bpmn:task id="t_customs" name="Prepare Customs Docs"/>
+    <bpmn:parallelGateway id="pg_shipping_join"/>
+    <bpmn:task id="t_dispatch" name="Dispatch Order"/>
+    <bpmn:task id="t_confirm_ship" name="Send Shipping Confirmation"/>
+    <bpmn:task id="t_update_inv" name="Update Inventory Levels"/>
+    <bpmn:task id="t_feedback" name="Send Feedback Email"/>
+    <bpmn:intermediateCatchEvent id="se_issue_received" name="Issue/Withdrawal Reported">
+      <bpmn:messageEventDefinition id="med_issue"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:subProcess id="sub_returns" name="Returns Process">
+      <bpmn:startEvent id="se_ret_start" name="Return Initiated"/>
+      <bpmn:task id="t_send_label" name="Send Return Label"/>
+      <bpmn:task id="t_receive_items" name="Receive Returned Items"/>
+      <bpmn:task id="t_inspect" name="Inspect Items"/>
+      <bpmn:task id="t_refund" name="Process Refund/Replacement"/>
+      <bpmn:endEvent id="ee_ret_end" name="Return Complete"/>
+      <bpmn:sequenceFlow id="rf1" sourceRef="se_ret_start" targetRef="t_send_label"/>
+      <bpmn:sequenceFlow id="rf2" sourceRef="t_send_label" targetRef="t_receive_items"/>
+      <bpmn:sequenceFlow id="rf3" sourceRef="t_receive_items" targetRef="t_inspect"/>
+      <bpmn:sequenceFlow id="rf4" sourceRef="t_inspect" targetRef="t_refund"/>
+      <bpmn:sequenceFlow id="rf5" sourceRef="t_refund" targetRef="ee_ret_end"/>
+    </bpmn:subProcess>
+    <bpmn:endEvent id="ee_company_end" name="Process Finished"/>
+
+    <bpmn:sequenceFlow id="sf1" sourceRef="se_order_received" targetRef="t_record_order"/>
+    <bpmn:sequenceFlow id="sf2" sourceRef="t_record_order" targetRef="t_process_payment"/>
+    <bpmn:sequenceFlow id="sf3" sourceRef="t_process_payment" targetRef="eg_payment_ok"/>
+    <bpmn:sequenceFlow id="sf4" sourceRef="eg_payment_ok" name="No" targetRef="t_notify_fail"/>
+    <bpmn:sequenceFlow id="sf5" sourceRef="t_notify_fail" targetRef="ee_payment_fail"/>
+    <bpmn:sequenceFlow id="sf6" sourceRef="eg_payment_ok" name="Yes" targetRef="t_check_stock"/>
+    <bpmn:sequenceFlow id="sf7" sourceRef="t_check_stock" targetRef="eg_stock_ok"/>
+    <bpmn:sequenceFlow id="sf8" sourceRef="eg_stock_ok" name="No" targetRef="t_backorder"/>
+    <bpmn:sequenceFlow id="sf9" sourceRef="t_backorder" targetRef="ice_backorder_ready"/>
+    <bpmn:sequenceFlow id="sf10" sourceRef="ice_backorder_ready" targetRef="t_pick_items"/>
+    <bpmn:sequenceFlow id="sf11" sourceRef="eg_stock_ok" name="Yes" targetRef="t_pick_items"/>
+    <bpmn:sequenceFlow id="sf12" sourceRef="t_pick_items" targetRef="t_qc"/>
+    <bpmn:sequenceFlow id="sf13" sourceRef="t_qc" targetRef="t_package"/>
+    <bpmn:sequenceFlow id="sf14" sourceRef="t_package" targetRef="eg_gift"/>
+    <bpmn:sequenceFlow id="sf15" sourceRef="eg_gift" name="Yes" targetRef="t_wrap"/>
+    <bpmn:sequenceFlow id="sf16" sourceRef="eg_gift" name="No" targetRef="pg_shipping_prep"/>
+    <bpmn:sequenceFlow id="sf17" sourceRef="t_wrap" targetRef="pg_shipping_prep"/>
+    <bpmn:sequenceFlow id="sf18" sourceRef="pg_shipping_prep" targetRef="t_shipping_docs"/>
+    <bpmn:sequenceFlow id="sf19" sourceRef="t_shipping_docs" targetRef="eg_intl"/>
+    <bpmn:sequenceFlow id="sf20" sourceRef="eg_intl" name="Yes" targetRef="t_customs"/>
+    <bpmn:sequenceFlow id="sf21" sourceRef="eg_intl" name="No" targetRef="pg_shipping_join"/>
+    <bpmn:sequenceFlow id="sf22" sourceRef="t_customs" targetRef="pg_shipping_join"/>
+    <bpmn:sequenceFlow id="sf23" sourceRef="pg_shipping_join" targetRef="t_dispatch"/>
+    <bpmn:sequenceFlow id="sf24" sourceRef="t_dispatch" targetRef="t_confirm_ship"/>
+    <bpmn:sequenceFlow id="sf25" sourceRef="t_confirm_ship" targetRef="t_update_inv"/>
+    <bpmn:sequenceFlow id="sf26" sourceRef="t_update_inv" targetRef="t_feedback"/>
+    <bpmn:sequenceFlow id="sf27" sourceRef="t_feedback" targetRef="ee_company_end"/>
+    <bpmn:sequenceFlow id="sf28" sourceRef="se_issue_received" targetRef="sub_returns"/>
+    <bpmn:sequenceFlow id="sf29" sourceRef="sub_returns" targetRef="ee_company_end"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_OrderFulfillment">
+      <bpmndi:BPMNShape id="Participant_Customer_Di" bpmnElement="p_customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1200" height="250"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Company_Di" bpmnElement="p_company" isHorizontal="true">
+        <dc:Bounds x="160" y="400" width="1200" height="800"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_customer_start_Di" bpmnElement="se_customer_start">
+        <dc:Bounds x="210" y="150" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_place_order_Di" bpmnElement="t_place_order">
+        <dc:Bounds x="280" y="128" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ice_confirm_Di" bpmnElement="ice_confirm">
+        <dc:Bounds x="430" y="150" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_receive_item_Di" bpmnElement="t_receive_item">
+        <dc:Bounds x="520" y="128" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ice_feedback_Di" bpmnElement="ice_feedback">
+        <dc:Bounds x="670" y="150" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="eg_customer_action_Di" bpmnElement="eg_customer_action" isMarkerVisible="true">
+        <dc:Bounds x="760" y="143" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_report_issue_Di" bpmnElement="t_report_issue">
+        <dc:Bounds x="860" y="100" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_withdraw_Di" bpmnElement="t_withdraw">
+        <dc:Bounds x="860" y="200" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee_customer_end_Di" bpmnElement="ee_customer_end">
+        <dc:Bounds x="1050" y="150" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_order_received_Di" bpmnElement="se_order_received">
+        <dc:Bounds x="210" y="450" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_record_order_Di" bpmnElement="t_record_order">
+        <dc:Bounds x="280" y="430" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_process_payment_Di" bpmnElement="t_process_payment">
+        <dc:Bounds x="420" y="430" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="eg_payment_ok_Di" bpmnElement="eg_payment_ok" isMarkerVisible="true">
+        <dc:Bounds x="560" y="445" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_notify_fail_Di" bpmnElement="t_notify_fail">
+        <dc:Bounds x="560" y="540" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee_payment_fail_Di" bpmnElement="ee_payment_fail">
+        <dc:Bounds x="700" y="562" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_check_stock_Di" bpmnElement="t_check_stock">
+        <dc:Bounds x="660" y="430" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="eg_stock_ok_Di" bpmnElement="eg_stock_ok" isMarkerVisible="true">
+        <dc:Bounds x="800" y="445" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_backorder_Di" bpmnElement="t_backorder">
+        <dc:Bounds x="800" y:550" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ice_backorder_ready_Di" bpmnElement="ice_backorder_ready">
+        <dc:Bounds x="950" y="562" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_pick_items_Di" bpmnElement="t_pick_items">
+        <dc:Bounds x="950" y="430" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_qc_Di" bpmnElement="t_qc">
+        <dc:Bounds x="1080" y="430" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_package_Di" bpmnElement="t_package">
+        <dc:Bounds x="1210" y="430" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="eg_gift_Di" bpmnElement="eg_gift" isMarkerVisible="true">
+        <dc:Bounds x="1350" y="445" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_wrap_Di" bpmnElement="t_wrap">
+        <dc:Bounds x="1340" y:550" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pg_shipping_prep_Di" bpmnElement="pg_shipping_prep">
+        <dc:Bounds x="1365" y="680" width="10" height="10"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_shipping_docs_Di" bpmnElement="t_shipping_docs">
+        <dc:Bounds x="1100" y="680" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="eg_intl_Di" bpmnElement="eg_intl" isMarkerVisible="true">
+        <dc:Bounds x="1250" y="695" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_customs_Di" bpmnElement="t_customs">
+        <dc:Bounds x="1225" y="800" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pg_shipping_join_Di" bpmnElement="pg_shipping_join">
+        <dc:Bounds x="1150" y="800" width="10" height="10"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_dispatch_Di" bpmnElement="t_dispatch">
+        <dc:Bounds x="1050" y="800" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_confirm_ship_Di" bpmnElement="t_confirm_ship">
+        <dc:Bounds x="900" y="800" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_update_inv_Di" bpmnElement="t_update_inv">
+        <dc:Bounds x="750" y="800" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_feedback_Di" bpmnElement="t_feedback">
+        <dc:Bounds x="600" y="800" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_issue_received_Di" bpmnElement="se_issue_received">
+        <dc:Bounds x="450" y:812" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sub_returns_Di" bpmnElement="sub_returns" isExpanded="true">
+        <dc:Bounds x="300" y="920" width="500" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee_company_end_Di_2" bpmnElement="ee_company_end">
+        <dc:Bounds x="200" y="1050" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

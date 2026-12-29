@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OnlineShop">
+    <bpmn:participant id="p1" name="User" processRef="UserProcess"/>
+    <bpmn:participant id="p2" name="Online Shop" processRef="ShopProcess"/>
+  </bpmn:collaboration>
+  <bpmn:process id="UserProcess" isExecutable="false">
+    <bpmn:startEvent id="se1" name="Start Order">
+      </bpmn:startEvent>
+    <bpmn:task id="t1" name="Log In to Account">
+      </bpmn:task>
+    <bpmn:parallelGateway id="pg1" name="Parallel Activities">
+      </bpmn:parallelGateway>
+    <bpmn:task id="t2" name="Select Items">
+      </bpmn:task>
+    <bpmn:task id="t3" name="Set Payment Method">
+      </bpmn:task>
+    <bpmn:exclusiveGateway id="eg1" name="Payment Type?">
+      </bpmn:exclusiveGateway>
+    <bpmn:task id="t4" name="Pay Immediately">
+      </bpmn:task>
+    <bpmn:task id="t5" name="Complete Installment Agreement">
+      </bpmn:task>
+    <bpmn:parallelGateway id="pg2" name="Merge Payment and Selection">
+      </bpmn:parallelGateway>
+    <bpmn:task id="t6" name="Choose Free Reward">
+      </bpmn:task>
+    <bpmn:intermediateCatchEvent id="ice1" name="Items Delivered">
+      <bpmn:messageEventDefinition id="med1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="eg2" name="Return Items?">
+      </bpmn:exclusiveGateway>
+    <bpmn:task id="t7" name="Request Exchange/Return">
+      </bpmn:task>
+    <bpmn:endEvent id="ee1" name="Order Finished">
+      </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="se1" targetRef="t1"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="t1" targetRef="pg1"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="pg1" targetRef="t2"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="pg1" targetRef="t3"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="t2" targetRef="eg1"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="t3" targetRef="eg1"/>
+    <bpmn:sequenceFlow id="f7" name="Pay" sourceRef="eg1" targetRef="t4"/>
+    <bpmn:sequenceFlow id="f8" name="Installment" sourceRef="eg1" targetRef="t5"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="t4" targetRef="pg2"/>
+    <bpmn:sequenceFlow id="f10" sourceRef="t5" targetRef="pg2"/>
+    <bpmn:sequenceFlow id="f11" sourceRef="pg2" targetRef="t6"/>
+    <bpmn:sequenceFlow id="f12" sourceRef="t6" targetRef="ice1"/>
+    <bpmn:sequenceFlow id="f13" sourceRef="ice1" targetRef="eg2"/>
+    <bpmn:sequenceFlow id="f14" name="Yes" sourceRef="eg2" targetRef="t7"/>
+    <bpmn:sequenceFlow id="f15" name="No" sourceRef="eg2" targetRef="ee1"/>
+    <bpmn:sequenceFlow id="f16" sourceRef="t7" targetRef="t2"/>
+  </bpmn:process>
+  <bpmn:process id="ShopProcess" isExecutable="false">
+    <bpmn:startEvent id="se2" name="Order Triggered">
+      </bpmn:startEvent>
+    <bpmn:task id="t8" name="Process Order and Reward">
+      </bpmn:task>
+    <bpmn:task id="t9" name="Deliver Items">
+      </bpmn:task>
+    <bpmn:endEvent id="ee2" name="Shop Task Done">
+      </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f17" sourceRef="se2" targetRef="t8"/>
+    <bpmn:sequenceFlow id="f18" sourceRef="t8" targetRef="t9"/>
+    <bpmn:sequenceFlow id="f19" sourceRef="t9" targetRef="ee2"/>
+  </bpmn:process>
+  <bpmn:messageFlow id="mf1" name="Order Details" sourceRef="pg2" targetRef="se2"/>
+  <bpmn:messageFlow id="mf2" name="Delivery Notification" sourceRef="t9" targetRef="ice1"/>
+</bpmn:definitions>

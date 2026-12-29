@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Contract">
+    <bpmn:participant id="Participant_ProjectManager" name="Project Manager" processRef="Process_ProjectManager" />
+    <bpmn:participant id="Participant_WebShop" name="Web Shop" processRef="Process_WebShop" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_ProjectManager" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Project Started" />
+    <bpmn:task id="Task_QueryShops" name="Query All Web Shops" />
+    <bpmn:task id="Task_ComparePrices" name="Compare Prices and Lead Times" />
+    <bpmn:task id="Task_CreateOrderList" name="Create Order List (Cheapest)" />
+    <bpmn:task id="Task_PlaceOrder" name="Place Order" />
+    <bpmn:intermediateCatchEvent id="Catch_PartsArrive" name="Parts Arrive (Batch)">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_StartBuilding" name="Start Building" />
+    <bpmn:task id="Task_MonitorStock" name="Monitor Stock Levels" />
+    <bpmn:exclusiveGateway id="Gateway_StockLevel" name="Stock Level?" />
+    <bpmn:task id="Task_ReorderCheapest" name="Reorder Cheapest" />
+    <bpmn:task id="Task_ReorderFastest" name="Reorder Fastest" />
+    <bpmn:task id="Task_Complain" name="Mail Friends (Complaint)" />
+    <bpmn:endEvent id="EndEvent_1" name="Project Finished" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_QueryShops" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_QueryShops" targetRef="Task_ComparePrices" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_ComparePrices" targetRef="Task_CreateOrderList" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_CreateOrderList" targetRef="Task_PlaceOrder" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_PlaceOrder" targetRef="Catch_PartsArrive" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Catch_PartsArrive" targetRef="Task_StartBuilding" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_StartBuilding" targetRef="Task_MonitorStock" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_MonitorStock" targetRef="Gateway_StockLevel" />
+    <bpmn:sequenceFlow id="Flow_9" name="Below 5" sourceRef="Gateway_StockLevel" targetRef="Task_ReorderCheapest" />
+    <bpmn:sequenceFlow id="Flow_10" name="Below 3" sourceRef="Gateway_StockLevel" targetRef="Task_ReorderFastest" />
+    <bpmn:sequenceFlow id="Flow_11" name="Zero" sourceRef="Gateway_StockLevel" targetRef="Task_Complain" />
+    <bpmn:sequenceFlow id="Flow_12" name="Normal" sourceRef="Gateway_StockLevel" targetRef="EndEvent_1" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_ReorderCheapest" targetRef="Task_PlaceOrder" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_ReorderFastest" targetRef="Task_PlaceOrder" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_Complain" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmn:process id="Process_WebShop" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Shop" name="Order Received" />
+    <bpmn:task id="Task_ProcessOrder" name="Process Order" />
+    <bpmn:task id="Task_ShipParts" name="Ship Parts (Random Timing)" />
+    <bpmn:endEvent id="EndEvent_Shop" name="Order Shipped" />
+    <bpmn:sequenceFlow id="Flow_S1" sourceRef="StartEvent_Shop" targetRef="Task_ProcessOrder" />
+    <bpmn:sequenceFlow id="Flow_S2" sourceRef="Task_ProcessOrder" targetRef="Task_ShipParts" />
+    <bpmn:sequenceFlow id="Flow_S3" sourceRef="Task_ShipParts" targetRef="EndEvent_Shop" />
+  </bpmn:process>
+  <bpmn:messageFlow id="Flow_M1" name="Order Request" sourceRef="Task_PlaceOrder" targetRef="StartEvent_Shop" />
+  <bpmn:messageFlow id="Flow_M2" name="Parts Delivery" sourceRef="Task_ShipParts" targetRef="Catch_PartsArrive" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmn:dimensionRect="left="0" top="0" width="1000" height="800">
+      <bpmndi:BPMNShape id="Shape_PM_Pool" bpmn:dimensionRect="x=50" y="50" width="900" height="400" bpmn:isHorizontal="true" />
+      <bpmndi:BPMNShape id="Shape_PM_Process" bpmn:dimensionRect="x=80" y="80" width="840" height="340" />
+      <bpmndi:BPMNShape id="Shape_Start_1" bpmn:dimensionRect="x=100" y="150" width="36" height="36" />
+      <bpmndi:BPMNShape id="Shape_Task_Query" bpmn:dimensionRect="x=160" y="130" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Task_Compare" bpmn:dimensionRect="x=290" y="130" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Task_List" bpmn:dimensionRect="x=420" y="130" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Task_Place" bpmn:dimensionRect="x=550" y="130" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Catch_Parts" bpmn:dimensionRect="x=680" y="150" width="36" height="36" />
+      <bpmndi:BPMNShape id="Shape_Task_Build" bpmn:dimensionRect="x=750" y="130" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Task_Monitor" bpmn:dimensionRect="x=750" y="250" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Gateway_Stock" bpmn:dimensionRect="x=775" y="375" width="50" height="50" />
+      <bpmndi:BPMNShape id="Shape_Task_ReorderC" bpmn:dimensionRect="x=550" y="370" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Task_ReorderF" bpmn:dimensionRect="x=420" y="370" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Task_Complain" bpmn:dimensionRect="x=290" y="370" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_End_1" bpmn:dimensionRect="x=880" y="150" width="36" height="36" />
+      <bpmndi:BPMNShape id="Shape_End_2" bpmn:dimensionRect="x=880" y="388" width="36" height="36" />
+      
+      <bpmndi:BPMNShape id="Shape_Shop_Pool" bpmn:dimensionRect="x=50" y="500" width="900" height="160" bpmn:isHorizontal="true" />
+      <bpmndi:BPMNShape id="Shape_Shop_Process" bpmn:dimensionRect="x=80" y="530" width="840" height="100" />
+      <bpmndi:BPMNShape id="Shape_Start_Shop" bpmn:dimensionRect="x=100" y="550" width="36" height="36" />
+      <bpmndi:BPMNShape id="Shape_Task_Shop_Proc" bpmn:dimensionRect="x=160" y="540" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Task_Shop_Ship" bpmn:dimensionRect="x=290" y="540" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_End_Shop" bpmn:dimensionRect="x=420" y="550" width="36" height="36" />
+
+      <bpmndi:BPMNEdge id="Edge_1" bpmn:sourceRef="StartEvent_1" bpmn:targetRef="Task_QueryShops" />
+      <bpmndi:BPMNEdge id="Edge_2" bpmn:sourceRef="Task_QueryShops" bpmn:targetRef="Task_ComparePrices" />
+      <bpmndi:BPMNEdge id="Edge_3" bpmn:sourceRef="Task_ComparePrices" bpmn:targetRef="Task_CreateOrderList" />
+      <bpmndi:BPMNEdge id="Edge_4" bpmn:sourceRef="Task_CreateOrderList" bpmn:targetRef="Task_PlaceOrder" />
+      <bpmndi:BPMNEdge id="Edge_5" bpmn:sourceRef="Task_PlaceOrder" bpmn:targetRef="Catch_PartsArrive" />
+      <bpmndi:BPMNEdge id="Edge_6" bpmn:sourceRef="Catch_PartsArrive" bpmn:targetRef="Task_StartBuilding" />
+      <bpmndi:BPMNEdge id="Edge_7" bpmn:sourceRef="Task_StartBuilding" bpmn:targetRef="Task_MonitorStock" />
+      <bpmndi:BPMNEdge id="Edge_8" bpmn:sourceRef="Task_MonitorStock" bpmn:targetRef="Gateway_StockLevel" />
+      <bpmndi:BPMNEdge id="Edge_9" bpmn:sourceRef="Gateway_StockLevel" bpmn:targetRef="Task_ReorderCheapest" />
+      <bpmndi:BPMNEdge id="Edge_10" bpmn:sourceRef="Gateway_StockLevel" bpmn:targetRef="Task_ReorderFastest" />
+      <bpmndi:BPMNEdge id="Edge_11" bpmn:sourceRef="Gateway_StockLevel" bpmn:targetRef="Task_Complain" />
+      <bpmndi:BPMNEdge id="Edge_12" bpmn:sourceRef="Gateway_StockLevel" bpmn:targetRef="EndEvent_1" />
+      <bpmndi:BPMNEdge id="Edge_13" bpmn:sourceRef="Task_ReorderCheapest" bpmn:targetRef="Task_PlaceOrder" />
+      <bpmndi:BPMNEdge id="Edge_14" bpmn:sourceRef="Task_ReorderFastest" bpmn:targetRef="Task_PlaceOrder" />
+      <bpmndi:BPMNEdge id="Edge_15" bpmn:sourceRef="Task_Complain" bpmn:targetRef="EndEvent_2" />
+      
+      <bpmndi:BPMNEdge id="Edge_S1" bpmn:sourceRef="StartEvent_Shop" bpmn:targetRef="Task_ProcessOrder" />
+      <bpmndi:BPMNEdge id="Edge_S2" bpmn:sourceRef="Task_ProcessOrder" bpmn:targetRef="Task_ShipParts" />
+      <bpmndi:BPMNEdge id="Edge_S3" bpmn:sourceRef="Task_ShipParts" bpmn:targetRef="EndEvent_Shop" />
+
+      <bpmndi:BPMNEdge id="Edge_M1" bpmn:sourceRef="Task_PlaceOrder" bpmn:targetRef="StartEvent_Shop" />
+      <bpmndi:BPMNEdge id="Edge_M2" bpmn:sourceRef="Task_ShipParts" bpmn:targetRef="Catch_PartsArrive" />
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

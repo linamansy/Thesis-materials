@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Customer" name="Customer">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BringComputer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AcceptCosts</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TakeComputerHome</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Service" name="Computer Repair Service (CRS)">
+        <bpmn:flowNodeRef>Task_CheckDefect</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ProvideEstimate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_Repair</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_1" name="Customer seeks repair">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_BringComputer" name="Bring in defective computer">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CheckDefect" name="Check defect">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ProvideEstimate" name="Prepare and hand out repair cost calculation">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_AcceptCosts" name="Are the repair costs acceptable?">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:subProcess id="SubProcess_Repair" name="Repair hardware and configure software in either order; test after each activity; if an error is detected, perform another arbitrary repair activity and retest">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:subProcess>
+    <bpmn:task id="Task_TakeComputerHome" name="Take computer home unrepaired">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_1" name="Process complete">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_BringComputer" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_BringComputer" targetRef="Task_CheckDefect" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_CheckDefect" targetRef="Task_ProvideEstimate" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_ProvideEstimate" targetRef="Gateway_AcceptCosts" />
+    <bpmn:sequenceFlow id="Flow_5" name="Yes" sourceRef="Gateway_AcceptCosts" targetRef="SubProcess_Repair" />
+    <bpmn:sequenceFlow id="Flow_6" name="No" sourceRef="Gateway_AcceptCosts" targetRef="Task_TakeComputerHome" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="SubProcess_Repair" targetRef="EndEvent_1" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_TakeComputerHome" targetRef="EndEvent_1" />
+
+    <bpmn:textAnnotation id="Annotation_Hotline">
+      <bpmn:text>For repair-status inquiries, the customer can call the premium hotline: EUR 2.50 per minute.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Hotline" associationDirection="None" sourceRef="SubProcess_Repair" targetRef="Annotation_Hotline" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Process_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Process_1" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="1100" height="410" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Customer_di" bpmnElement="Lane_Customer" isHorizontal="true">
+        <omgdc:Bounds x="130" y="80" width="1070" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Service_di" bpmnElement="Lane_Service" isHorizontal="true">
+        <omgdc:Bounds x="130" y="250" width="1070" height="240" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <omgdc:Bounds x="150" y="150" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BringComputer_di" bpmnElement="Task_BringComputer">
+        <omgdc:Bounds x="220" y="128" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckDefect_di" bpmnElement="Task_CheckDefect">
+        <omgdc:Bounds x="370" y="285" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProvideEstimate_di" bpmnElement="Task_ProvideEstimate">
+        <omgdc:Bounds x="500" y="285" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AcceptCosts_di" bpmnElement="Gateway_AcceptCosts" isMarkerVisible="true">
+        <omgdc:Bounds x="650" y="300" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_Repair_di" bpmnElement="SubProcess_Repair" isExpanded="false">
+        <omgdc:Bounds x="770" y="285" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TakeComputerHome_di" bpmnElement="Task_TakeComputerHome">
+        <omgdc:Bounds x="770" y="130" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <omgdc:Bounds x="962" y="307" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Annotation_Hotline_di" bpmnElement="Annotation_Hotline">
+        <omgdc:Bounds x="700" y="405" width="260" height="55" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="186" y="168" />
+        <omgdi:waypoint x="220" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="320" y="168" />
+        <omgdi:waypoint x="340" y="168" />
+        <omgdi:waypoint x="340" y="325" />
+        <omgdi:waypoint x="370" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="470" y="325" />
+        <omgdi:waypoint x="500" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="620" y="325" />
+        <omgdi:waypoint x="650" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="700" y="325" />
+        <omgdi:waypoint x="770" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="675" y="300" />
+        <omgdi:waypoint x="675" y="170" />
+        <omgdi:waypoint x="770" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="890" y="325" />
+        <omgdi:waypoint x="962" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="870" y="170" />
+        <omgdi:waypoint x="950" y="170" />
+        <omgdi:waypoint x="950" y="290" />
+        <omgdi:waypoint x="980" y="290" />
+        <omgdi:waypoint x="980" y="307" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_Hotline_di" bpmnElement="Association_Hotline">
+        <omgdi:waypoint x="830" y="365" />
+        <omgdi:waypoint x="830" y="405" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

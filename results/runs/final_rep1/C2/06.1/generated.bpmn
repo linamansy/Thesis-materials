@@ -1,0 +1,497 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_Shop" name="Online shop" processRef="Process_Shop"/>
+    <bpmn:participant id="Participant_Logistics" name="Logistics provider" processRef="Process_Logistics"/>
+    <bpmn:messageFlow id="Message_Order" name="Order" sourceRef="Customer_OrderMessage" targetRef="Shop_Start"/>
+    <bpmn:messageFlow id="Message_Confirmation" name="Order confirmation" sourceRef="Shop_Confirmation" targetRef="Customer_Confirmation"/>
+    <bpmn:messageFlow id="Message_Handover" name="Shipment handover" sourceRef="Shop_Handover" targetRef="Logistics_Start"/>
+    <bpmn:messageFlow id="Message_Tracking" name="Tracking information" sourceRef="Logistics_Tracking" targetRef="Customer_Tracking"/>
+    <bpmn:messageFlow id="Message_Delivered_Customer" name="Delivery notification" sourceRef="Logistics_Delivered" targetRef="Customer_Delivery"/>
+    <bpmn:messageFlow id="Message_Delivered_Shop" name="Delivery status" sourceRef="Logistics_Delivered" targetRef="Shop_Delivery"/>
+    <bpmn:messageFlow id="Message_Withdrawal" name="Withdrawal by email" sourceRef="Customer_Withdrawal" targetRef="Shop_Withdrawal"/>
+    <bpmn:messageFlow id="Message_Return" name="Returned items" sourceRef="Customer_Return" targetRef="Shop_Return"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Customer_Start" name="Start">
+      <bpmn:outgoing>Customer_F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Customer_PlaceOrder" name="Place order online or by phone">
+      <bpmn:incoming>Customer_F1</bpmn:incoming>
+      <bpmn:outgoing>Customer_F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Customer_OrderMessage" name="Send order">
+      <bpmn:incoming>Customer_F2</bpmn:incoming>
+      <bpmn:outgoing>Customer_F3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Customer_Confirmation" name="Receive order confirmation">
+      <bpmn:incoming>Customer_F3</bpmn:incoming>
+      <bpmn:outgoing>Customer_F4</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Customer_Tracking" name="Receive tracking information">
+      <bpmn:incoming>Customer_F4</bpmn:incoming>
+      <bpmn:outgoing>Customer_F5</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Customer_Delivery" name="Receive parcel">
+      <bpmn:incoming>Customer_F5</bpmn:incoming>
+      <bpmn:outgoing>Customer_F6</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Customer_ConsiderWithdrawal" name="Consider withdrawal within 14 days">
+      <bpmn:incoming>Customer_F6</bpmn:incoming>
+      <bpmn:outgoing>Customer_F7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Customer_WithdrawGateway" name="Withdraw from purchase?">
+      <bpmn:incoming>Customer_F7</bpmn:incoming>
+      <bpmn:outgoing>Customer_F8</bpmn:outgoing>
+      <bpmn:outgoing>Customer_F12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="Customer_Withdrawal" name="Email withdrawal decision">
+      <bpmn:incoming>Customer_F8</bpmn:incoming>
+      <bpmn:outgoing>Customer_F9</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Customer_PackReturn" name="Send items back within 14 days">
+      <bpmn:incoming>Customer_F9</bpmn:incoming>
+      <bpmn:outgoing>Customer_F10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Customer_Return" name="Send returned items">
+      <bpmn:incoming>Customer_F10</bpmn:incoming>
+      <bpmn:outgoing>Customer_F11</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Customer_End" name="Process complete">
+      <bpmn:incoming>Customer_F11</bpmn:incoming>
+      <bpmn:incoming>Customer_F12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Customer_F1" sourceRef="Customer_Start" targetRef="Customer_PlaceOrder"/>
+    <bpmn:sequenceFlow id="Customer_F2" sourceRef="Customer_PlaceOrder" targetRef="Customer_OrderMessage"/>
+    <bpmn:sequenceFlow id="Customer_F3" sourceRef="Customer_OrderMessage" targetRef="Customer_Confirmation"/>
+    <bpmn:sequenceFlow id="Customer_F4" sourceRef="Customer_Confirmation" targetRef="Customer_Tracking"/>
+    <bpmn:sequenceFlow id="Customer_F5" sourceRef="Customer_Tracking" targetRef="Customer_Delivery"/>
+    <bpmn:sequenceFlow id="Customer_F6" sourceRef="Customer_Delivery" targetRef="Customer_ConsiderWithdrawal"/>
+    <bpmn:sequenceFlow id="Customer_F7" sourceRef="Customer_ConsiderWithdrawal" targetRef="Customer_WithdrawGateway"/>
+    <bpmn:sequenceFlow id="Customer_F8" name="Yes" sourceRef="Customer_WithdrawGateway" targetRef="Customer_Withdrawal"/>
+    <bpmn:sequenceFlow id="Customer_F9" sourceRef="Customer_Withdrawal" targetRef="Customer_PackReturn"/>
+    <bpmn:sequenceFlow id="Customer_F10" sourceRef="Customer_PackReturn" targetRef="Customer_Return"/>
+    <bpmn:sequenceFlow id="Customer_F11" sourceRef="Customer_Return" targetRef="Customer_End"/>
+    <bpmn:sequenceFlow id="Customer_F12" name="No" sourceRef="Customer_WithdrawGateway" targetRef="Customer_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Shop" isExecutable="false">
+    <bpmn:startEvent id="Shop_Start" name="Order received">
+      <bpmn:outgoing>Shop_F1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Shop_RecordOrder" name="Record order">
+      <bpmn:incoming>Shop_F1</bpmn:incoming>
+      <bpmn:outgoing>Shop_F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Shop_Confirmation" name="Send order confirmation">
+      <bpmn:incoming>Shop_F2</bpmn:incoming>
+      <bpmn:outgoing>Shop_F3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Shop_PickPack" name="Pick and pack items">
+      <bpmn:incoming>Shop_F3</bpmn:incoming>
+      <bpmn:outgoing>Shop_F4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Shop_GenerateLabel" name="Generate shipping label">
+      <bpmn:incoming>Shop_F4</bpmn:incoming>
+      <bpmn:outgoing>Shop_F5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Shop_Handover" name="Hand over shipment">
+      <bpmn:incoming>Shop_F5</bpmn:incoming>
+      <bpmn:outgoing>Shop_F6</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Shop_Delivery" name="Delivery status received">
+      <bpmn:incoming>Shop_F6</bpmn:incoming>
+      <bpmn:outgoing>Shop_F7</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:eventBasedGateway id="Shop_WithdrawalGateway" name="Wait for withdrawal or deadline">
+      <bpmn:incoming>Shop_F7</bpmn:incoming>
+      <bpmn:outgoing>Shop_F8</bpmn:outgoing>
+      <bpmn:outgoing>Shop_F9</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Shop_Withdrawal" name="Withdrawal email received">
+      <bpmn:incoming>Shop_F8</bpmn:incoming>
+      <bpmn:outgoing>Shop_F10</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Shop_Deadline" name="14-day withdrawal period expires">
+      <bpmn:incoming>Shop_F9</bpmn:incoming>
+      <bpmn:outgoing>Shop_F13</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration>P14D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Shop_Return" name="Returned items received">
+      <bpmn:incoming>Shop_F10</bpmn:incoming>
+      <bpmn:outgoing>Shop_F11</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Shop_ProcessReturn" name="Inspect return and process refund">
+      <bpmn:incoming>Shop_F11</bpmn:incoming>
+      <bpmn:outgoing>Shop_F12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Shop_End" name="Process complete">
+      <bpmn:incoming>Shop_F12</bpmn:incoming>
+      <bpmn:incoming>Shop_F13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Shop_F1" sourceRef="Shop_Start" targetRef="Shop_RecordOrder"/>
+    <bpmn:sequenceFlow id="Shop_F2" sourceRef="Shop_RecordOrder" targetRef="Shop_Confirmation"/>
+    <bpmn:sequenceFlow id="Shop_F3" sourceRef="Shop_Confirmation" targetRef="Shop_PickPack"/>
+    <bpmn:sequenceFlow id="Shop_F4" sourceRef="Shop_PickPack" targetRef="Shop_GenerateLabel"/>
+    <bpmn:sequenceFlow id="Shop_F5" sourceRef="Shop_GenerateLabel" targetRef="Shop_Handover"/>
+    <bpmn:sequenceFlow id="Shop_F6" sourceRef="Shop_Handover" targetRef="Shop_Delivery"/>
+    <bpmn:sequenceFlow id="Shop_F7" sourceRef="Shop_Delivery" targetRef="Shop_WithdrawalGateway"/>
+    <bpmn:sequenceFlow id="Shop_F8" sourceRef="Shop_WithdrawalGateway" targetRef="Shop_Withdrawal"/>
+    <bpmn:sequenceFlow id="Shop_F9" sourceRef="Shop_WithdrawalGateway" targetRef="Shop_Deadline"/>
+    <bpmn:sequenceFlow id="Shop_F10" sourceRef="Shop_Withdrawal" targetRef="Shop_Return"/>
+    <bpmn:sequenceFlow id="Shop_F11" sourceRef="Shop_Return" targetRef="Shop_ProcessReturn"/>
+    <bpmn:sequenceFlow id="Shop_F12" sourceRef="Shop_ProcessReturn" targetRef="Shop_End"/>
+    <bpmn:sequenceFlow id="Shop_F13" sourceRef="Shop_Deadline" targetRef="Shop_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Logistics" isExecutable="false">
+    <bpmn:startEvent id="Logistics_Start" name="Shipment handed over">
+      <bpmn:outgoing>Logistics_F1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Logistics_Transport" name="Transport shipment">
+      <bpmn:incoming>Logistics_F1</bpmn:incoming>
+      <bpmn:outgoing>Logistics_F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Logistics_Tracking" name="Send tracking information">
+      <bpmn:incoming>Logistics_F2</bpmn:incoming>
+      <bpmn:outgoing>Logistics_F3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Logistics_Deliver" name="Deliver parcel to customer">
+      <bpmn:incoming>Logistics_F3</bpmn:incoming>
+      <bpmn:outgoing>Logistics_F4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Logistics_Delivered" name="Report successful delivery">
+      <bpmn:incoming>Logistics_F4</bpmn:incoming>
+      <bpmn:outgoing>Logistics_F5</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Logistics_End" name="Delivery complete">
+      <bpmn:incoming>Logistics_F5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Logistics_F1" sourceRef="Logistics_Start" targetRef="Logistics_Transport"/>
+    <bpmn:sequenceFlow id="Logistics_F2" sourceRef="Logistics_Transport" targetRef="Logistics_Tracking"/>
+    <bpmn:sequenceFlow id="Logistics_F3" sourceRef="Logistics_Tracking" targetRef="Logistics_Deliver"/>
+    <bpmn:sequenceFlow id="Logistics_F4" sourceRef="Logistics_Deliver" targetRef="Logistics_Delivered"/>
+    <bpmn:sequenceFlow id="Logistics_F5" sourceRef="Logistics_Delivered" targetRef="Logistics_End"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="1800" height="260"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Start_di" bpmnElement="Customer_Start">
+        <omgdc:Bounds x="150" y="130" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_PlaceOrder_di" bpmnElement="Customer_PlaceOrder">
+        <omgdc:Bounds x="240" y="108" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_OrderMessage_di" bpmnElement="Customer_OrderMessage">
+        <omgdc:Bounds x="390" y="130" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Confirmation_di" bpmnElement="Customer_Confirmation">
+        <omgdc:Bounds x="520" y="130" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Tracking_di" bpmnElement="Customer_Tracking">
+        <omgdc:Bounds x="660" y="130" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Delivery_di" bpmnElement="Customer_Delivery">
+        <omgdc:Bounds x="810" y="130" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ConsiderWithdrawal_di" bpmnElement="Customer_ConsiderWithdrawal">
+        <omgdc:Bounds x="870" y="230" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_WithdrawGateway_di" bpmnElement="Customer_WithdrawGateway" isMarkerVisible="true">
+        <omgdc:Bounds x="1010" y="245" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Withdrawal_di" bpmnElement="Customer_Withdrawal">
+        <omgdc:Bounds x="1150" y="252" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_PackReturn_di" bpmnElement="Customer_PackReturn">
+        <omgdc:Bounds x="1290" y="230" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Return_di" bpmnElement="Customer_Return">
+        <omgdc:Bounds x="1440" y="252" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_End_di" bpmnElement="Customer_End">
+        <omgdc:Bounds x="1640" y="252" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Participant_Shop_di" bpmnElement="Participant_Shop" isHorizontal="true">
+        <omgdc:Bounds x="100" y="420" width="1800" height="320"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_Start_di" bpmnElement="Shop_Start">
+        <omgdc:Bounds x="150" y="465" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_RecordOrder_di" bpmnElement="Shop_RecordOrder">
+        <omgdc:Bounds x="250" y="443" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_Confirmation_di" bpmnElement="Shop_Confirmation">
+        <omgdc:Bounds x="390" y="465" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_PickPack_di" bpmnElement="Shop_PickPack">
+        <omgdc:Bounds x="520" y="443" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_GenerateLabel_di" bpmnElement="Shop_GenerateLabel">
+        <omgdc:Bounds x="660" y="443" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_Handover_di" bpmnElement="Shop_Handover">
+        <omgdc:Bounds x="820" y="465" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_Delivery_di" bpmnElement="Shop_Delivery">
+        <omgdc:Bounds x="160" y="600" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_WithdrawalGateway_di" bpmnElement="Shop_WithdrawalGateway">
+        <omgdc:Bounds x="280" y="593" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_Withdrawal_di" bpmnElement="Shop_Withdrawal">
+        <omgdc:Bounds x="410" y="565" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_Deadline_di" bpmnElement="Shop_Deadline">
+        <omgdc:Bounds x="410" y="635" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_Return_di" bpmnElement="Shop_Return">
+        <omgdc:Bounds x="560" y="565" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_ProcessReturn_di" bpmnElement="Shop_ProcessReturn">
+        <omgdc:Bounds x="650" y="543" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_End_di" bpmnElement="Shop_End">
+        <omgdc:Bounds x="850" y="565" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Participant_Logistics_di" bpmnElement="Participant_Logistics" isHorizontal="true">
+        <omgdc:Bounds x="100" y="800" width="1800" height="180"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Logistics_Start_di" bpmnElement="Logistics_Start">
+        <omgdc:Bounds x="150" y="860" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Logistics_Transport_di" bpmnElement="Logistics_Transport">
+        <omgdc:Bounds x="250" y="838" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Logistics_Tracking_di" bpmnElement="Logistics_Tracking">
+        <omgdc:Bounds x="390" y="860" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Logistics_Deliver_di" bpmnElement="Logistics_Deliver">
+        <omgdc:Bounds x="520" y="838" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Logistics_Delivered_di" bpmnElement="Logistics_Delivered">
+        <omgdc:Bounds x="660" y="860" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Logistics_End_di" bpmnElement="Logistics_End">
+        <omgdc:Bounds x="800" y="860" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Customer_F1_di" bpmnElement="Customer_F1">
+        <omgdi:waypoint x="186" y="148"/>
+        <omgdi:waypoint x="240" y="148"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F2_di" bpmnElement="Customer_F2">
+        <omgdi:waypoint x="350" y="148"/>
+        <omgdi:waypoint x="390" y="148"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F3_di" bpmnElement="Customer_F3">
+        <omgdi:waypoint x="426" y="148"/>
+        <omgdi:waypoint x="520" y="148"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F4_di" bpmnElement="Customer_F4">
+        <omgdi:waypoint x="556" y="148"/>
+        <omgdi:waypoint x="660" y="148"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F5_di" bpmnElement="Customer_F5">
+        <omgdi:waypoint x="696" y="148"/>
+        <omgdi:waypoint x="810" y="148"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F6_di" bpmnElement="Customer_F6">
+        <omgdi:waypoint x="846" y="148"/>
+        <omgdi:waypoint x="850" y="148"/>
+        <omgdi:waypoint x="850" y="230"/>
+        <omgdi:waypoint x="920" y="230"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F7_di" bpmnElement="Customer_F7">
+        <omgdi:waypoint x="970" y="270"/>
+        <omgdi:waypoint x="1010" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F8_di" bpmnElement="Customer_F8">
+        <omgdi:waypoint x="1060" y="270"/>
+        <omgdi:waypoint x="1150" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F9_di" bpmnElement="Customer_F9">
+        <omgdi:waypoint x="1186" y="270"/>
+        <omgdi:waypoint x="1290" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F10_di" bpmnElement="Customer_F10">
+        <omgdi:waypoint x="1390" y="270"/>
+        <omgdi:waypoint x="1440" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F11_di" bpmnElement="Customer_F11">
+        <omgdi:waypoint x="1476" y="270"/>
+        <omgdi:waypoint x="1640" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F12_di" bpmnElement="Customer_F12">
+        <omgdi:waypoint x="1035" y="295"/>
+        <omgdi:waypoint x="1035" y="325"/>
+        <omgdi:waypoint x="1658" y="325"/>
+        <omgdi:waypoint x="1658" y="288"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Shop_F1_di" bpmnElement="Shop_F1">
+        <omgdi:waypoint x="186" y="483"/>
+        <omgdi:waypoint x="250" y="483"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F2_di" bpmnElement="Shop_F2">
+        <omgdi:waypoint x="350" y="483"/>
+        <omgdi:waypoint x="390" y="483"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F3_di" bpmnElement="Shop_F3">
+        <omgdi:waypoint x="426" y="483"/>
+        <omgdi:waypoint x="520" y="483"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F4_di" bpmnElement="Shop_F4">
+        <omgdi:waypoint x="620" y="483"/>
+        <omgdi:waypoint x="660" y="483"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F5_di" bpmnElement="Shop_F5">
+        <omgdi:waypoint x="760" y="483"/>
+        <omgdi:waypoint x="820" y="483"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F6_di" bpmnElement="Shop_F6">
+        <omgdi:waypoint x="838" y="483"/>
+        <omgdi:waypoint x="880" y="483"/>
+        <omgdi:waypoint x="880" y="700"/>
+        <omgdi:waypoint x="140" y="700"/>
+        <omgdi:waypoint x="140" y="618"/>
+        <omgdi:waypoint x="160" y="618"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F7_di" bpmnElement="Shop_F7">
+        <omgdi:waypoint x="196" y="618"/>
+        <omgdi:waypoint x="280" y="618"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F8_di" bpmnElement="Shop_F8">
+        <omgdi:waypoint x="305" y="593"/>
+        <omgdi:waypoint x="305" y="583"/>
+        <omgdi:waypoint x="410" y="583"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F9_di" bpmnElement="Shop_F9">
+        <omgdi:waypoint x="305" y="643"/>
+        <omgdi:waypoint x="350" y="643"/>
+        <omgdi:waypoint x="350" y="653"/>
+        <omgdi:waypoint x="410" y="653"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F10_di" bpmnElement="Shop_F10">
+        <omgdi:waypoint x="446" y="583"/>
+        <omgdi:waypoint x="560" y="583"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F11_di" bpmnElement="Shop_F11">
+        <omgdi:waypoint x="596" y="583"/>
+        <omgdi:waypoint x="650" y="583"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F12_di" bpmnElement="Shop_F12">
+        <omgdi:waypoint x="750" y="583"/>
+        <omgdi:waypoint x="850" y="583"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_F13_di" bpmnElement="Shop_F13">
+        <omgdi:waypoint x="428" y="671"/>
+        <omgdi:waypoint x="428" y="700"/>
+        <omgdi:waypoint x="868" y="700"/>
+        <omgdi:waypoint x="868" y="601"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Logistics_F1_di" bpmnElement="Logistics_F1">
+        <omgdi:waypoint x="186" y="878"/>
+        <omgdi:waypoint x="250" y="878"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Logistics_F2_di" bpmnElement="Logistics_F2">
+        <omgdi:waypoint x="350" y="878"/>
+        <omgdi:waypoint x="390" y="878"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Logistics_F3_di" bpmnElement="Logistics_F3">
+        <omgdi:waypoint x="426" y="878"/>
+        <omgdi:waypoint x="520" y="878"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Logistics_F4_di" bpmnElement="Logistics_F4">
+        <omgdi:waypoint x="620" y="878"/>
+        <omgdi:waypoint x="660" y="878"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Logistics_F5_di" bpmnElement="Logistics_F5">
+        <omgdi:waypoint x="696" y="878"/>
+        <omgdi:waypoint x="800" y="878"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Message_Order_di" bpmnElement="Message_Order">
+        <omgdi:waypoint x="408" y="166"/>
+        <omgdi:waypoint x="408" y="360"/>
+        <omgdi:waypoint x="168" y="360"/>
+        <omgdi:waypoint x="168" y="465"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Confirmation_di" bpmnElement="Message_Confirmation">
+        <omgdi:waypoint x="408" y="465"/>
+        <omgdi:waypoint x="408" y="360"/>
+        <omgdi:waypoint x="538" y="360"/>
+        <omgdi:waypoint x="538" y="166"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Handover_di" bpmnElement="Message_Handover">
+        <omgdi:waypoint x="838" y="465"/>
+        <omgdi:waypoint x="838" y="750"/>
+        <omgdi:waypoint x="168" y="750"/>
+        <omgdi:waypoint x="168" y="860"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Tracking_di" bpmnElement="Message_Tracking">
+        <omgdi:waypoint x="390" y="878"/>
+        <omgdi:waypoint x="50" y="878"/>
+        <omgdi:waypoint x="50" y="60"/>
+        <omgdi:waypoint x="678" y="60"/>
+        <omgdi:waypoint x="678" y="130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Delivered_Customer_di" bpmnElement="Message_Delivered_Customer">
+        <omgdi:waypoint x="678" y="860"/>
+        <omgdi:waypoint x="40" y="860"/>
+        <omgdi:waypoint x="40" y="40"/>
+        <omgdi:waypoint x="828" y="40"/>
+        <omgdi:waypoint x="828" y="130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Delivered_Shop_di" bpmnElement="Message_Delivered_Shop">
+        <omgdi:waypoint x="660" y="878"/>
+        <omgdi:waypoint x="50" y="878"/>
+        <omgdi:waypoint x="50" y="760"/>
+        <omgdi:waypoint x="178" y="760"/>
+        <omgdi:waypoint x="178" y="636"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Withdrawal_di" bpmnElement="Message_Withdrawal">
+        <omgdi:waypoint x="1168" y="252"/>
+        <omgdi:waypoint x="1168" y="360"/>
+        <omgdi:waypoint x="428" y="360"/>
+        <omgdi:waypoint x="428" y="565"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Return_di" bpmnElement="Message_Return">
+        <omgdi:waypoint x="1458" y="252"/>
+        <omgdi:waypoint x="1458" y="380"/>
+        <omgdi:waypoint x="578" y="380"/>
+        <omgdi:waypoint x="578" y="565"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

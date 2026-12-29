@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_SalesProcess">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_Company" name="Company (Sales/Support)" processRef="Process_Company"/>
+    <bpmn:messageFlow id="Flow_Inquiry" name="Product Inquiry" sourceRef="Task_Inquiry" targetRef="Start_Inquiry"/>
+    <bpmn:messageFlow id="Flow_Quote" name="Quote Provided" sourceRef="Task_Provide_Quote" targetRef="Task_Review_Quote"/>
+    <bpmn:messageFlow id="Flow_Approval" name="Quote Approved" sourceRef="Task_Approve_Quote" targetRef="Task_Place_Order"/>
+    <bpmn:messageFlow id="Flow_Confirmation" name="Order Confirmation" sourceRef="Task_Confirm_Order" targetRef="Task_Receive_Confirmation"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer" name="Need Product/Service"/>
+    <bpmn:task id="Task_Inquiry" name="Submit Inquiry (Name, Phone, Email)"/>
+    <bpmn:task id="Task_Review_Quote" name="Review Quote"/>
+    <bpmn:exclusiveGateway id="Gateway_Interested" name="Interested?"/>
+    <bpmn:task id="Task_Approve_Quote" name="Approve Quote"/>
+    <bpmn:task id="Task_Place_Order" name="Place Order"/>
+    <bpmn:task id="Task_Receive_Confirmation" name="Receive Confirmation"/>
+    <bpmn:endEvent id="End_Customer" name="Order Confirmed"/>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_Customer" targetRef="Task_Inquiry"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="Task_Inquiry" targetRef="Gateway_Interested"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="Gateway_Interested" targetRef="Task_Review_Quote"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="Task_Review_Quote" targetRef="Task_Approve_Quote"/>
+    <bpmn:sequenceFlow id="F5" sourceRef="Task_Approve_Quote" targetRef="Task_Place_Order"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="Task_Place_Order" targetRef="Task_Receive_Confirmation"/>
+    <bpmn:sequenceFlow id="F7" sourceRef="Task_Receive_Confirmation" targetRef="End_Customer"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="Start_Inquiry" name="Inquiry Received">
+      <bpmn:messageEventDefinition id="MedDef_1"/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Collect_Info" name="Collect Info &amp; Address Concerns"/>
+    <bpmn:task id="Task_Store_Data" name="Store Personal Data in System (GDPR Compliant)"/>
+    <bpmn:task id="Task_Guide_Selection" name="Guide Product Selection"/>
+    <bpmn:exclusiveGateway id="Gateway_Interested_Check" name="Interested?"/>
+    <bpmn:task id="Task_Provide_Quote" name="Provide Quote"/>
+    <bpmn:task id="Task_Record_Order" name="Record Order in System"/>
+    <bpmn:task id="Task_Confirm_Order" name="Send Order Confirmation"/>
+    <bpmn:endEvent id="End_Company" name="Process Finished"/>
+    <bpmn:sequenceFlow id="S1" sourceRef="Start_Inquiry" targetRef="Task_Collect_Info"/>
+    <bpmn:sequenceFlow id="S2" sourceRef="Task_Collect_Info" targetRef="Task_Store_Data"/>
+    <bpmn:sequenceFlow id="S3" sourceRef="Task_Store_Data" targetRef="Gateway_Interested_Check"/>
+    <bpmn:sequenceFlow id="S4" sourceRef="Gateway_Interested_Check" targetRef="Task_Guide_Selection"/>
+    <bpmn:sequenceFlow id="S5" sourceRef="Task_Guide_Selection" targetRef="Task_Provide_Quote"/>
+    <bpmn:sequenceFlow id="S6" sourceRef="Task_Provide_Quote" targetRef="Task_Record_Order"/>
+    <bpmn:sequenceFlow id="S7" sourceRef="Task_Record_Order" targetRef="Task_Confirm_Order"/>
+    <bpmn:sequenceFlow id="S8" sourceRef="Task_Confirm_Order" targetRef="End_Company"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_SalesProcess">
+      <bpmndi:BPMNShape id="Participant_Customer_DI" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1000" height="250"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Company_DI" bpmnElement="Participant_Company" isHorizontal="true">
+        <dc:Bounds x="160" y="400" width="1000" height="250"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Customer_DI" bpmnElement="Start_Customer">
+        <dc:Bounds x="210" y="160" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Inquiry_DI" bpmnElement="Task_Inquiry">
+        <dc:Bounds x="280" y="138" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Interested_DI" bpmnElement="Gateway_Interested" isMarkerVisible="true">
+        <dc:Bounds x="425" y="153" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Review_Quote_DI" bpmnElement="Task_Review_Quote">
+        <dc:Bounds x="520" y="138" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Approve_Quote_DI" bpmnElement="Task_Approve_Quote">
+        <dc:Bounds x="660" y="138" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Place_Order_DI" bpmnElement="Task_Place_Order">
+        <dc:Bounds x="800" y="138" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Receive_Confirmation_DI" bpmnElement="Task_Receive_Confirmation">
+        <dc:Bounds x="940" y="138" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Customer_DI" bpmnElement="End_Customer">
+        <dc:Bounds x="1080" y="160" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Inquiry_DI" bpmnElement="Start_Inquiry">
+        <dc:Bounds x="210" y="480" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Collect_Info_DI" bpmnElement="Task_Collect_Info">
+        <dc:Bounds x="280" y="458" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Store_Data_DI" bpmnElement="Task_Store_Data">
+        <dc:Bounds x="420" y="458" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Interested_Check_DI" bpmnElement="Gateway_Interested_Check" isMarkerVisible="true">
+        <dc:Bounds x="565" y="473" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Guide_Selection_DI" bpmnElement="Task_Guide_Selection">
+        <dc:Bounds x="650" y="458" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Provide_Quote_DI" bpmnElement="Task_Provide_Quote">
+        <dc:Bounds x="780" y="458" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Record_Order_DI" bpmnElement="Task_Record_Order">
+        <dc:Bounds x="910" y="458" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Confirm_Order_DI" bpmnElement="Task_Confirm_Order">
+        <dc:Bounds x="1040" y="458" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Company_DI" bpmnElement="End_Company">
+        <dc:Bounds x="1170" y="480" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_DI" bpmnElement="F1">
+        <di:waypoint x="246" y="178"/>
+        <di:waypoint x="280" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_DI" bpmnElement="F2">
+        <di:waypoint x="380" y="178"/>
+        <di:waypoint x="425" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_DI" bpmnElement="F3">
+        <di:waypoint x="475" y="178"/>
+        <di:waypoint x="520" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_DI" bpmnElement="F4">
+        <di:waypoint x="620" y="178"/>
+        <di:waypoint x="660" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_DI" bpmnElement="F5">
+        <di:waypoint x="760" y="178"/>
+        <di:waypoint x="800" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_DI" bpmnElement="F6">
+        <di:waypoint x="900" y="178"/>
+        <di:waypoint x="940" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_DI" bpmnElement="F7">
+        <di:waypoint x="1040" y="178"/>
+        <di:waypoint x="1080" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S1_DI" bpmnElement="S1">
+        <di:waypoint x="246" y="498"/>
+        <di:waypoint x="280" y="498"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S2_DI" bpmnElement="S2">
+        <di:waypoint x="380" y="498"/>
+        <di:waypoint x="420" y="498"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S3_DI" bpmnElement="S3">
+        <di:waypoint x="520" y="498"/>
+        <di:waypoint x="565" y="498"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S4_DI" bpmnElement="S4">
+        <di:waypoint x="615" y="498"/>
+        <di:waypoint x="650" y="498"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S5_DI" bpmnElement="S5">
+        <di:waypoint x="750" y="498"/>
+        <di:waypoint x="780" y="498"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S6_DI" bpmnElement="S6">
+        <di:waypoint x="880" y="498"/>
+        <di:waypoint x="910" y="498"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S7_DI" bpmnElement="S7">
+        <di:waypoint x="1010" y="498"/>
+        <di:waypoint x="1040" y="498"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S8_DI" bpmnElement="S8">
+        <di:waypoint x="1140" y="498"/>
+        <di:waypoint x="1170" y="498"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Inquiry_DI" bpmnElement="Flow_Inquiry">
+        <di:waypoint x="330" y="218"/>
+        <di:waypoint x="330" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Quote_DI" bpmnElement="Flow_Quote">
+        <di:waypoint x="830" y="458"/>
+        <di:waypoint x="830" y="218"/>
+        <di:waypoint x="570" y="218"/>
+        <di:waypoint x="570" y="218"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approval_DI" bpmnElement="Flow_Approval">
+        <di:waypoint x="710" y="138"/>
+        <di:waypoint x="710" y="100"/>
+        <di:waypoint x="850" y="100"/>
+        <di:waypoint x="850" y="138"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirmation_DI" bpmnElement="Flow_Confirmation">
+        <di:waypoint x="1090" y="458"/>
+        <di:waypoint x="1090" y="218" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

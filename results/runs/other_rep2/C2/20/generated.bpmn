@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Guest" name="Guest" processRef="Process_Guest"/>
+    <bpmn:participant id="Participant_Hotel" name="The Evanstonian Room Service" processRef="Process_Hotel"/>
+    <bpmn:messageFlow id="MessageFlow_Order" name="Room-service order" sourceRef="Event_GuestCall" targetRef="Event_OrderReceived"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Guest" isExecutable="false">
+    <bpmn:startEvent id="Event_GuestStart">
+      <bpmn:outgoing>Flow_Guest1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_PlaceOrder" name="Call room service and place order">
+      <bpmn:incoming>Flow_Guest1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Guest2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_GuestCall" name="Submit order by phone">
+      <bpmn:incoming>Flow_Guest2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Guest3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Event_GuestEnd">
+      <bpmn:incoming>Flow_Guest3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Guest1" sourceRef="Event_GuestStart" targetRef="Task_PlaceOrder"/>
+    <bpmn:sequenceFlow id="Flow_Guest2" sourceRef="Task_PlaceOrder" targetRef="Event_GuestCall"/>
+    <bpmn:sequenceFlow id="Flow_Guest3" sourceRef="Event_GuestCall" targetRef="Event_GuestEnd"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Hotel" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Hotel">
+      <bpmn:lane id="Lane_Manager" name="Room-service manager">
+        <bpmn:flowNodeRef>Event_OrderReceived</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RecordOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SubmitKitchenTicket</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OrderBeverages</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AssignWaiter</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Split</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Kitchen" name="Kitchen">
+        <bpmn:flowNodeRef>Task_PrepareFood</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sommelier" name="Sommelier">
+        <bpmn:flowNodeRef>Gateway_Alcohol</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PrepareAlcohol</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Waiter" name="Waiter">
+        <bpmn:flowNodeRef>Task_ReadyCart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Deliver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReturnStation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Billing</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DeferBilling</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DebitAccount</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_HotelEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Event_OrderReceived" name="Order received">
+      <bpmn:outgoing>Flow_H1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_RecordOrder" name="Take down order">
+      <bpmn:incoming>Flow_H1</bpmn:incoming>
+      <bpmn:outgoing>Flow_H2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SubmitKitchenTicket" name="Submit ticket to kitchen">
+      <bpmn:incoming>Flow_H2</bpmn:incoming>
+      <bpmn:outgoing>Flow_H3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_OrderBeverages" name="Order wine and other alcoholic beverages">
+      <bpmn:incoming>Flow_H3</bpmn:incoming>
+      <bpmn:outgoing>Flow_H4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_AssignWaiter" name="Assign order to waiter">
+      <bpmn:incoming>Flow_H4</bpmn:incoming>
+      <bpmn:outgoing>Flow_H5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Split" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_H5</bpmn:incoming>
+      <bpmn:outgoing>Flow_H6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_H7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_H8</bpmn:outgoing>
+    </bpmn:parallelGateway>
+
+    <bpmn:task id="Task_PrepareFood" name="Prepare food">
+      <bpmn:incoming>Flow_H6</bpmn:incoming>
+      <bpmn:outgoing>Flow_H9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Alcohol" name="Alcoholic beverages included?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_H7</bpmn:incoming>
+      <bpmn:outgoing>Flow_H10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_H11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_PrepareAlcohol" name="Fetch wine and prepare alcoholic beverages">
+      <bpmn:incoming>Flow_H10</bpmn:incoming>
+      <bpmn:outgoing>Flow_H12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReadyCart" name="Ready cart and nonalcoholic drinks">
+      <bpmn:incoming>Flow_H8</bpmn:incoming>
+      <bpmn:outgoing>Flow_H13</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:parallelGateway id="Gateway_Join" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_H9</bpmn:incoming>
+      <bpmn:incoming>Flow_H11</bpmn:incoming>
+      <bpmn:incoming>Flow_H12</bpmn:incoming>
+      <bpmn:incoming>Flow_H13</bpmn:incoming>
+      <bpmn:outgoing>Flow_H14</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_Deliver" name="Deliver order to guest's room">
+      <bpmn:incoming>Flow_H14</bpmn:incoming>
+      <bpmn:outgoing>Flow_H15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReturnStation" name="Return to room-service station">
+      <bpmn:incoming>Flow_H15</bpmn:incoming>
+      <bpmn:outgoing>Flow_H16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Billing" name="Another order to handle?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_H16</bpmn:incoming>
+      <bpmn:outgoing>Flow_H17</bpmn:outgoing>
+      <bpmn:outgoing>Flow_H18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_DeferBilling" name="Prepare or deliver another order before billing">
+      <bpmn:incoming>Flow_H18</bpmn:incoming>
+      <bpmn:outgoing>Flow_H19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_DebitAccount" name="Debit guest's account">
+      <bpmn:incoming>Flow_H17</bpmn:incoming>
+      <bpmn:incoming>Flow_H19</bpmn:incoming>
+      <bpmn:outgoing>Flow_H20</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Event_HotelEnd" name="Order billed">
+      <bpmn:incoming>Flow_H20</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_H1" sourceRef="Event_OrderReceived" targetRef="Task_RecordOrder"/>
+    <bpmn:sequenceFlow id="Flow_H2" sourceRef="Task_RecordOrder" targetRef="Task_SubmitKitchenTicket"/>
+    <bpmn:sequenceFlow id="Flow_H3" sourceRef="Task_SubmitKitchenTicket" targetRef="Task_OrderBeverages"/>
+    <bpmn:sequenceFlow id="Flow_H4" sourceRef="Task_OrderBeverages" targetRef="Task_AssignWaiter"/>
+    <bpmn:sequenceFlow id="Flow_H5" sourceRef="Task_AssignWaiter" targetRef="Gateway_Split"/>
+    <bpmn:sequenceFlow id="Flow_H6" sourceRef="Gateway_Split" targetRef="Task_PrepareFood"/>
+    <bpmn:sequenceFlow id="Flow_H7" sourceRef="Gateway_Split" targetRef="Gateway_Alcohol"/>
+    <bpmn:sequenceFlow id="Flow_H8" sourceRef="Gateway_Split" targetRef="Task_ReadyCart"/>
+    <bpmn:sequenceFlow id="Flow_H9" sourceRef="Task_PrepareFood" targetRef="Gateway_Join"/>
+    <bpmn:sequenceFlow id="Flow_H10" name="Yes — 80%" sourceRef="Gateway_Alcohol" targetRef="Task_PrepareAlcohol"/>
+    <bpmn:sequenceFlow id="Flow_H11" name="No — 20%" sourceRef="Gateway_Alcohol" targetRef="Gateway_Join"/>
+    <bpmn:sequenceFlow id="Flow_H12" sourceRef="Task_PrepareAlcohol" targetRef="Gateway_Join"/>
+    <bpmn:sequenceFlow id="Flow_H13" sourceRef="Task_ReadyCart" targetRef="Gateway_Join"/>
+    <bpmn:sequenceFlow id="Flow_H14" sourceRef="Gateway_Join" targetRef="Task_Deliver"/>
+    <bpmn:sequenceFlow id="Flow_H15" sourceRef="Task_Deliver" targetRef="Task_ReturnStation"/>
+    <bpmn:sequenceFlow id="Flow_H16" sourceRef="Task_ReturnStation" targetRef="Gateway_Billing"/>
+    <bpmn:sequenceFlow id="Flow_H17" name="No" sourceRef="Gateway_Billing" targetRef="Task_DebitAccount"/>
+    <bpmn:sequenceFlow id="Flow_H18" name="Yes — defer billing" sourceRef="Gateway_Billing" targetRef="Task_DeferBilling"/>
+    <bpmn:sequenceFlow id="Flow_H19" sourceRef="Task_DeferBilling" targetRef="Task_DebitAccount"/>
+    <bpmn:sequenceFlow id="Flow_H20" sourceRef="Task_DebitAccount" targetRef="Event_HotelEnd"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Guest_di" bpmnElement="Participant_Guest" isHorizontal="true">
+        <omgdc:Bounds x="100" y="70" width="1400" height="150"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_GuestStart_di" bpmnElement="Event_GuestStart">
+        <omgdc:Bounds x="210" y="127" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PlaceOrder_di" bpmnElement="Task_PlaceOrder">
+        <omgdc:Bounds x="330" y="105" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_GuestCall_di" bpmnElement="Event_GuestCall">
+        <omgdc:Bounds x="550" y="127" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_GuestEnd_di" bpmnElement="Event_GuestEnd">
+        <omgdc:Bounds x="680" y="127" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Participant_Hotel_di" bpmnElement="Participant_Hotel" isHorizontal="true">
+        <omgdc:Bounds x="100" y="300" width="1400" height="700"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Manager_di" bpmnElement="Lane_Manager" isHorizontal="true">
+        <omgdc:Bounds x="130" y="300" width="1370" height="120"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Kitchen_di" bpmnElement="Lane_Kitchen" isHorizontal="true">
+        <omgdc:Bounds x="130" y="420" width="1370" height="120"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sommelier_di" bpmnElement="Lane_Sommelier" isHorizontal="true">
+        <omgdc:Bounds x="130" y="540" width="1370" height="120"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Waiter_di" bpmnElement="Lane_Waiter" isHorizontal="true">
+        <omgdc:Bounds x="130" y="660" width="1370" height="340"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Event_OrderReceived_di" bpmnElement="Event_OrderReceived">
+        <omgdc:Bounds x="160" y="342" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordOrder_di" bpmnElement="Task_RecordOrder">
+        <omgdc:Bounds x="240" y="320" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SubmitKitchenTicket_di" bpmnElement="Task_SubmitKitchenTicket">
+        <omgdc:Bounds x="380" y="320" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OrderBeverages_di" bpmnElement="Task_OrderBeverages">
+        <omgdc:Bounds x="520" y="320" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AssignWaiter_di" bpmnElement="Task_AssignWaiter">
+        <omgdc:Bounds x="660" y="320" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Split_di" bpmnElement="Gateway_Split" isMarkerVisible="true">
+        <omgdc:Bounds x="850" y="335" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_PrepareFood_di" bpmnElement="Task_PrepareFood">
+        <omgdc:Bounds x="1050" y="440" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Alcohol_di" bpmnElement="Gateway_Alcohol" isMarkerVisible="true">
+        <omgdc:Bounds x="1020" y="575" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrepareAlcohol_di" bpmnElement="Task_PrepareAlcohol">
+        <omgdc:Bounds x="1110" y="560" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReadyCart_di" bpmnElement="Task_ReadyCart">
+        <omgdc:Bounds x="1050" y="700" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_di" bpmnElement="Gateway_Join" isMarkerVisible="true">
+        <omgdc:Bounds x="1250" y="720" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Deliver_di" bpmnElement="Task_Deliver">
+        <omgdc:Bounds x="1340" y="700" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReturnStation_di" bpmnElement="Task_ReturnStation">
+        <omgdc:Bounds x="1280" y="820" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Billing_di" bpmnElement="Gateway_Billing" isMarkerVisible="true">
+        <omgdc:Bounds x="1120" y="820" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DeferBilling_di" bpmnElement="Task_DeferBilling">
+        <omgdc:Bounds x="1000" y="900" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DebitAccount_di" bpmnElement="Task_DebitAccount">
+        <omgdc:Bounds x="850" y="820" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_HotelEnd_di" bpmnElement="Event_HotelEnd">
+        <omgdc:Bounds x="740" y="842" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_Guest1_di" bpmnElement="Flow_Guest1">
+        <omgdi:waypoint x="246" y="145"/>
+        <omgdi:waypoint x="330" y="145"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Guest2_di" bpmnElement="Flow_Guest2">
+        <omgdi:waypoint x="460" y="145"/>
+        <omgdi:waypoint x="550" y="145"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Guest3_di" bpmnElement="Flow_Guest3">
+        <omgdi:waypoint x="586" y="145"/>
+        <omgdi:waypoint x="680" y="145"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_H1_di" bpmnElement="Flow_H1">
+        <omgdi:waypoint x="196" y="360"/>
+        <omgdi:waypoint x="240" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H2_di" bpmnElement="Flow_H2">
+        <omgdi:waypoint x="340" y="360"/>
+        <omgdi:waypoint x="380" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H3_di" bpmnElement="Flow_H3">
+        <omgdi:waypoint x="480" y="360"/>
+        <omgdi:waypoint x="520" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H4_di" bpmnElement="Flow_H4">
+        <omgdi:waypoint x="620" y="360"/>
+        <omgdi:waypoint x="660" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H5_di" bpmnElement="Flow_H5">
+        <omgdi:waypoint x="760" y="360"/>
+        <omgdi:waypoint x="850" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H6_di" bpmnElement="Flow_H6">
+        <omgdi:waypoint x="875" y="335"/>
+        <omgdi:waypoint x="1020" y="335"/>
+        <omgdi:waypoint x="1020" y="480"/>
+        <omgdi:waypoint x="1050" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H7_di" bpmnElement="Flow_H7">
+        <omgdi:waypoint x="900" y="360"/>
+        <omgdi:waypoint x="990" y="360"/>
+        <omgdi:waypoint x="990" y="600"/>
+        <omgdi:waypoint x="1020" y="600"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H8_di" bpmnElement="Flow_H8">
+        <omgdi:waypoint x="875" y="385"/>
+        <omgdi:waypoint x="1040" y="385"/>
+        <omgdi:waypoint x="1040" y="740"/>
+        <omgdi:waypoint x="1050" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H9_di" bpmnElement="Flow_H9">
+        <omgdi:waypoint x="1160" y="480"/>
+        <omgdi:waypoint x="1200" y="480"/>
+        <omgdi:waypoint x="1200" y="745"/>
+        <omgdi:waypoint x="1250" y="745"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H10_di" bpmnElement="Flow_H10">
+        <omgdi:waypoint x="1070" y="600"/>
+        <omgdi:waypoint x="1110" y="600"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H11_di" bpmnElement="Flow_H11">
+        <omgdi:waypoint x="1045" y="625"/>
+        <omgdi:waypoint x="1045" y="680"/>
+        <omgdi:waypoint x="1275" y="680"/>
+        <omgdi:waypoint x="1275" y="720"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H12_di" bpmnElement="Flow_H12">
+        <omgdi:waypoint x="1230" y="600"/>
+        <omgdi:waypoint x="1240" y="600"/>
+        <omgdi:waypoint x="1240" y="745"/>
+        <omgdi:waypoint x="1250" y="745"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H13_di" bpmnElement="Flow_H13">
+        <omgdi:waypoint x="1160" y="740"/>
+        <omgdi:waypoint x="1250" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H14_di" bpmnElement="Flow_H14">
+        <omgdi:waypoint x="1300" y="745"/>
+        <omgdi:waypoint x="1340" y="745"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H15_di" bpmnElement="Flow_H15">
+        <omgdi:waypoint x="1440" y="740"/>
+        <omgdi:waypoint x="1470" y="740"/>
+        <omgdi:waypoint x="1470" y="860"/>
+        <omgdi:waypoint x="1380" y="860"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H16_di" bpmnElement="Flow_H16">
+        <omgdi:waypoint x="1280" y="860"/>
+        <omgdi:waypoint x="1170" y="860"/>
+        <omgdi:waypoint x="1170" y="845"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H17_di" bpmnElement="Flow_H17">
+        <omgdi:waypoint x="1120" y="845"/>
+        <omgdi:waypoint x="1000" y="845"/>
+        <omgdi:waypoint x="1000" y="860"/>
+        <omgdi:waypoint x="950" y="860"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H18_di" bpmnElement="Flow_H18">
+        <omgdi:waypoint x="1145" y="870"/>
+        <omgdi:waypoint x="1145" y="940"/>
+        <omgdi:waypoint x="1120" y="940"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H19_di" bpmnElement="Flow_H19">
+        <omgdi:waypoint x="1000" y="940"/>
+        <omgdi:waypoint x="970" y="940"/>
+        <omgdi:waypoint x="970" y="900"/>
+        <omgdi:waypoint x="950" y="900"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_H20_di" bpmnElement="Flow_H20">
+        <omgdi:waypoint x="850" y="860"/>
+        <omgdi:waypoint x="776" y="860"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="MessageFlow_Order_di" bpmnElement="MessageFlow_Order">
+        <omgdi:waypoint x="568" y="163"/>
+        <omgdi:waypoint x="568" y="245"/>
+        <omgdi:waypoint x="178" y="245"/>
+        <omgdi:waypoint x="178" y="342"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

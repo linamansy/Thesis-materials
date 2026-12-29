@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_User" name="Private person at home" processRef="Process_User"/>
+    <bpmn:participant id="Participant_Shop" name="Online shop company (France)" processRef="Process_Shop"/>
+    <bpmn:messageFlow id="Message_Order" name="Order" sourceRef="User_OrderMessage" targetRef="Shop_Start"/>
+    <bpmn:messageFlow id="Message_Delivery_Initial" name="Delivery" sourceRef="Shop_DeliveryInitial" targetRef="User_DeliveryReceived"/>
+    <bpmn:messageFlow id="Message_Delivery_Exchange" name="Exchange delivery" sourceRef="Shop_DeliveryExchange" targetRef="User_DeliveryReceived"/>
+    <bpmn:messageFlow id="Message_Return" name="Items returned for exchange" sourceRef="User_ReturnMessage" targetRef="Shop_ReturnReceived"/>
+    <bpmn:messageFlow id="Message_Keep" name="Items kept" sourceRef="User_KeepMessage" targetRef="Shop_KeepReceived"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_User" isExecutable="false">
+    <bpmn:startEvent id="User_Start">
+      <bpmn:outgoing>U_F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="User_Login" name="Log in to account">
+      <bpmn:incoming>U_F1</bpmn:incoming>
+      <bpmn:outgoing>U_F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="User_Fork" gatewayDirection="Diverging">
+      <bpmn:incoming>U_F2</bpmn:incoming>
+      <bpmn:outgoing>U_F3</bpmn:outgoing>
+      <bpmn:outgoing>U_F12</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="User_SelectItems" name="Select items">
+      <bpmn:incoming>U_F3</bpmn:incoming>
+      <bpmn:outgoing>U_F4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="User_RewardChoice" name="Choose a free promotional reward" gatewayDirection="Diverging">
+      <bpmn:incoming>U_F4</bpmn:incoming>
+      <bpmn:outgoing>U_F5</bpmn:outgoing>
+      <bpmn:outgoing>U_F6</bpmn:outgoing>
+      <bpmn:outgoing>U_F7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="User_RewardA" name="Select reward option A">
+      <bpmn:incoming>U_F5</bpmn:incoming>
+      <bpmn:outgoing>U_F8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="User_RewardB" name="Select reward option B">
+      <bpmn:incoming>U_F6</bpmn:incoming>
+      <bpmn:outgoing>U_F9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="User_RewardC" name="Select reward option C">
+      <bpmn:incoming>U_F7</bpmn:incoming>
+      <bpmn:outgoing>U_F10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="User_RewardMerge" gatewayDirection="Converging">
+      <bpmn:incoming>U_F8</bpmn:incoming>
+      <bpmn:incoming>U_F9</bpmn:incoming>
+      <bpmn:incoming>U_F10</bpmn:incoming>
+      <bpmn:outgoing>U_F11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="User_SetPayment" name="Set payment method">
+      <bpmn:incoming>U_F12</bpmn:incoming>
+      <bpmn:outgoing>U_F13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="User_PaymentChoice" name="Choose payment option" gatewayDirection="Diverging">
+      <bpmn:incoming>U_F13</bpmn:incoming>
+      <bpmn:outgoing>U_F14</bpmn:outgoing>
+      <bpmn:outgoing>U_F15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="User_Pay" name="Pay">
+      <bpmn:incoming>U_F14</bpmn:incoming>
+      <bpmn:outgoing>U_F16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="User_Installments" name="Complete installment agreement">
+      <bpmn:incoming>U_F15</bpmn:incoming>
+      <bpmn:outgoing>U_F17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="User_PaymentMerge" gatewayDirection="Converging">
+      <bpmn:incoming>U_F16</bpmn:incoming>
+      <bpmn:incoming>U_F17</bpmn:incoming>
+      <bpmn:outgoing>U_F18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:parallelGateway id="User_Join" gatewayDirection="Converging">
+      <bpmn:incoming>U_F11</bpmn:incoming>
+      <bpmn:incoming>U_F18</bpmn:incoming>
+      <bpmn:outgoing>U_F19</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="User_SubmitOrder" name="Submit order">
+      <bpmn:incoming>U_F19</bpmn:incoming>
+      <bpmn:outgoing>U_F20</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="User_OrderMessage" name="Send order">
+      <bpmn:incoming>U_F20</bpmn:incoming>
+      <bpmn:outgoing>U_F21</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="User_DeliveryReceived" name="Receive delivery">
+      <bpmn:incoming>U_F21</bpmn:incoming>
+      <bpmn:incoming>U_F25</bpmn:incoming>
+      <bpmn:outgoing>U_F22</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="User_ReturnChoice" name="Return items for exchange?" gatewayDirection="Diverging">
+      <bpmn:incoming>U_F22</bpmn:incoming>
+      <bpmn:outgoing>U_F23</bpmn:outgoing>
+      <bpmn:outgoing>U_F26</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="User_ReturnItems" name="Return items for exchange">
+      <bpmn:incoming>U_F23</bpmn:incoming>
+      <bpmn:outgoing>U_F24</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="User_ReturnMessage" name="Send returned items">
+      <bpmn:incoming>U_F24</bpmn:incoming>
+      <bpmn:outgoing>U_F25</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="User_KeepMessage" name="Keep items">
+      <bpmn:incoming>U_F26</bpmn:incoming>
+      <bpmn:outgoing>U_F27</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="User_End" name="Order completed">
+      <bpmn:incoming>U_F27</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="U_F1" sourceRef="User_Start" targetRef="User_Login"/>
+    <bpmn:sequenceFlow id="U_F2" sourceRef="User_Login" targetRef="User_Fork"/>
+    <bpmn:sequenceFlow id="U_F3" sourceRef="User_Fork" targetRef="User_SelectItems"/>
+    <bpmn:sequenceFlow id="U_F4" sourceRef="User_SelectItems" targetRef="User_RewardChoice"/>
+    <bpmn:sequenceFlow id="U_F5" name="Option A" sourceRef="User_RewardChoice" targetRef="User_RewardA"/>
+    <bpmn:sequenceFlow id="U_F6" name="Option B" sourceRef="User_RewardChoice" targetRef="User_RewardB"/>
+    <bpmn:sequenceFlow id="U_F7" name="Option C" sourceRef="User_RewardChoice" targetRef="User_RewardC"/>
+    <bpmn:sequenceFlow id="U_F8" sourceRef="User_RewardA" targetRef="User_RewardMerge"/>
+    <bpmn:sequenceFlow id="U_F9" sourceRef="User_RewardB" targetRef="User_RewardMerge"/>
+    <bpmn:sequenceFlow id="U_F10" sourceRef="User_RewardC" targetRef="User_RewardMerge"/>
+    <bpmn:sequenceFlow id="U_F11" sourceRef="User_RewardMerge" targetRef="User_Join"/>
+    <bpmn:sequenceFlow id="U_F12" sourceRef="User_Fork" targetRef="User_SetPayment"/>
+    <bpmn:sequenceFlow id="U_F13" sourceRef="User_SetPayment" targetRef="User_PaymentChoice"/>
+    <bpmn:sequenceFlow id="U_F14" name="Pay" sourceRef="User_PaymentChoice" targetRef="User_Pay"/>
+    <bpmn:sequenceFlow id="U_F15" name="Installments" sourceRef="User_PaymentChoice" targetRef="User_Installments"/>
+    <bpmn:sequenceFlow id="U_F16" sourceRef="User_Pay" targetRef="User_PaymentMerge"/>
+    <bpmn:sequenceFlow id="U_F17" sourceRef="User_Installments" targetRef="User_PaymentMerge"/>
+    <bpmn:sequenceFlow id="U_F18" sourceRef="User_PaymentMerge" targetRef="User_Join"/>
+    <bpmn:sequenceFlow id="U_F19" sourceRef="User_Join" targetRef="User_SubmitOrder"/>
+    <bpmn:sequenceFlow id="U_F20" sourceRef="User_SubmitOrder" targetRef="User_OrderMessage"/>
+    <bpmn:sequenceFlow id="U_F21" sourceRef="User_OrderMessage" targetRef="User_DeliveryReceived"/>
+    <bpmn:sequenceFlow id="U_F22" sourceRef="User_DeliveryReceived" targetRef="User_ReturnChoice"/>
+    <bpmn:sequenceFlow id="U_F23" name="Return for exchange" sourceRef="User_ReturnChoice" targetRef="User_ReturnItems"/>
+    <bpmn:sequenceFlow id="U_F24" sourceRef="User_ReturnItems" targetRef="User_ReturnMessage"/>
+    <bpmn:sequenceFlow id="U_F25" sourceRef="User_ReturnMessage" targetRef="User_DeliveryReceived"/>
+    <bpmn:sequenceFlow id="U_F26" name="Keep items" sourceRef="User_ReturnChoice" targetRef="User_KeepMessage"/>
+    <bpmn:sequenceFlow id="U_F27" sourceRef="User_KeepMessage" targetRef="User_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Shop" isExecutable="false">
+    <bpmn:startEvent id="Shop_Start" name="Order received">
+      <bpmn:outgoing>S_F1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Shop_ProcessOrder" name="Process order">
+      <bpmn:incoming>S_F1</bpmn:incoming>
+      <bpmn:outgoing>S_F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Shop_PrepareDelivery" name="Prepare and dispatch items">
+      <bpmn:incoming>S_F2</bpmn:incoming>
+      <bpmn:outgoing>S_F3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Shop_DeliveryInitial" name="Dispatch delivery">
+      <bpmn:incoming>S_F3</bpmn:incoming>
+      <bpmn:outgoing>S_F4</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:eventBasedGateway id="Shop_AwaitResponse" name="Await user's response" gatewayDirection="Diverging" eventGatewayType="Exclusive">
+      <bpmn:incoming>S_F4</bpmn:incoming>
+      <bpmn:incoming>S_F8</bpmn:incoming>
+      <bpmn:outgoing>S_F5</bpmn:outgoing>
+      <bpmn:outgoing>S_F6</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Shop_ReturnReceived" name="Exchange return received">
+      <bpmn:incoming>S_F5</bpmn:incoming>
+      <bpmn:outgoing>S_F7</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Shop_KeepReceived" name="User keeps items">
+      <bpmn:incoming>S_F6</bpmn:incoming>
+      <bpmn:outgoing>S_F9</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Shop_ProcessExchange" name="Process exchange">
+      <bpmn:incoming>S_F7</bpmn:incoming>
+      <bpmn:outgoing>S_F10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Shop_DeliveryExchange" name="Dispatch replacement delivery">
+      <bpmn:incoming>S_F10</bpmn:incoming>
+      <bpmn:outgoing>S_F8</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Shop_End" name="Order completed">
+      <bpmn:incoming>S_F9</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="S_F1" sourceRef="Shop_Start" targetRef="Shop_ProcessOrder"/>
+    <bpmn:sequenceFlow id="S_F2" sourceRef="Shop_ProcessOrder" targetRef="Shop_PrepareDelivery"/>
+    <bpmn:sequenceFlow id="S_F3" sourceRef="Shop_PrepareDelivery" targetRef="Shop_DeliveryInitial"/>
+    <bpmn:sequenceFlow id="S_F4" sourceRef="Shop_DeliveryInitial" targetRef="Shop_AwaitResponse"/>
+    <bpmn:sequenceFlow id="S_F5" sourceRef="Shop_AwaitResponse" targetRef="Shop_ReturnReceived"/>
+    <bpmn:sequenceFlow id="S_F6" sourceRef="Shop_AwaitResponse" targetRef="Shop_KeepReceived"/>
+    <bpmn:sequenceFlow id="S_F7" sourceRef="Shop_ReturnReceived" targetRef="Shop_ProcessExchange"/>
+    <bpmn:sequenceFlow id="S_F8" sourceRef="Shop_DeliveryExchange" targetRef="Shop_AwaitResponse"/>
+    <bpmn:sequenceFlow id="S_F9" sourceRef="Shop_KeepReceived" targetRef="Shop_End"/>
+    <bpmn:sequenceFlow id="S_F10" sourceRef="Shop_ProcessExchange" targetRef="Shop_DeliveryExchange"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_User_di" bpmnElement="Participant_User" isHorizontal="true">
+        <omgdc:Bounds x="50" y="80" width="1800" height="440"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Shop_di" bpmnElement="Participant_Shop" isHorizontal="true">
+        <omgdc:Bounds x="50" y="600" width="1800" height="300"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="User_Start_di" bpmnElement="User_Start">
+        <omgdc:Bounds x="90" y="222" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_Login_di" bpmnElement="User_Login">
+        <omgdc:Bounds x="160" y="200" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_Fork_di" bpmnElement="User_Fork">
+        <omgdc:Bounds x="300" y="215" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_SelectItems_di" bpmnElement="User_SelectItems">
+        <omgdc:Bounds x="390" y="110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_RewardChoice_di" bpmnElement="User_RewardChoice" isMarkerVisible="true">
+        <omgdc:Bounds x="530" y="125" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_RewardA_di" bpmnElement="User_RewardA">
+        <omgdc:Bounds x="650" y="90" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_RewardB_di" bpmnElement="User_RewardB">
+        <omgdc:Bounds x="650" y="190" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_RewardC_di" bpmnElement="User_RewardC">
+        <omgdc:Bounds x="650" y="290" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_RewardMerge_di" bpmnElement="User_RewardMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="800" y="125" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_SetPayment_di" bpmnElement="User_SetPayment">
+        <omgdc:Bounds x="390" y="340" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_PaymentChoice_di" bpmnElement="User_PaymentChoice" isMarkerVisible="true">
+        <omgdc:Bounds x="530" y="355" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_Pay_di" bpmnElement="User_Pay">
+        <omgdc:Bounds x="650" y="300" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_Installments_di" bpmnElement="User_Installments">
+        <omgdc:Bounds x="650" y="400" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_PaymentMerge_di" bpmnElement="User_PaymentMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="800" y="355" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_Join_di" bpmnElement="User_Join">
+        <omgdc:Bounds x="930" y="215" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_SubmitOrder_di" bpmnElement="User_SubmitOrder">
+        <omgdc:Bounds x="1030" y="200" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_OrderMessage_di" bpmnElement="User_OrderMessage">
+        <omgdc:Bounds x="1170" y="222" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_DeliveryReceived_di" bpmnElement="User_DeliveryReceived">
+        <omgdc:Bounds x="1300" y="222" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_ReturnChoice_di" bpmnElement="User_ReturnChoice" isMarkerVisible="true">
+        <omgdc:Bounds x="1400" y="215" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_ReturnItems_di" bpmnElement="User_ReturnItems">
+        <omgdc:Bounds x="1500" y="145" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_ReturnMessage_di" bpmnElement="User_ReturnMessage">
+        <omgdc:Bounds x="1640" y="167" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_KeepMessage_di" bpmnElement="User_KeepMessage">
+        <omgdc:Bounds x="1500" y="350" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="User_End_di" bpmnElement="User_End">
+        <omgdc:Bounds x="1700" y="350" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shop_Start_di" bpmnElement="Shop_Start">
+        <omgdc:Bounds x="100" y="650" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_ProcessOrder_di" bpmnElement="Shop_ProcessOrder">
+        <omgdc:Bounds x="200" y="628" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_PrepareDelivery_di" bpmnElement="Shop_PrepareDelivery">
+        <omgdc:Bounds x="350" y="628" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_DeliveryInitial_di" bpmnElement="Shop_DeliveryInitial">
+        <omgdc:Bounds x="490" y="650" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_AwaitResponse_di" bpmnElement="Shop_AwaitResponse">
+        <omgdc:Bounds x="600" y="643" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_ReturnReceived_di" bpmnElement="Shop_ReturnReceived">
+        <omgdc:Bounds x="720" y="620" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_KeepReceived_di" bpmnElement="Shop_KeepReceived">
+        <omgdc:Bounds x="720" y="750" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_ProcessExchange_di" bpmnElement="Shop_ProcessExchange">
+        <omgdc:Bounds x="810" y="598" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_DeliveryExchange_di" bpmnElement="Shop_DeliveryExchange">
+        <omgdc:Bounds x="960" y="620" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_End_di" bpmnElement="Shop_End">
+        <omgdc:Bounds x="900" y="750" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="U_F1_di" bpmnElement="U_F1"><omgdi:waypoint x="126" y="240"/><omgdi:waypoint x="160" y="240"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F2_di" bpmnElement="U_F2"><omgdi:waypoint x="260" y="240"/><omgdi:waypoint x="300" y="240"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F3_di" bpmnElement="U_F3"><omgdi:waypoint x="325" y="215"/><omgdi:waypoint x="325" y="150"/><omgdi:waypoint x="390" y="150"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F4_di" bpmnElement="U_F4"><omgdi:waypoint x="490" y="150"/><omgdi:waypoint x="530" y="150"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F5_di" bpmnElement="U_F5"><omgdi:waypoint x="555" y="125"/><omgdi:waypoint x="555" y="80"/><omgdi:waypoint x="650" y="80"/><omgdi:waypoint x="650" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F6_di" bpmnElement="U_F6"><omgdi:waypoint x="580" y="150"/><omgdi:waypoint x="615" y="150"/><omgdi:waypoint x="615" y="230"/><omgdi:waypoint x="650" y="230"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F7_di" bpmnElement="U_F7"><omgdi:waypoint x="555" y="175"/><omgdi:waypoint x="555" y="330"/><omgdi:waypoint x="650" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F8_di" bpmnElement="U_F8"><omgdi:waypoint x="750" y="130"/><omgdi:waypoint x="800" y="150"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F9_di" bpmnElement="U_F9"><omgdi:waypoint x="750" y="230"/><omgdi:waypoint x="775" y="230"/><omgdi:waypoint x="775" y="150"/><omgdi:waypoint x="800" y="150"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F10_di" bpmnElement="U_F10"><omgdi:waypoint x="750" y="330"/><omgdi:waypoint x="775" y="330"/><omgdi:waypoint x="775" y="150"/><omgdi:waypoint x="800" y="150"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F11_di" bpmnElement="U_F11"><omgdi:waypoint x="850" y="150"/><omgdi:waypoint x="890" y="150"/><omgdi:waypoint x="890" y="240"/><omgdi:waypoint x="930" y="240"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F12_di" bpmnElement="U_F12"><omgdi:waypoint x="325" y="265"/><omgdi:waypoint x="325" y="380"/><omgdi:waypoint x="390" y="380"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F13_di" bpmnElement="U_F13"><omgdi:waypoint x="490" y="380"/><omgdi:waypoint x="530" y="380"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F14_di" bpmnElement="U_F14"><omgdi:waypoint x="555" y="355"/><omgdi:waypoint x="555" y="340"/><omgdi:waypoint x="650" y="340"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F15_di" bpmnElement="U_F15"><omgdi:waypoint x="580" y="380"/><omgdi:waypoint x="615" y="380"/><omgdi:waypoint x="615" y="440"/><omgdi:waypoint x="650" y="440"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F16_di" bpmnElement="U_F16"><omgdi:waypoint x="750" y="340"/><omgdi:waypoint x="800" y="380"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F17_di" bpmnElement="U_F17"><omgdi:waypoint x="750" y="440"/><omgdi:waypoint x="775" y="440"/><omgdi:waypoint x="775" y="380"/><omgdi:waypoint x="800" y="380"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F18_di" bpmnElement="U_F18"><omgdi:waypoint x="850" y="380"/><omgdi:waypoint x="890" y="380"/><omgdi:waypoint x="890" y="240"/><omgdi:waypoint x="930" y="240"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F19_di" bpmnElement="U_F19"><omgdi:waypoint x="980" y="240"/><omgdi:waypoint x="1030" y="240"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F20_di" bpmnElement="U_F20"><omgdi:waypoint x="1130" y="240"/><omgdi:waypoint x="1170" y="240"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F21_di" bpmnElement="U_F21"><omgdi:waypoint x="1206" y="240"/><omgdi:waypoint x="1300" y="240"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F22_di" bpmnElement="U_F22"><omgdi:waypoint x="1336" y="240"/><omgdi:waypoint x="1400" y="240"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F23_di" bpmnElement="U_F23"><omgdi:waypoint x="1425" y="215"/><omgdi:waypoint x="1425" y="185"/><omgdi:waypoint x="1500" y="185"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F24_di" bpmnElement="U_F24"><omgdi:waypoint x="1600" y="185"/><omgdi:waypoint x="1640" y="185"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F25_di" bpmnElement="U_F25"><omgdi:waypoint x="1658" y="167"/><omgdi:waypoint x="1658" y="100"/><omgdi:waypoint x="1318" y="100"/><omgdi:waypoint x="1318" y="222"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F26_di" bpmnElement="U_F26"><omgdi:waypoint x="1425" y="265"/><omgdi:waypoint x="1425" y="368"/><omgdi:waypoint x="1500" y="368"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_F27_di" bpmnElement="U_F27"><omgdi:waypoint x="1536" y="368"/><omgdi:waypoint x="1700" y="368"/></bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="S_F1_di" bpmnElement="S_F1"><omgdi:waypoint x="136" y="668"/><omgdi:waypoint x="200" y="668"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S_F2_di" bpmnElement="S_F2"><omgdi:waypoint x="300" y="668"/><omgdi:waypoint x="350" y="668"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S_F3_di" bpmnElement="S_F3"><omgdi:waypoint x="450" y="668"/><omgdi:waypoint x="490" y="668"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S_F4_di" bpmnElement="S_F4"><omgdi:waypoint x="526" y="668"/><omgdi:waypoint x="600" y="668"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S_F5_di" bpmnElement="S_F5"><omgdi:waypoint x="650" y="668"/><omgdi:waypoint x="680" y="668"/><omgdi:waypoint x="680" y="638"/><omgdi:waypoint x="720" y="638"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S_F6_di" bpmnElement="S_F6"><omgdi:waypoint x="625" y="693"/><omgdi:waypoint x="625" y="768"/><omgdi:waypoint x="720" y="768"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S_F7_di" bpmnElement="S_F7"><omgdi:waypoint x="756" y="638"/><omgdi:waypoint x="810" y="638"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S_F8_di" bpmnElement="S_F8"><omgdi:waypoint x="996" y="638"/><omgdi:waypoint x="1020" y="638"/><omgdi:waypoint x="1020" y="830"/><omgdi:waypoint x="625" y="830"/><omgdi:waypoint x="625" y="693"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S_F9_di" bpmnElement="S_F9"><omgdi:waypoint x="756" y="768"/><omgdi:waypoint x="900" y="768"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S_F10_di" bpmnElement="S_F10"><omgdi:waypoint x="910" y="638"/><omgdi:waypoint x="960" y="638"/></bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Message_Order_di" bpmnElement="Message_Order">
+        <omgdi:waypoint x="1188" y="258"/>
+        <omgdi:waypoint x="1188" y="550"/>
+        <omgdi:waypoint x="118" y="550"/>
+        <omgdi:waypoint x="118" y="650"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Delivery_Initial_di" bpmnElement="Message_Delivery_Initial">
+        <omgdi:waypoint x="508" y="650"/>
+        <omgdi:waypoint x="508" y="550"/>
+        <omgdi:waypoint x="1318" y="550"/>
+        <omgdi:waypoint x="1318" y="258"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Delivery_Exchange_di" bpmnElement="Message_Delivery_Exchange">
+        <omgdi:waypoint x="978" y="620"/>
+        <omgdi:waypoint x="978" y="570"/>
+        <omgdi:waypoint x="1280" y="570"/>
+        <omgdi:waypoint x="1280" y="240"/>
+        <omgdi:waypoint x="1300" y="240"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Return_di" bpmnElement="Message_Return">
+        <omgdi:waypoint x="1676" y="185"/>
+        <omgdi:waypoint x="1780" y="185"/>
+        <omgdi:waypoint x="1780" y="550"/>
+        <omgdi:waypoint x="700" y="550"/>
+        <omgdi:waypoint x="700" y="638"/>
+        <omgdi:waypoint x="720" y="638"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Keep_di" bpmnElement="Message_Keep">
+        <omgdi:waypoint x="1518" y="386"/>
+        <omgdi:waypoint x="1750" y="386"/>
+        <omgdi:waypoint x="1750" y="560"/>
+        <omgdi:waypoint x="740" y="560"/>
+        <omgdi:waypoint x="740" y="750"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

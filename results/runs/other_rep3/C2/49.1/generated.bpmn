@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Customer" name="Customer">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BringComputer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AcceptEstimate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TakeHome</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>WantsStatus</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CallHotline</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>StatusMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CollectComputer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_CRS" name="Computer repair service (CRS)">
+        <bpmn:flowNodeRef>CheckDefect</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PrepareEstimate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>OrderChoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RepairHardware1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TestHardware1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ConfigureSoftware1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TestSoftware1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RepairSoftware1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TestSoftware2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ConfigureHardware2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TestHardware2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ActivitiesMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ErrorDetected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RepairComplete</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start" name="Computer needs repair">
+      <bpmn:outgoing>F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="BringComputer" name="Bring defective computer to store">
+      <bpmn:incoming>F1</bpmn:incoming>
+      <bpmn:outgoing>F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="CheckDefect" name="Check defect">
+      <bpmn:incoming>F2</bpmn:incoming>
+      <bpmn:outgoing>F3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="PrepareEstimate" name="Prepare and hand out repair cost calculation">
+      <bpmn:incoming>F3</bpmn:incoming>
+      <bpmn:outgoing>F4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="AcceptEstimate" name="Costs acceptable?">
+      <bpmn:incoming>F4</bpmn:incoming>
+      <bpmn:outgoing>F5</bpmn:outgoing>
+      <bpmn:outgoing>F6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="TakeHome" name="Take computer home unrepaired">
+      <bpmn:incoming>F6</bpmn:incoming>
+      <bpmn:outgoing>F7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="WantsStatus" name="Wants repair status?">
+      <bpmn:incoming>F5</bpmn:incoming>
+      <bpmn:outgoing>F8</bpmn:outgoing>
+      <bpmn:outgoing>F9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="CallHotline" name="Call premium hotline (EUR 2.50/min)">
+      <bpmn:incoming>F8</bpmn:incoming>
+      <bpmn:outgoing>F10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="StatusMerge">
+      <bpmn:incoming>F9</bpmn:incoming>
+      <bpmn:incoming>F10</bpmn:incoming>
+      <bpmn:outgoing>F11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:exclusiveGateway id="OrderChoice" name="Choose order of repair activities">
+      <bpmn:incoming>F11</bpmn:incoming>
+      <bpmn:outgoing>F12</bpmn:outgoing>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+      <bpmn:incoming>F35</bpmn:incoming>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="RepairHardware1" name="Check and repair hardware">
+      <bpmn:incoming>F12</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="TestHardware1" name="Test system functionality">
+      <bpmn:incoming>F14</bpmn:incoming>
+      <bpmn:outgoing>F15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="ConfigureSoftware1" name="Check and configure software">
+      <bpmn:incoming>F15</bpmn:incoming>
+      <bpmn:outgoing>F16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="TestSoftware1" name="Test system functionality">
+      <bpmn:incoming>F16</bpmn:incoming>
+      <bpmn:outgoing>F17</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="RepairSoftware1" name="Check and configure software">
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:outgoing>F18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="TestSoftware2" name="Test system functionality">
+      <bpmn:incoming>F18</bpmn:incoming>
+      <bpmn:outgoing>F19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="ConfigureHardware2" name="Check and repair hardware">
+      <bpmn:incoming>F19</bpmn:incoming>
+      <bpmn:outgoing>F20</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="TestHardware2" name="Test system functionality">
+      <bpmn:incoming>F20</bpmn:incoming>
+      <bpmn:outgoing>F21</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="ActivitiesMerge">
+      <bpmn:incoming>F17</bpmn:incoming>
+      <bpmn:incoming>F21</bpmn:incoming>
+      <bpmn:outgoing>F22</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="ErrorDetected" name="Error detected?">
+      <bpmn:incoming>F22</bpmn:incoming>
+      <bpmn:outgoing>F23</bpmn:outgoing>
+      <bpmn:outgoing>F24</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="RepairComplete" name="Finish repair">
+      <bpmn:incoming>F24</bpmn:incoming>
+      <bpmn:outgoing>F25</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="CollectComputer" name="Collect computer">
+      <bpmn:incoming>F25</bpmn:incoming>
+      <bpmn:incoming>F7</bpmn:incoming>
+      <bpmn:outgoing>F26</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End" name="Computer returned to customer">
+      <bpmn:incoming>F26</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="F1" sourceRef="Start" targetRef="BringComputer"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="BringComputer" targetRef="CheckDefect"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="CheckDefect" targetRef="PrepareEstimate"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="PrepareEstimate" targetRef="AcceptEstimate"/>
+    <bpmn:sequenceFlow id="F5" name="Yes" sourceRef="AcceptEstimate" targetRef="WantsStatus"/>
+    <bpmn:sequenceFlow id="F6" name="No" sourceRef="AcceptEstimate" targetRef="TakeHome"/>
+    <bpmn:sequenceFlow id="F7" sourceRef="TakeHome" targetRef="CollectComputer"/>
+    <bpmn:sequenceFlow id="F8" name="Yes" sourceRef="WantsStatus" targetRef="CallHotline"/>
+    <bpmn:sequenceFlow id="F9" name="No" sourceRef="WantsStatus" targetRef="StatusMerge"/>
+    <bpmn:sequenceFlow id="F10" sourceRef="CallHotline" targetRef="StatusMerge"/>
+    <bpmn:sequenceFlow id="F11" sourceRef="StatusMerge" targetRef="OrderChoice"/>
+    <bpmn:sequenceFlow id="F12" name="Hardware first" sourceRef="OrderChoice" targetRef="RepairHardware1"/>
+    <bpmn:sequenceFlow id="F13" name="Software first" sourceRef="OrderChoice" targetRef="RepairSoftware1"/>
+    <bpmn:sequenceFlow id="F14" sourceRef="RepairHardware1" targetRef="TestHardware1"/>
+    <bpmn:sequenceFlow id="F15" sourceRef="TestHardware1" targetRef="ConfigureSoftware1"/>
+    <bpmn:sequenceFlow id="F16" sourceRef="ConfigureSoftware1" targetRef="TestSoftware1"/>
+    <bpmn:sequenceFlow id="F17" sourceRef="TestSoftware1" targetRef="ActivitiesMerge"/>
+    <bpmn:sequenceFlow id="F18" sourceRef="RepairSoftware1" targetRef="TestSoftware2"/>
+    <bpmn:sequenceFlow id="F19" sourceRef="TestSoftware2" targetRef="ConfigureHardware2"/>
+    <bpmn:sequenceFlow id="F20" sourceRef="ConfigureHardware2" targetRef="TestHardware2"/>
+    <bpmn:sequenceFlow id="F21" sourceRef="TestHardware2" targetRef="ActivitiesMerge"/>
+    <bpmn:sequenceFlow id="F22" sourceRef="ActivitiesMerge" targetRef="ErrorDetected"/>
+    <bpmn:sequenceFlow id="F23" name="Yes: repeat repair activities" sourceRef="ErrorDetected" targetRef="OrderChoice"/>
+    <bpmn:sequenceFlow id="F24" name="No" sourceRef="ErrorDetected" targetRef="RepairComplete"/>
+    <bpmn:sequenceFlow id="F25" sourceRef="RepairComplete" targetRef="CollectComputer"/>
+    <bpmn:sequenceFlow id="F26" sourceRef="CollectComputer" targetRef="End"/>
+  </bpmn:process>
+
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="Vienna computer store repair service" processRef="Process_1"/>
+  </bpmn:collaboration>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <omgdc:Bounds x="80" y="80" width="2200" height="760"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Customer_di" bpmnElement="Lane_Customer" isHorizontal="true">
+        <omgdc:Bounds x="110" y="80" width="2170" height="220"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_CRS_di" bpmnElement="Lane_CRS" isHorizontal="true">
+        <omgdc:Bounds x="110" y="300" width="2170" height="540"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <omgdc:Bounds x="140" y="170" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BringComputer_di" bpmnElement="BringComputer">
+        <omgdc:Bounds x="210" y="148" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckDefect_di" bpmnElement="CheckDefect">
+        <omgdc:Bounds x="370" y="350" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PrepareEstimate_di" bpmnElement="PrepareEstimate">
+        <omgdc:Bounds x="530" y="350" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AcceptEstimate_di" bpmnElement="AcceptEstimate" isMarkerVisible="true">
+        <omgdc:Bounds x="740" y="163" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TakeHome_di" bpmnElement="TakeHome">
+        <omgdc:Bounds x="860" y="105" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WantsStatus_di" bpmnElement="WantsStatus" isMarkerVisible="true">
+        <omgdc:Bounds x="870" y="213" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CallHotline_di" bpmnElement="CallHotline">
+        <omgdc:Bounds x="980" y="105" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StatusMerge_di" bpmnElement="StatusMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="1190" y="213" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="OrderChoice_di" bpmnElement="OrderChoice" isMarkerVisible="true">
+        <omgdc:Bounds x="1320" y="405" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RepairHardware1_di" bpmnElement="RepairHardware1">
+        <omgdc:Bounds x="1420" y="335" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TestHardware1_di" bpmnElement="TestHardware1">
+        <omgdc:Bounds x="1570" y="335" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ConfigureSoftware1_di" bpmnElement="ConfigureSoftware1">
+        <omgdc:Bounds x="1720" y="335" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TestSoftware1_di" bpmnElement="TestSoftware1">
+        <omgdc:Bounds x="1870" y="335" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="RepairSoftware1_di" bpmnElement="RepairSoftware1">
+        <omgdc:Bounds x="1420" y="555" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TestSoftware2_di" bpmnElement="TestSoftware2">
+        <omgdc:Bounds x="1570" y="555" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ConfigureHardware2_di" bpmnElement="ConfigureHardware2">
+        <omgdc:Bounds x="1720" y="555" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TestHardware2_di" bpmnElement="TestHardware2">
+        <omgdc:Bounds x="1870" y="555" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="ActivitiesMerge_di" bpmnElement="ActivitiesMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="2020" y="435" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ErrorDetected_di" bpmnElement="ErrorDetected" isMarkerVisible="true">
+        <omgdc:Bounds x="2110" y="435" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RepairComplete_di" bpmnElement="RepairComplete">
+        <omgdc:Bounds x="2170" y="535" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CollectComputer_di" bpmnElement="CollectComputer">
+        <omgdc:Bounds x="2020" y="150" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <omgdc:Bounds x="2200" y="172" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1">
+        <omgdi:waypoint x="176" y="188"/>
+        <omgdi:waypoint x="210" y="188"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2">
+        <omgdi:waypoint x="320" y="188"/>
+        <omgdi:waypoint x="345" y="188"/>
+        <omgdi:waypoint x="345" y="390"/>
+        <omgdi:waypoint x="370" y="390"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_di" bpmnElement="F3">
+        <omgdi:waypoint x="480" y="390"/>
+        <omgdi:waypoint x="530" y="390"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4">
+        <omgdi:waypoint x="660" y="390"/>
+        <omgdi:waypoint x="700" y="390"/>
+        <omgdi:waypoint x="700" y="188"/>
+        <omgdi:waypoint x="740" y="188"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5">
+        <omgdi:waypoint x="765" y="213"/>
+        <omgdi:waypoint x="765" y="238"/>
+        <omgdi:waypoint x="870" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_di" bpmnElement="F6">
+        <omgdi:waypoint x="790" y="188"/>
+        <omgdi:waypoint x="860" y="145"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7">
+        <omgdi:waypoint x="990" y="145"/>
+        <omgdi:waypoint x="1080" y="145"/>
+        <omgdi:waypoint x="1080" y="275"/>
+        <omgdi:waypoint x="2080" y="275"/>
+        <omgdi:waypoint x="2080" y="230"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_di" bpmnElement="F8">
+        <omgdi:waypoint x="895" y="213"/>
+        <omgdi:waypoint x="895" y="185"/>
+        <omgdi:waypoint x="980" y="185"/>
+        <omgdi:waypoint x="980" y="145"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_di" bpmnElement="F9">
+        <omgdi:waypoint x="920" y="238"/>
+        <omgdi:waypoint x="1190" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10">
+        <omgdi:waypoint x="1130" y="145"/>
+        <omgdi:waypoint x="1160" y="145"/>
+        <omgdi:waypoint x="1160" y="238"/>
+        <omgdi:waypoint x="1190" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11">
+        <omgdi:waypoint x="1240" y="238"/>
+        <omgdi:waypoint x="1290" y="238"/>
+        <omgdi:waypoint x="1290" y="430"/>
+        <omgdi:waypoint x="1320" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12">
+        <omgdi:waypoint x="1370" y="430"/>
+        <omgdi:waypoint x="1395" y="430"/>
+        <omgdi:waypoint x="1395" y="375"/>
+        <omgdi:waypoint x="1420" y="375"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13">
+        <omgdi:waypoint x="1345" y="455"/>
+        <omgdi:waypoint x="1345" y="595"/>
+        <omgdi:waypoint x="1420" y="595"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14">
+        <omgdi:waypoint x="1540" y="375"/>
+        <omgdi:waypoint x="1570" y="375"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15">
+        <omgdi:waypoint x="1690" y="375"/>
+        <omgdi:waypoint x="1720" y="375"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16">
+        <omgdi:waypoint x="1840" y="375"/>
+        <omgdi:waypoint x="1870" y="375"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17">
+        <omgdi:waypoint x="1990" y="375"/>
+        <omgdi:waypoint x="2005" y="375"/>
+        <omgdi:waypoint x="2005" y="460"/>
+        <omgdi:waypoint x="2020" y="460"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18">
+        <omgdi:waypoint x="1540" y="595"/>
+        <omgdi:waypoint x="1570" y="595"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19">
+        <omgdi:waypoint x="1690" y="595"/>
+        <omgdi:waypoint x="1720" y="595"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20">
+        <omgdi:waypoint x="1840" y="595"/>
+        <omgdi:waypoint x="1870" y="595"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F21_di" bpmnElement="F21">
+        <omgdi:waypoint x="1990" y="595"/>
+        <omgdi:waypoint x="2005" y="595"/>
+        <omgdi:waypoint x="2005" y="460"/>
+        <omgdi:waypoint x="2020" y="460"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F22_di" bpmnElement="F22">
+        <omgdi:waypoint x="2070" y="460"/>
+        <omgdi:waypoint x="2110" y="460"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F23_di" bpmnElement="F23">
+        <omgdi:waypoint x="2135" y="435"/>
+        <omgdi:waypoint x="2135" y="315"/>
+        <omgdi:waypoint x="1345" y="315"/>
+        <omgdi:waypoint x="1345" y="405"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F24_di" bpmnElement="F24">
+        <omgdi:waypoint x="2135" y="485"/>
+        <omgdi:waypoint x="2135" y="575"/>
+        <omgdi:waypoint x="2170" y="575"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F25_di" bpmnElement="F25">
+        <omgdi:waypoint x="2220" y="535"/>
+        <omgdi:waypoint x="2220" y="260"/>
+        <omgdi:waypoint x="2080" y="260"/>
+        <omgdi:waypoint x="2080" y="230"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F26_di" bpmnElement="F26">
+        <omgdi:waypoint x="2140" y="190"/>
+        <omgdi:waypoint x="2200" y="190"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

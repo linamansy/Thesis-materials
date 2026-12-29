@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Inventory">
+    <bpmn:participant id="Participant_Warehouse" name="Warehouse/Store" processRef="Process_Warehouse"/>
+    <bpmn:participant id="Participant_Procurement" name="Procurement Team" processRef="Process_Procurement"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Warehouse" isExecutable="false">
+    <bpmn:startEvent id="Start_Monitor" name="Monitoring Inventory"/>
+    <bpmn:task id="Task_CheckThreshold" name="Check Stock Threshold"/>
+    <bpmn:exclusiveGateway id="Gateway_LowStock" name="Low Stock?"/>
+    <bpmn:intermediateCatchEvent id="Event_ReorderSignal" name="Reorder Signal">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_ReceiveStock" name="Receive Stock"/>
+    <bpmn:task id="Task_InspectQuality" name="Inspect Quality"/>
+    <bpmn:exclusiveGateway id="Gateway_QualityCheck" name="Quality OK?"/>
+    <bpmn:task id="Task_RecordSystem" name="Record in System"/>
+    <bpmn:task id="Task_PlaceOnShelves" name="Place on Shelves/Storage"/>
+    <bpmn:endEvent id="End_RestockComplete" name="Inventory Updated"/>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Monitor" targetRef="Task_CheckThreshold"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_CheckThreshold" targetRef="Gateway_LowStock"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Gateway_LowStock" targetRef="Event_ReorderSignal">
+      <bpmn:conditionExpression id="Condition_Yes">true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Gateway_LowStock" targetRef="Task_CheckThreshold">
+      <bpmn:conditionExpression id="Condition_No">false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Event_ReorderSignal" targetRef="Task_ReceiveStock"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_ReceiveStock" targetRef="Task_InspectQuality"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_InspectQuality" targetRef="Gateway_QualityCheck"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Gateway_QualityCheck" targetRef="Task_RecordSystem">
+      <bpmn:conditionExpression id="Condition_QualityYes">true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Gateway_QualityCheck" targetRef="Task_ReceiveStock">
+      <bpmn:conditionExpression id="Condition_QualityNo">false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_RecordSystem" targetRef="Task_PlaceOnShelves"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_PlaceOnShelves" targetRef="End_RestockComplete"/>
+  
+    <bpmn:sequenceFlow id="auto_link_out_Gateway_QualityCheck_to_Task_RecordSystem" sourceRef="Gateway_QualityCheck" targetRef="Task_RecordSystem"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Procurement" isExecutable="false">
+    <bpmn:startEvent id="Start_Procurement" name="Reorder Needed"/>
+    <bpmn:task id="Task_EvaluateSuppliers" name="Evaluate Cost, Time, and Reliability"/>
+    <bpmn:task id="Task_PlaceOrder" name="Place Order with Supplier"/>
+    <bpmn:task id="Task_UpdateExpectedDate" name="Update Expected Delivery Date in System"/>
+    <bpmn:endEvent id="End_OrderPlaced" name="Order Placed"/>
+    <bpmn:sequenceFlow id="Flow_P1" sourceRef="Start_Procurement" targetRef="Task_EvaluateSuppliers"/>
+    <bpmn:sequenceFlow id="Flow_P2" sourceRef="Task_EvaluateSuppliers" targetRef="Task_PlaceOrder"/>
+    <bpmn:sequenceFlow id="Flow_P3" sourceRef="Task_PlaceOrder" targetRef="Task_UpdateExpectedDate"/>
+    <bpmn:sequenceFlow id="Flow_P4" sourceRef="Task_UpdateExpectedDate" targetRef="End_OrderPlaced"/>
+  </bpmn:process>
+  <bpmn:messageFlow id="MessageFlow_1" name="Order Request" sourceRef="Event_ReorderSignal" targetRef="Start_Procurement"/>
+  <bpmn:messageFlow id="MessageFlow_2" name="Order Placed" sourceRef="Task_PlaceOrder" targetRef="Event_ReorderSignal"/>
+  <bpmn:bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmn:datumOrigin/>
+    <bpmn:bpmndi:BPMNPlane id="BPMNPlane_1" bpmn:dimension폭="1200" bpmn:dimensionHeight="600">
+      <bpmn:bpmndi:BPMNShape id="Participant_Warehouse_DI" bpmn:dimensionWidth="1100" bpmn:dimensionHeight="250" bpmn:x="50" bpmn:y="50" isHorizontal="true"/>
+      <bpmn:bpmndi:BPMNShape id="Participant_Procurement_DI" bpmn:dimensionWidth="1100" bpmn:dimensionHeight="250" bpmn:x="50" bpmn:y="350" isHorizontal="true"/>
+      <bpmn:bpmndi:BPMNShape id="Start_Monitor_DI" bpmn:dimensionWidth="36" bpmn:dimensionHeight="36" bpmn:x="100" bpmn:y="100"/>
+      <bpmn:bpmndi:BPMNShape id="Task_CheckThreshold_DI" bpmn:dimensionWidth="100" bpmn:dimensionHeight="80" bpmn:x="180" bpmn:y="80"/>
+      <bpmn:bpmndi:BPMNShape id="Gateway_LowStock_DI" bpmn:dimensionWidth="50" bpmn:dimensionHeight="50" bpmn:x="320" bpmn:y="90"/>
+      <bpmn:bpmndi:BPMNShape id="Event_ReorderSignal_DI" bpmn:dimensionWidth="36" bpmn:dimensionHeight="36" bpmn:x="420" bpmn:y="110"/>
+      <bpmn:bpmndi:BPMNShape id="Task_ReceiveStock_DI" bpmn:dimensionWidth="100" bpmn:dimensionHeight="80" bpmn:x="520" bpmn:y="80"/>
+      <bpmn:bpmndi:BPMNShape id="Task_InspectQuality_DI" bpmn:dimensionWidth="100" bpmn:dimensionHeight="80" bpmn:x="660" bpmn:y="80"/>
+      <bpmn:bpmndi:BPMNShape id="Gateway_QualityCheck_DI" bpmn:dimensionWidth="50" bpmn:dimensionHeight="50" bpmn:x="790" bpmn:y="90"/>
+      <bpmn:bpmndi:BPMNShape id="Task_RecordSystem_DI" bpmn:dimensionWidth="100" bpmn:dimensionHeight="80" bpmn:x="890" bpmn:y="80"/>
+      <bpmn:bpmndi:BPMNShape id="Task_PlaceOnShelves_DI" bpmn:dimensionWidth="100" bpmn:dimensionHeight="80" bpmn:x="1020" bpmn:y="80"/>
+      <bpmn:bpmndi:BPMNShape id="End_RestockComplete_DI" bpmn:dimensionWidth="36" bpmn:dimensionHeight="36" bpmn:x="1140" bpmn:y="100"/>
+      <bpmn:bpmndi:BPMNShape id="Start_Procurement_DI" bpmn:dimensionWidth="36" bpmn:dimensionHeight="36" bpmn:x="100" bpmn:y="400"/>
+      <bpmn:bpmndi:BPMNShape id="Task_EvaluateSuppliers_DI" bpmn:dimensionWidth="100" bpmn:dimensionHeight="80" bpmn:x="180" bpmn:y="380"/>
+      <bpmn:bpmndi:BPMNShape id="Task_PlaceOrder_DI" bpmn:dimensionWidth="100" bpmn:dimensionHeight="80" bpmn:x="320" bpmn:y="380"/>
+      <bpmn:bpmndi:BPMNShape id="Task_UpdateExpectedDate_DI" bpmn:dimensionWidth="100" bpmn:dimensionHeight="80" bpmn:x="460" bpmn:y="380"/>
+      <bpmn:bpmndi:BPMNShape id="End_OrderPlaced_DI" bpmn:dimensionWidth="36" bpmn:dimensionHeight="36" bpmn:x="600" bpmn:y="400"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_1_DI" bpmn:sourceRef="Start_Monitor" bpmn:targetRef="Task_CheckThreshold"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_2_DI" bpmn:sourceRef="Task_CheckThreshold" bpmn:targetRef="Gateway_LowStock"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_3_DI" bpmn:sourceRef="Gateway_LowStock" bpmn:targetRef="Event_ReorderSignal"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_4_DI" bpmn:sourceRef="Gateway_LowStock" bpmn:targetRef="Task_CheckThreshold"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_5_DI" bpmn:sourceRef="Event_ReorderSignal" bpmn:targetRef="Task_ReceiveStock"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_6_DI" bpmn:sourceRef="Task_ReceiveStock" bpmn:targetRef="Task_InspectQuality"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_7_DI" bpmn:sourceRef="Task_InspectQuality" bpmn:targetRef="Gateway_QualityCheck"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_8_DI" bpmn:sourceRef="Gateway_QualityCheck" bpmn:targetRef="Task_RecordSystem"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_9_DI" bpmn:sourceRef="Gateway_QualityCheck" bpmn:targetRef="Task_ReceiveStock"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_10_DI" bpmn:sourceRef="Task_RecordSystem" bpmn:targetRef="Task_PlaceOnShelves"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_11_DI" bpmn:sourceRef="Task_PlaceOnShelves" bpmn:targetRef="End_RestockComplete"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_P1_DI" bpmn:sourceRef="Start_Procurement" bpmn:targetRef="Task_EvaluateSuppliers"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_P2_DI" bpmn:sourceRef="Task_EvaluateSuppliers" bpmn:targetRef="Task_PlaceOrder"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_P3_DI" bpmn:sourceRef="Task_PlaceOrder" bpmn:targetRef="Task_UpdateExpectedDate"/>
+      <bpmn:bpmndi:BPMNEdge id="Flow_P4_DI" bpmn:sourceRef="Task_UpdateExpectedDate" bpmn:targetRef="End_OrderPlaced"/>
+      <bpmn:bpmndi:BPMNEdge id="MessageFlow_1_DI" bpmn:sourceRef="Event_ReorderSignal" bpmn:targetRef="Start_Procurement"/>
+      <bpmn:bpmndi:BPMNEdge id="MessageFlow_2_DI" bpmn:sourceRef="Task_PlaceOrder" bpmn:targetRef="Event_ReorderSignal"/>
+    </bpmn:bpmndi:BPMNPlane>
+  </bpmn:bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Complaint">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_CS" name="Customer Service" processRef="Process_CS" />
+    <bpmn:participant id="Participant_Finance" name="Financial Team" processRef="Process_Finance" />
+    <bpmn:messageFlow id="Flow_Msg_Complaint" name="File Complaint" sourceRef="Start_Customer" targetRef="Start_CS" />
+    <bpmn:messageFlow id="Flow_Msg_Decision" name="Notify Decision" sourceRef="Task_Notify" targetRef="Event_Receive_Decision" />
+    <bpmn:messageFlow id="Flow_Msg_Refund" name="Process Refund" sourceRef="Task_Process_Refund" targetRef="Event_Receive_Refund" />
+    <bpmn:messageFlow id="Flow_Msg_Feedback" name="Provide Feedback" sourceRef="Task_Feedback" targetRef="End_Feedback" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer" name="Need to Complain" />
+    <bpmn:intermediateCatchEvent id="Event_Receive_Decision" name="Decision Received">
+      <bpmn:messageEventDefinition id="MedDef_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_Receive_Refund" name="Refund Received">
+      <bpmn:messageEventDefinition id="MedDef_2" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Feedback" name="Provide Feedback" />
+    <bpmn:endEvent id="End_Feedback" name="Feedback Submitted" />
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_Customer" targetRef="Event_Receive_Decision" />
+    <bpmn:sequenceFlow id="F2" sourceRef="Event_Receive_Decision" targetRef="Event_Receive_Refund" />
+    <bpmn:sequenceFlow id="F3" sourceRef="Event_Receive_Refund" targetRef="Task_Feedback" />
+    <bpmn:sequenceFlow id="F4" sourceRef="Task_Feedback" targetRef="End_Feedback" />
+  </bpmn:process>
+  <bpmn:process id="Process_CS" isExecutable="false">
+    <bpmn:startEvent id="Start_CS" name="Complaint Received">
+      <bpmn:messageEventDefinition id="MedDef_3" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Log" name="Log Complaint" />
+    <bpmn:task id="Task_Assign" name="Assign to Department" />
+    <bpmn:task id="Task_Investigate" name="Investigate Complaint" />
+    <bpmn:exclusiveGateway id="Gateway_Valid" name="Is Valid and Refund Justified?" />
+    <bpmn:task id="Task_Notify" name="Notify Customer" />
+    <bpmn:endEvent id="End_CS_Resolved" name="Complaint Resolved" />
+    <bpmn:sequenceFlow id="S1" sourceRef="Start_CS" targetRef="Task_Log" />
+    <bpmn:sequenceFlow id="S2" sourceRef="Task_Log" targetRef="Task_Assign" />
+    <bpmn:sequenceFlow id="S3" sourceRef="Task_Assign" targetRef="Task_Investigate" />
+    <bpmn:sequenceFlow id="S4" sourceRef="Task_Investigate" targetRef="Gateway_Valid" />
+    <bpmn:sequenceFlow id="S5" sourceRef="Gateway_Valid" name="Yes" targetRef="Task_Notify" />
+    <bpmn:sequenceFlow id="S6" sourceRef="Gateway_Valid" name="No" targetRef="Task_Notify" />
+    <bpmn:sequenceFlow id="S7" sourceRef="Task_Notify" targetRef="End_CS_Resolved" />
+  </bpmn:process>
+  <bpmn:process id="Process_Finance" isExecutable="false">
+    <bpmn:startEvent id="Start_Finance" name="Refund Approved">
+      <bpmn:messageEventDefinition id="MedDef_4" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Process_Refund" name="Process Reimbursement" />
+    <bpmn:endEvent id="End_Finance" name="Refund Processed" />
+    <bpmn:sequenceFlow id="SF1" sourceRef="Start_Finance" targetRef="Task_Process_Refund" />
+    <bpmn:sequenceFlow id="SF2" sourceRef="Task_Process_Refund" targetRef="End_Finance" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmn:dimensionReduction="true">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="true" bpmn: BPMNPlane="BPMNPlane_1" cx="160" cy="80" cx="800" cy="240" />
+      <bpmndi:BPMNShape id="Participant_CS_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="true" bpmn: BPMNPlane="BPMNPlane_1" cx="160" cy="280" cx="800" cy="440" />
+      <bpmndi:BPMNShape id="Participant_Finance_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="true" bpmn: BPMNPlane="BPMNPlane_1" cx="160" cy="480" cx="800" cy="640" />
+      <bpmndi:BPMNShape id="Start_Customer_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="200" cy="130" cx="236" cy="166" />
+      <bpmndi:BPMNShape id="Event_Receive_Decision_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="300" cy="130" cx="336" cy="166" />
+      <bpmndi:BPMNShape id="Event_Receive_Refund_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="400" cy="130" cx="436" cy="166" />
+      <bpmndi:BPMNShape id="Task_Feedback_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="500" cy="110" cx="600" cy="190" />
+      <bpmndi:BPMNShape id="End_Feedback_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="700" cy="140" cx="736" cy="176" />
+      <bpmndi:BPMNShape id="Start_CS_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="200" cy="330" cx="236" cy="366" />
+      <bpmndi:BPMNShape id="Task_Log_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="280" cy="310" cx="380" cy="390" />
+      <bpmndi:BPMNShape id="Task_Assign_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="400" cy="310" cx="500" cy="390" />
+      <bpmndi:BPMNShape id="Task_Investigate_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="520" cy="310" cx="620" cy="390" />
+      <bpmndi:BPMNShape id="Gateway_Valid_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="650" cy="335" cx="700" cy="385" />
+      <bpmndi:BPMNShape id="Task_Notify_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="730" cy="310" cx="830" cy="390" />
+      <bpmndi:BPMNShape id="End_CS_Resolved_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="760" cy="400" cx="796" cy="436" />
+      <bpmndi:BPMNShape id="Start_Finance_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="200" cy="530" cx="236" cy="566" />
+      <bpmndi:BPMNShape id="Task_Process_Refund_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="300" cy="510" cx="400" cy="590" />
+      <bpmndi:BPMNShape id="End_Finance_di" bpmn:dimensionReduction="true" bpmn:isHorizontal="false" bpmn: BPMNPlane="BPMNPlane_1" cx="450" cy="540" cx="486" cy="576" />
+      <bpmndi:BPMNEdge id="Edge_1" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Start_Customer" bpmn:targetRef="Event_Receive_Decision" />
+      <bpmndi:BPMNEdge id="Edge_2" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Event_Receive_Decision" bpmn:targetRef="Event_Receive_Refund" />
+      <bpmndi:BPMNEdge id="Edge_3" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Event_Receive_Refund" bpmn:targetRef="Task_Feedback" />
+      <bpmndi:BPMNEdge id="Edge_4" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Task_Feedback" bpmn:targetRef="End_Feedback" />
+      <bpmndi:BPMNEdge id="Edge_5" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Start_CS" bpmn:targetRef="Task_Log" />
+      <bpmndi:BPMNEdge id="Edge_6" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Task_Log" bpmn:targetRef="Task_Assign" />
+      <bpmndi:BPMNEdge id="Edge_7" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Task_Assign" bpmn:targetRef="Task_Investigate" />
+      <bpmndi:BPMNEdge id="Edge_8" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Task_Investigate" bpmn:targetRef="Gateway_Valid" />
+      <bpmndi:BPMNEdge id="Edge_9" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Gateway_Valid" bpmn:targetRef="Task_Notify" />
+      <bpmndi:BPMNEdge id="Edge_10" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Task_Notify" bpmn:targetRef="End_CS_Resolved" />
+      <bpmndi:BPMNEdge id="Edge_11" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Start_Finance" bpmn:targetRef="Task_Process_Refund" />
+      <bpmndi:BPMNEdge id="Edge_12" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Task_Process_Refund" bpmn:targetRef="End_Finance" />
+      <bpmndi:BPMNEdge id="Msg_Edge_1" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Start_Customer" bpmn:targetRef="Start_CS" />
+      <bpmndi:BPMNEdge id="Msg_Edge_2" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Task_Notify" bpmn:targetRef="Event_Receive_Decision" />
+      <bpmndi:BPMNEdge id="Msg_Edge_3" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Task_Process_Refund" bpmn:targetRef="Event_Receive_Refund" />
+      <bpmndi:BPMNEdge id="Msg_Edge_4" bpmn:BPMNPlane="BPMNPlane_1" bpmn:sourceRef="Task_Feedback" bpmn:targetRef="End_Feedback" />
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

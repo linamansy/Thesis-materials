@@ -1,0 +1,560 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_Storage"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Storage">
+    <bpmn:participant id="Participant_Company" name="Company" processRef="Process_Company"/>
+    <bpmn:participant id="Participant_Wholesaler" name="Wholesaler" processRef="Process_Wholesaler"/>
+    <bpmn:messageFlow id="Message_Order" name="Reorder request" sourceRef="Company_OrderSent" targetRef="Wholesaler_Start"/>
+    <bpmn:messageFlow id="Message_Delivery" name="Product delivery" sourceRef="Wholesaler_DeliverySent" targetRef="Company_Arrival"/>
+    <bpmn:messageFlow id="Message_Invoice" name="Bill" sourceRef="Wholesaler_InvoiceSent" targetRef="Company_Invoice"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Company" name="Storage management" isExecutable="false">
+    <bpmn:laneSet id="Company_Lanes">
+      <bpmn:lane id="Lane_Operations" name="Order and warehouse operations">
+        <bpmn:flowNodeRef>Company_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_ReadOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_CheckStock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_StockGateway</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_Withdraw</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_Register</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_CheckReady</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_ReadyGateway</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_SelectNext</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_ShipSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_RequestCourier</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_Pack</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_ShipJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_Ship</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Procurement" name="Purchasing">
+        <bpmn:flowNodeRef>Company_Reorder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_OrderSent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_WaitGateway</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_Arrival</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_TenDayTimer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_DemandPenalty</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Finance" name="Accounts payable">
+        <bpmn:flowNodeRef>Company_Invoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_DueGateway</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_PayOnTime</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_CalculateInterest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_AddRecoveryCosts</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_PayLate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_End</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Company_Start" name="Order received">
+      <bpmn:outgoing>CF1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Company_ReadOrder" name="Read order from automatic order management system">
+      <bpmn:incoming>CF1</bpmn:incoming>
+      <bpmn:outgoing>CF2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Company_CheckStock" name="Check whether first product is in stock">
+      <bpmn:incoming>CF2</bpmn:incoming>
+      <bpmn:incoming>CF17</bpmn:incoming>
+      <bpmn:outgoing>CF3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Company_StockGateway" name="In stock?">
+      <bpmn:incoming>CF3</bpmn:incoming>
+      <bpmn:outgoing>CF4</bpmn:outgoing>
+      <bpmn:outgoing>CF5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Company_Withdraw" name="Withdraw product from warehouse">
+      <bpmn:incoming>CF4</bpmn:incoming>
+      <bpmn:outgoing>CF13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Company_Reorder" name="Reorder product from wholesaler">
+      <bpmn:incoming>CF5</bpmn:incoming>
+      <bpmn:outgoing>CF6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Company_OrderSent" name="Send reorder request">
+      <bpmn:incoming>CF6</bpmn:incoming>
+      <bpmn:outgoing>CF7</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:eventBasedGateway id="Company_WaitGateway" name="Wait for delivery or 10 days">
+      <bpmn:incoming>CF7</bpmn:incoming>
+      <bpmn:outgoing>CF8</bpmn:outgoing>
+      <bpmn:outgoing>CF9</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Company_Arrival" name="Ordered product arrives">
+      <bpmn:incoming>CF8</bpmn:incoming>
+      <bpmn:incoming>CF11</bpmn:incoming>
+      <bpmn:outgoing>CF12</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Company_TenDayTimer" name="10 days elapsed">
+      <bpmn:incoming>CF9</bpmn:incoming>
+      <bpmn:outgoing>CF10</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration>P10D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Company_DemandPenalty" name="Automatically demand delivery delay penalty from wholesaler">
+      <bpmn:incoming>CF10</bpmn:incoming>
+      <bpmn:outgoing>CF11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Company_Register" name="Register product in stock management system">
+      <bpmn:incoming>CF12</bpmn:incoming>
+      <bpmn:outgoing>CF14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Company_CheckReady" name="Check whether the whole order is ready for shipment">
+      <bpmn:incoming>CF13</bpmn:incoming>
+      <bpmn:incoming>CF14</bpmn:incoming>
+      <bpmn:outgoing>CF15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Company_ReadyGateway" name="Whole order ready?">
+      <bpmn:incoming>CF15</bpmn:incoming>
+      <bpmn:outgoing>CF16</bpmn:outgoing>
+      <bpmn:outgoing>CF18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Company_SelectNext" name="Select next product from order">
+      <bpmn:incoming>CF16</bpmn:incoming>
+      <bpmn:outgoing>CF17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Company_ShipSplit" name="Arrange shipment">
+      <bpmn:incoming>CF18</bpmn:incoming>
+      <bpmn:outgoing>CF19</bpmn:outgoing>
+      <bpmn:outgoing>CF20</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Company_RequestCourier" name="Request courier">
+      <bpmn:incoming>CF19</bpmn:incoming>
+      <bpmn:outgoing>CF21</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Company_Pack" name="Pack products">
+      <bpmn:incoming>CF20</bpmn:incoming>
+      <bpmn:outgoing>CF22</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Company_ShipJoin" name="Shipment preparations complete">
+      <bpmn:incoming>CF21</bpmn:incoming>
+      <bpmn:incoming>CF22</bpmn:incoming>
+      <bpmn:outgoing>CF23</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Company_Ship" name="Ship order">
+      <bpmn:incoming>CF23</bpmn:incoming>
+      <bpmn:outgoing>CF24</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Company_Invoice" name="Receive wholesaler bill">
+      <bpmn:incoming>CF24</bpmn:incoming>
+      <bpmn:outgoing>CF25</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Company_DueGateway" name="Paid by agreed date?">
+      <bpmn:incoming>CF25</bpmn:incoming>
+      <bpmn:outgoing>CF26</bpmn:outgoing>
+      <bpmn:outgoing>CF27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Company_PayOnTime" name="Pay wholesaler bill">
+      <bpmn:incoming>CF26</bpmn:incoming>
+      <bpmn:outgoing>CF29</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Company_CalculateInterest" name="Calculate statutory late-payment interest">
+      <bpmn:incoming>CF27</bpmn:incoming>
+      <bpmn:outgoing>CF28</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Company_AddRecoveryCosts" name="Add at least EUR 40 recovery costs">
+      <bpmn:incoming>CF28</bpmn:incoming>
+      <bpmn:outgoing>CF30</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Company_PayLate" name="Pay bill, interest, and recovery costs">
+      <bpmn:incoming>CF30</bpmn:incoming>
+      <bpmn:outgoing>CF31</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Company_End" name="Process complete">
+      <bpmn:incoming>CF29</bpmn:incoming>
+      <bpmn:incoming>CF31</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="CF1" sourceRef="Company_Start" targetRef="Company_ReadOrder"/>
+    <bpmn:sequenceFlow id="CF2" sourceRef="Company_ReadOrder" targetRef="Company_CheckStock"/>
+    <bpmn:sequenceFlow id="CF3" sourceRef="Company_CheckStock" targetRef="Company_StockGateway"/>
+    <bpmn:sequenceFlow id="CF4" name="Yes" sourceRef="Company_StockGateway" targetRef="Company_Withdraw"/>
+    <bpmn:sequenceFlow id="CF5" name="No" sourceRef="Company_StockGateway" targetRef="Company_Reorder"/>
+    <bpmn:sequenceFlow id="CF6" sourceRef="Company_Reorder" targetRef="Company_OrderSent"/>
+    <bpmn:sequenceFlow id="CF7" sourceRef="Company_OrderSent" targetRef="Company_WaitGateway"/>
+    <bpmn:sequenceFlow id="CF8" sourceRef="Company_WaitGateway" targetRef="Company_Arrival"/>
+    <bpmn:sequenceFlow id="CF9" sourceRef="Company_WaitGateway" targetRef="Company_TenDayTimer"/>
+    <bpmn:sequenceFlow id="CF10" sourceRef="Company_TenDayTimer" targetRef="Company_DemandPenalty"/>
+    <bpmn:sequenceFlow id="CF11" sourceRef="Company_DemandPenalty" targetRef="Company_Arrival"/>
+    <bpmn:sequenceFlow id="CF12" sourceRef="Company_Arrival" targetRef="Company_Register"/>
+    <bpmn:sequenceFlow id="CF13" sourceRef="Company_Withdraw" targetRef="Company_CheckReady"/>
+    <bpmn:sequenceFlow id="CF14" sourceRef="Company_Register" targetRef="Company_CheckReady"/>
+    <bpmn:sequenceFlow id="CF15" sourceRef="Company_CheckReady" targetRef="Company_ReadyGateway"/>
+    <bpmn:sequenceFlow id="CF16" name="No" sourceRef="Company_ReadyGateway" targetRef="Company_SelectNext"/>
+    <bpmn:sequenceFlow id="CF17" sourceRef="Company_SelectNext" targetRef="Company_CheckStock"/>
+    <bpmn:sequenceFlow id="CF18" name="Yes" sourceRef="Company_ReadyGateway" targetRef="Company_ShipSplit"/>
+    <bpmn:sequenceFlow id="CF19" sourceRef="Company_ShipSplit" targetRef="Company_RequestCourier"/>
+    <bpmn:sequenceFlow id="CF20" sourceRef="Company_ShipSplit" targetRef="Company_Pack"/>
+    <bpmn:sequenceFlow id="CF21" sourceRef="Company_RequestCourier" targetRef="Company_ShipJoin"/>
+    <bpmn:sequenceFlow id="CF22" sourceRef="Company_Pack" targetRef="Company_ShipJoin"/>
+    <bpmn:sequenceFlow id="CF23" sourceRef="Company_ShipJoin" targetRef="Company_Ship"/>
+    <bpmn:sequenceFlow id="CF24" sourceRef="Company_Ship" targetRef="Company_Invoice"/>
+    <bpmn:sequenceFlow id="CF25" sourceRef="Company_Invoice" targetRef="Company_DueGateway"/>
+    <bpmn:sequenceFlow id="CF26" name="Yes" sourceRef="Company_DueGateway" targetRef="Company_PayOnTime"/>
+    <bpmn:sequenceFlow id="CF27" name="No" sourceRef="Company_DueGateway" targetRef="Company_CalculateInterest"/>
+    <bpmn:sequenceFlow id="CF28" sourceRef="Company_CalculateInterest" targetRef="Company_AddRecoveryCosts"/>
+    <bpmn:sequenceFlow id="CF29" sourceRef="Company_PayOnTime" targetRef="Company_End"/>
+    <bpmn:sequenceFlow id="CF30" sourceRef="Company_AddRecoveryCosts" targetRef="Company_PayLate"/>
+    <bpmn:sequenceFlow id="CF31" sourceRef="Company_PayLate" targetRef="Company_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Wholesaler" name="Wholesaler order fulfillment" isExecutable="false">
+    <bpmn:startEvent id="Wholesaler_Start" name="Reorder request received">
+      <bpmn:outgoing>WF1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Wholesaler_Fulfill" name="Fulfill order as agreed">
+      <bpmn:incoming>WF1</bpmn:incoming>
+      <bpmn:outgoing>WF2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Wholesaler_DeliverySent" name="Deliver product">
+      <bpmn:incoming>WF2</bpmn:incoming>
+      <bpmn:outgoing>WF3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Wholesaler_IssueInvoice" name="Issue bill to company">
+      <bpmn:incoming>WF3</bpmn:incoming>
+      <bpmn:outgoing>WF4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Wholesaler_InvoiceSent" name="Send bill">
+      <bpmn:incoming>WF4</bpmn:incoming>
+      <bpmn:outgoing>WF5</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Wholesaler_End" name="Order fulfilled and billed">
+      <bpmn:incoming>WF5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="WF1" sourceRef="Wholesaler_Start" targetRef="Wholesaler_Fulfill"/>
+    <bpmn:sequenceFlow id="WF2" sourceRef="Wholesaler_Fulfill" targetRef="Wholesaler_DeliverySent"/>
+    <bpmn:sequenceFlow id="WF3" sourceRef="Wholesaler_DeliverySent" targetRef="Wholesaler_IssueInvoice"/>
+    <bpmn:sequenceFlow id="WF4" sourceRef="Wholesaler_IssueInvoice" targetRef="Wholesaler_InvoiceSent"/>
+    <bpmn:sequenceFlow id="WF5" sourceRef="Wholesaler_InvoiceSent" targetRef="Wholesaler_End"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_Storage">
+    <bpmndi:BPMNPlane id="Plane_Storage" bpmnElement="Collaboration_Storage">
+      <bpmndi:BPMNShape id="Company_Participant_di" bpmnElement="Participant_Company" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="2400" height="720"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Operations_di" bpmnElement="Lane_Operations" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="2400" height="280"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Procurement_di" bpmnElement="Lane_Procurement" isHorizontal="true">
+        <omgdc:Bounds x="100" y="360" width="2400" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Finance_di" bpmnElement="Lane_Finance" isHorizontal="true">
+        <omgdc:Bounds x="100" y="560" width="2400" height="240"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Company_Start_di" bpmnElement="Company_Start">
+        <omgdc:Bounds x="130" y="180" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ReadOrder_di" bpmnElement="Company_ReadOrder">
+        <omgdc:Bounds x="210" y="158" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_CheckStock_di" bpmnElement="Company_CheckStock">
+        <omgdc:Bounds x="350" y="158" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_StockGateway_di" bpmnElement="Company_StockGateway" isMarkerVisible="true">
+        <omgdc:Bounds x="490" y="173" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_Withdraw_di" bpmnElement="Company_Withdraw">
+        <omgdc:Bounds x="570" y="158" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_Reorder_di" bpmnElement="Company_Reorder">
+        <omgdc:Bounds x="510" y="410" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_OrderSent_di" bpmnElement="Company_OrderSent">
+        <omgdc:Bounds x="640" y="432" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_WaitGateway_di" bpmnElement="Company_WaitGateway" isMarkerVisible="true">
+        <omgdc:Bounds x="740" y="425" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_Arrival_di" bpmnElement="Company_Arrival">
+        <omgdc:Bounds x="960" y="440" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_TenDayTimer_di" bpmnElement="Company_TenDayTimer">
+        <omgdc:Bounds x="830" y="390" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_DemandPenalty_di" bpmnElement="Company_DemandPenalty">
+        <omgdc:Bounds x="835" y="475" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_Register_di" bpmnElement="Company_Register">
+        <omgdc:Bounds x="900" y="145" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_CheckReady_di" bpmnElement="Company_CheckReady">
+        <omgdc:Bounds x="1120" y="158" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ReadyGateway_di" bpmnElement="Company_ReadyGateway" isMarkerVisible="true">
+        <omgdc:Bounds x="1235" y="173" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_SelectNext_di" bpmnElement="Company_SelectNext">
+        <omgdc:Bounds x="850" y="260" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ShipSplit_di" bpmnElement="Company_ShipSplit" isMarkerVisible="true">
+        <omgdc:Bounds x="1350" y="173" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_RequestCourier_di" bpmnElement="Company_RequestCourier">
+        <omgdc:Bounds x="1410" y="120" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_Pack_di" bpmnElement="Company_Pack">
+        <omgdc:Bounds x="1410" y="240" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ShipJoin_di" bpmnElement="Company_ShipJoin" isMarkerVisible="true">
+        <omgdc:Bounds x="1540" y="173" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_Ship_di" bpmnElement="Company_Ship">
+        <omgdc:Bounds x="1620" y="158" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Company_Invoice_di" bpmnElement="Company_Invoice">
+        <omgdc:Bounds x="1730" y="640" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_DueGateway_di" bpmnElement="Company_DueGateway" isMarkerVisible="true">
+        <omgdc:Bounds x="1810" y="633" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_PayOnTime_di" bpmnElement="Company_PayOnTime">
+        <omgdc:Bounds x="1900" y="590" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_CalculateInterest_di" bpmnElement="Company_CalculateInterest">
+        <omgdc:Bounds x="1900" y="690" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_AddRecoveryCosts_di" bpmnElement="Company_AddRecoveryCosts">
+        <omgdc:Bounds x="2030" y="690" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_PayLate_di" bpmnElement="Company_PayLate">
+        <omgdc:Bounds x="2160" y="690" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_End_di" bpmnElement="Company_End">
+        <omgdc:Bounds x="2320" y="640" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Wholesaler_Participant_di" bpmnElement="Participant_Wholesaler" isHorizontal="true">
+        <omgdc:Bounds x="100" y="880" width="2400" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wholesaler_Start_di" bpmnElement="Wholesaler_Start">
+        <omgdc:Bounds x="170" y="962" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wholesaler_Fulfill_di" bpmnElement="Wholesaler_Fulfill">
+        <omgdc:Bounds x="290" y="940" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wholesaler_DeliverySent_di" bpmnElement="Wholesaler_DeliverySent">
+        <omgdc:Bounds x="450" y="962" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wholesaler_IssueInvoice_di" bpmnElement="Wholesaler_IssueInvoice">
+        <omgdc:Bounds x="570" y="940" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wholesaler_InvoiceSent_di" bpmnElement="Wholesaler_InvoiceSent">
+        <omgdc:Bounds x="730" y="962" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wholesaler_End_di" bpmnElement="Wholesaler_End">
+        <omgdc:Bounds x="870" y="962" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="CF1_di" bpmnElement="CF1">
+        <omgdi:waypoint x="166" y="198"/>
+        <omgdi:waypoint x="210" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF2_di" bpmnElement="CF2">
+        <omgdi:waypoint x="310" y="198"/>
+        <omgdi:waypoint x="350" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF3_di" bpmnElement="CF3">
+        <omgdi:waypoint x="450" y="198"/>
+        <omgdi:waypoint x="490" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF4_di" bpmnElement="CF4">
+        <omgdi:waypoint x="540" y="198"/>
+        <omgdi:waypoint x="570" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF5_di" bpmnElement="CF5">
+        <omgdi:waypoint x="515" y="223"/>
+        <omgdi:waypoint x="515" y="390"/>
+        <omgdi:waypoint x="560" y="390"/>
+        <omgdi:waypoint x="560" y="410"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF6_di" bpmnElement="CF6">
+        <omgdi:waypoint x="610" y="450"/>
+        <omgdi:waypoint x="640" y="450"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF7_di" bpmnElement="CF7">
+        <omgdi:waypoint x="676" y="450"/>
+        <omgdi:waypoint x="740" y="450"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF8_di" bpmnElement="CF8">
+        <omgdi:waypoint x="790" y="450"/>
+        <omgdi:waypoint x="920" y="450"/>
+        <omgdi:waypoint x="920" y="458"/>
+        <omgdi:waypoint x="960" y="458"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF9_di" bpmnElement="CF9">
+        <omgdi:waypoint x="765" y="425"/>
+        <omgdi:waypoint x="765" y="405"/>
+        <omgdi:waypoint x="848" y="405"/>
+        <omgdi:waypoint x="848" y="390"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF10_di" bpmnElement="CF10">
+        <omgdi:waypoint x="848" y="426"/>
+        <omgdi:waypoint x="848" y="475"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF11_di" bpmnElement="CF11">
+        <omgdi:waypoint x="935" y="515"/>
+        <omgdi:waypoint x="950" y="515"/>
+        <omgdi:waypoint x="950" y="458"/>
+        <omgdi:waypoint x="960" y="458"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF12_di" bpmnElement="CF12">
+        <omgdi:waypoint x="996" y="458"/>
+        <omgdi:waypoint x="1010" y="458"/>
+        <omgdi:waypoint x="1010" y="120"/>
+        <omgdi:waypoint x="950" y="120"/>
+        <omgdi:waypoint x="950" y="145"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF13_di" bpmnElement="CF13">
+        <omgdi:waypoint x="670" y="198"/>
+        <omgdi:waypoint x="1120" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF14_di" bpmnElement="CF14">
+        <omgdi:waypoint x="1000" y="185"/>
+        <omgdi:waypoint x="1060" y="185"/>
+        <omgdi:waypoint x="1060" y="198"/>
+        <omgdi:waypoint x="1120" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF15_di" bpmnElement="CF15">
+        <omgdi:waypoint x="1220" y="198"/>
+        <omgdi:waypoint x="1235" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF16_di" bpmnElement="CF16">
+        <omgdi:waypoint x="1260" y="223"/>
+        <omgdi:waypoint x="1260" y="300"/>
+        <omgdi:waypoint x="950" y="300"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF17_di" bpmnElement="CF17">
+        <omgdi:waypoint x="850" y="300"/>
+        <omgdi:waypoint x="800" y="300"/>
+        <omgdi:waypoint x="800" y="120"/>
+        <omgdi:waypoint x="400" y="120"/>
+        <omgdi:waypoint x="400" y="158"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF18_di" bpmnElement="CF18">
+        <omgdi:waypoint x="1285" y="198"/>
+        <omgdi:waypoint x="1350" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF19_di" bpmnElement="CF19">
+        <omgdi:waypoint x="1375" y="173"/>
+        <omgdi:waypoint x="1375" y="160"/>
+        <omgdi:waypoint x="1410" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF20_di" bpmnElement="CF20">
+        <omgdi:waypoint x="1375" y="223"/>
+        <omgdi:waypoint x="1375" y="280"/>
+        <omgdi:waypoint x="1410" y="280"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF21_di" bpmnElement="CF21">
+        <omgdi:waypoint x="1510" y="160"/>
+        <omgdi:waypoint x="1530" y="160"/>
+        <omgdi:waypoint x="1530" y="198"/>
+        <omgdi:waypoint x="1540" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF22_di" bpmnElement="CF22">
+        <omgdi:waypoint x="1510" y="280"/>
+        <omgdi:waypoint x="1530" y="280"/>
+        <omgdi:waypoint x="1530" y="198"/>
+        <omgdi:waypoint x="1540" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF23_di" bpmnElement="CF23">
+        <omgdi:waypoint x="1590" y="198"/>
+        <omgdi:waypoint x="1620" y="198"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF24_di" bpmnElement="CF24">
+        <omgdi:waypoint x="1720" y="198"/>
+        <omgdi:waypoint x="1750" y="198"/>
+        <omgdi:waypoint x="1750" y="658"/>
+        <omgdi:waypoint x="1730" y="658"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF25_di" bpmnElement="CF25">
+        <omgdi:waypoint x="1766" y="658"/>
+        <omgdi:waypoint x="1810" y="658"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF26_di" bpmnElement="CF26">
+        <omgdi:waypoint x="1860" y="658"/>
+        <omgdi:waypoint x="1880" y="658"/>
+        <omgdi:waypoint x="1880" y="630"/>
+        <omgdi:waypoint x="1900" y="630"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF27_di" bpmnElement="CF27">
+        <omgdi:waypoint x="1835" y="683"/>
+        <omgdi:waypoint x="1835" y="730"/>
+        <omgdi:waypoint x="1900" y="730"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF28_di" bpmnElement="CF28">
+        <omgdi:waypoint x="2000" y="730"/>
+        <omgdi:waypoint x="2030" y="730"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF29_di" bpmnElement="CF29">
+        <omgdi:waypoint x="2000" y="630"/>
+        <omgdi:waypoint x="2280" y="630"/>
+        <omgdi:waypoint x="2280" y="658"/>
+        <omgdi:waypoint x="2320" y="658"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF30_di" bpmnElement="CF30">
+        <omgdi:waypoint x="2130" y="730"/>
+        <omgdi:waypoint x="2160" y="730"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF31_di" bpmnElement="CF31">
+        <omgdi:waypoint x="2260" y="730"/>
+        <omgdi:waypoint x="2290" y="730"/>
+        <omgdi:waypoint x="2290" y="658"/>
+        <omgdi:waypoint x="2320" y="658"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="WF1_di" bpmnElement="WF1">
+        <omgdi:waypoint x="206" y="980"/>
+        <omgdi:waypoint x="290" y="980"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="WF2_di" bpmnElement="WF2">
+        <omgdi:waypoint x="390" y="980"/>
+        <omgdi:waypoint x="450" y="980"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="WF3_di" bpmnElement="WF3">
+        <omgdi:waypoint x="486" y="980"/>
+        <omgdi:waypoint x="570" y="980"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="WF4_di" bpmnElement="WF4">
+        <omgdi:waypoint x="670" y="980"/>
+        <omgdi:waypoint x="730" y="980"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="WF5_di" bpmnElement="WF5">
+        <omgdi:waypoint x="766" y="980"/>
+        <omgdi:waypoint x="870" y="980"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Message_Order_di" bpmnElement="Message_Order">
+        <omgdi:waypoint x="658" y="432"/>
+        <omgdi:waypoint x="658" y="815"/>
+        <omgdi:waypoint x="188" y="815"/>
+        <omgdi:waypoint x="188" y="962"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Delivery_di" bpmnElement="Message_Delivery">
+        <omgdi:waypoint x="468" y="962"/>
+        <omgdi:waypoint x="468" y="835"/>
+        <omgdi:waypoint x="978" y="835"/>
+        <omgdi:waypoint x="978" y="440"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Invoice_di" bpmnElement="Message_Invoice">
+        <omgdi:waypoint x="748" y="962"/>
+        <omgdi:waypoint x="748" y="855"/>
+        <omgdi:waypoint x="1748" y="855"/>
+        <omgdi:waypoint x="1748" y="640"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

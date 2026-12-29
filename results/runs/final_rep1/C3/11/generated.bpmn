@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_Service" name="Subscription Service" processRef="Process_Service"/>
+    <bpmn:messageFlow id="MessageFlow_Signup" name="Subscription details" sourceRef="Event_SubmitSignup" targetRef="Event_SignupReceived"/>
+    <bpmn:messageFlow id="MessageFlow_Updates" name="Updates, enhancements, and renewal notifications" sourceRef="Event_SendUpdates" targetRef="Event_ReceiveUpdates"/>
+    <bpmn:messageFlow id="MessageFlow_Cancellation" name="Cancellation request" sourceRef="Event_SubmitCancellation" targetRef="Event_CancellationReceived"/>
+    <bpmn:messageFlow id="MessageFlow_Settlement" name="Final balance settled" sourceRef="Event_SendSettlement" targetRef="Event_ReceiveSettlement"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Event_CustomerStart" name="Decides to subscribe">
+      <bpmn:outgoing>Flow_C1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Signup" name="Sign up and provide personal and payment information">
+      <bpmn:incoming>Flow_C1</bpmn:incoming>
+      <bpmn:outgoing>Flow_C2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_SubmitSignup" name="Submit subscription details">
+      <bpmn:incoming>Flow_C2</bpmn:incoming>
+      <bpmn:outgoing>Flow_C3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Event_ReceiveUpdates" name="Receive regular service updates">
+      <bpmn:incoming>Flow_C3</bpmn:incoming>
+      <bpmn:incoming>Flow_C5</bpmn:incoming>
+      <bpmn:outgoing>Flow_C4</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_Cancel" name="Cancel subscription?">
+      <bpmn:incoming>Flow_C4</bpmn:incoming>
+      <bpmn:outgoing>Flow_C5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_C6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_RequestCancellation" name="Submit cancellation request">
+      <bpmn:incoming>Flow_C6</bpmn:incoming>
+      <bpmn:outgoing>Flow_C7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_SubmitCancellation" name="Send cancellation request">
+      <bpmn:incoming>Flow_C7</bpmn:incoming>
+      <bpmn:outgoing>Flow_C8</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Event_ReceiveSettlement" name="Receive cancellation and balance confirmation">
+      <bpmn:incoming>Flow_C8</bpmn:incoming>
+      <bpmn:outgoing>Flow_C9</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="Event_CustomerEnd" name="Subscription closed">
+      <bpmn:incoming>Flow_C9</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="Event_CustomerStart" targetRef="Task_Signup"/>
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_Signup" targetRef="Event_SubmitSignup"/>
+    <bpmn:sequenceFlow id="Flow_C3" sourceRef="Event_SubmitSignup" targetRef="Event_ReceiveUpdates"/>
+    <bpmn:sequenceFlow id="Flow_C4" sourceRef="Event_ReceiveUpdates" targetRef="Gateway_Cancel"/>
+    <bpmn:sequenceFlow id="Flow_C5" name="Continue subscription" sourceRef="Gateway_Cancel" targetRef="Event_ReceiveUpdates"/>
+    <bpmn:sequenceFlow id="Flow_C6" name="Cancel" sourceRef="Gateway_Cancel" targetRef="Task_RequestCancellation"/>
+    <bpmn:sequenceFlow id="Flow_C7" sourceRef="Task_RequestCancellation" targetRef="Event_SubmitCancellation"/>
+    <bpmn:sequenceFlow id="Flow_C8" sourceRef="Event_SubmitCancellation" targetRef="Event_ReceiveSettlement"/>
+    <bpmn:sequenceFlow id="Flow_C9" sourceRef="Event_ReceiveSettlement" targetRef="Event_CustomerEnd"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Service" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Service">
+      <bpmn:lane id="Lane_System" name="System">
+        <bpmn:flowNodeRef>Event_SignupReceived</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NoticeAndCreate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AssignAccess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Billing</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Communications" name="Communications">
+        <bpmn:flowNodeRef>Event_SendUpdates</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_CancellationReceived</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Support" name="Support">
+        <bpmn:flowNodeRef>Task_ProcessCancellation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ApplyAdjustment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DeactivateAndSettle</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_SendSettlement</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_ServiceEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Event_SignupReceived" name="Signup received">
+      <bpmn:outgoing>Flow_S1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_NoticeAndCreate" name="Provide GDPR privacy notice and create account using necessary, accurate data">
+      <bpmn:incoming>Flow_S1</bpmn:incoming>
+      <bpmn:outgoing>Flow_S2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_AssignAccess" name="Assign subscription access">
+      <bpmn:incoming>Flow_S2</bpmn:incoming>
+      <bpmn:outgoing>Flow_S3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Billing" name="Run automated billing cycles">
+      <bpmn:incoming>Flow_S3</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_SendUpdates" name="Send regular updates, enhancements, and renewal notifications">
+      <bpmn:incoming>Flow_S4</bpmn:incoming>
+      <bpmn:outgoing>Flow_S5</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Event_CancellationReceived" name="Cancellation request received">
+      <bpmn:incoming>Flow_S5</bpmn:incoming>
+      <bpmn:outgoing>Flow_S6</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_ProcessCancellation" name="Process cancellation request">
+      <bpmn:incoming>Flow_S6</bpmn:incoming>
+      <bpmn:outgoing>Flow_S7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ApplyAdjustment" name="Apply refund or charge according to subscription terms">
+      <bpmn:incoming>Flow_S7</bpmn:incoming>
+      <bpmn:outgoing>Flow_S8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_DeactivateAndSettle" name="Deactivate subscription and settle final account balance">
+      <bpmn:incoming>Flow_S8</bpmn:incoming>
+      <bpmn:outgoing>Flow_S9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_SendSettlement" name="Send final balance confirmation">
+      <bpmn:incoming>Flow_S9</bpmn:incoming>
+      <bpmn:outgoing>Flow_S10</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Event_ServiceEnd" name="Subscription deactivated and balance settled">
+      <bpmn:incoming>Flow_S10</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_S1" sourceRef="Event_SignupReceived" targetRef="Task_NoticeAndCreate"/>
+    <bpmn:sequenceFlow id="Flow_S2" sourceRef="Task_NoticeAndCreate" targetRef="Task_AssignAccess"/>
+    <bpmn:sequenceFlow id="Flow_S3" sourceRef="Task_AssignAccess" targetRef="Task_Billing"/>
+    <bpmn:sequenceFlow id="Flow_S4" sourceRef="Task_Billing" targetRef="Event_SendUpdates"/>
+    <bpmn:sequenceFlow id="Flow_S5" sourceRef="Event_SendUpdates" targetRef="Event_CancellationReceived"/>
+    <bpmn:sequenceFlow id="Flow_S6" sourceRef="Event_CancellationReceived" targetRef="Task_ProcessCancellation"/>
+    <bpmn:sequenceFlow id="Flow_S7" sourceRef="Task_ProcessCancellation" targetRef="Task_ApplyAdjustment"/>
+    <bpmn:sequenceFlow id="Flow_S8" sourceRef="Task_ApplyAdjustment" targetRef="Task_DeactivateAndSettle"/>
+    <bpmn:sequenceFlow id="Flow_S9" sourceRef="Task_DeactivateAndSettle" targetRef="Event_SendSettlement"/>
+    <bpmn:sequenceFlow id="Flow_S10" sourceRef="Event_SendSettlement" targetRef="Event_ServiceEnd"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="1700" height="190"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CustomerStart_di" bpmnElement="Event_CustomerStart">
+        <omgdc:Bounds x="150" y="152" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Signup_di" bpmnElement="Task_Signup">
+        <omgdc:Bounds x="245" y="130" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_SubmitSignup_di" bpmnElement="Event_SubmitSignup">
+        <omgdc:Bounds x="400" y="152" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ReceiveUpdates_di" bpmnElement="Event_ReceiveUpdates">
+        <omgdc:Bounds x="570" y="152" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Cancel_di" bpmnElement="Gateway_Cancel" isMarkerVisible="true">
+        <omgdc:Bounds x="700" y="145" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RequestCancellation_di" bpmnElement="Task_RequestCancellation">
+        <omgdc:Bounds x="840" y="130" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_SubmitCancellation_di" bpmnElement="Event_SubmitCancellation">
+        <omgdc:Bounds x="1000" y="152" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ReceiveSettlement_di" bpmnElement="Event_ReceiveSettlement">
+        <omgdc:Bounds x="1180" y="152" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CustomerEnd_di" bpmnElement="Event_CustomerEnd">
+        <omgdc:Bounds x="1390" y="152" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Participant_Service_di" bpmnElement="Participant_Service" isHorizontal="true">
+        <omgdc:Bounds x="100" y="350" width="1700" height="540"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true">
+        <omgdc:Bounds x="130" y="350" width="1670" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Communications_di" bpmnElement="Lane_Communications" isHorizontal="true">
+        <omgdc:Bounds x="130" y="520" width="1670" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Support_di" bpmnElement="Lane_Support" isHorizontal="true">
+        <omgdc:Bounds x="130" y="690" width="1670" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_SignupReceived_di" bpmnElement="Event_SignupReceived">
+        <omgdc:Bounds x="160" y="410" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NoticeAndCreate_di" bpmnElement="Task_NoticeAndCreate">
+        <omgdc:Bounds x="250" y="388" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AssignAccess_di" bpmnElement="Task_AssignAccess">
+        <omgdc:Bounds x="420" y="388" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Billing_di" bpmnElement="Task_Billing">
+        <omgdc:Bounds x="590" y="388" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_SendUpdates_di" bpmnElement="Event_SendUpdates">
+        <omgdc:Bounds x="760" y="552" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CancellationReceived_di" bpmnElement="Event_CancellationReceived">
+        <omgdc:Bounds x="900" y="552" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProcessCancellation_di" bpmnElement="Task_ProcessCancellation">
+        <omgdc:Bounds x="1030" y="732" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ApplyAdjustment_di" bpmnElement="Task_ApplyAdjustment">
+        <omgdc:Bounds x="1190" y="732" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DeactivateAndSettle_di" bpmnElement="Task_DeactivateAndSettle">
+        <omgdc:Bounds x="1350" y="732" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_SendSettlement_di" bpmnElement="Event_SendSettlement">
+        <omgdc:Bounds x="1530" y="754" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ServiceEnd_di" bpmnElement="Event_ServiceEnd">
+        <omgdc:Bounds x="1660" y="754" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_C1_di" bpmnElement="Flow_C1">
+        <omgdi:waypoint x="186" y="170"/>
+        <omgdi:waypoint x="245" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C2_di" bpmnElement="Flow_C2">
+        <omgdi:waypoint x="365" y="170"/>
+        <omgdi:waypoint x="400" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C3_di" bpmnElement="Flow_C3">
+        <omgdi:waypoint x="436" y="170"/>
+        <omgdi:waypoint x="570" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C4_di" bpmnElement="Flow_C4">
+        <omgdi:waypoint x="606" y="170"/>
+        <omgdi:waypoint x="700" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C5_di" bpmnElement="Flow_C5">
+        <omgdi:waypoint x="725" y="145"/>
+        <omgdi:waypoint x="725" y="115"/>
+        <omgdi:waypoint x="570" y="115"/>
+        <omgdi:waypoint x="570" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C6_di" bpmnElement="Flow_C6">
+        <omgdi:waypoint x="750" y="170"/>
+        <omgdi:waypoint x="840" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C7_di" bpmnElement="Flow_C7">
+        <omgdi:waypoint x="960" y="170"/>
+        <omgdi:waypoint x="1000" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C8_di" bpmnElement="Flow_C8">
+        <omgdi:waypoint x="1036" y="170"/>
+        <omgdi:waypoint x="1180" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C9_di" bpmnElement="Flow_C9">
+        <omgdi:waypoint x="1216" y="170"/>
+        <omgdi:waypoint x="1390" y="170"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_S1_di" bpmnElement="Flow_S1">
+        <omgdi:waypoint x="196" y="428"/>
+        <omgdi:waypoint x="250" y="428"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S2_di" bpmnElement="Flow_S2">
+        <omgdi:waypoint x="370" y="428"/>
+        <omgdi:waypoint x="420" y="428"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S3_di" bpmnElement="Flow_S3">
+        <omgdi:waypoint x="540" y="428"/>
+        <omgdi:waypoint x="590" y="428"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S4_di" bpmnElement="Flow_S4">
+        <omgdi:waypoint x="710" y="428"/>
+        <omgdi:waypoint x="735" y="428"/>
+        <omgdi:waypoint x="735" y="570"/>
+        <omgdi:waypoint x="760" y="570"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S5_di" bpmnElement="Flow_S5">
+        <omgdi:waypoint x="796" y="570"/>
+        <omgdi:waypoint x="900" y="570"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S6_di" bpmnElement="Flow_S6">
+        <omgdi:waypoint x="936" y="570"/>
+        <omgdi:waypoint x="980" y="570"/>
+        <omgdi:waypoint x="980" y="772"/>
+        <omgdi:waypoint x="1030" y="772"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S7_di" bpmnElement="Flow_S7">
+        <omgdi:waypoint x="1150" y="772"/>
+        <omgdi:waypoint x="1190" y="772"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S8_di" bpmnElement="Flow_S8">
+        <omgdi:waypoint x="1310" y="772"/>
+        <omgdi:waypoint x="1350" y="772"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S9_di" bpmnElement="Flow_S9">
+        <omgdi:waypoint x="1470" y="772"/>
+        <omgdi:waypoint x="1530" y="772"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S10_di" bpmnElement="Flow_S10">
+        <omgdi:waypoint x="1566" y="772"/>
+        <omgdi:waypoint x="1660" y="772"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="MessageFlow_Signup_di" bpmnElement="MessageFlow_Signup">
+        <omgdi:waypoint x="418" y="170"/>
+        <omgdi:waypoint x="418" y="300"/>
+        <omgdi:waypoint x="178" y="300"/>
+        <omgdi:waypoint x="178" y="410"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Updates_di" bpmnElement="MessageFlow_Updates">
+        <omgdi:waypoint x="778" y="570"/>
+        <omgdi:waypoint x="778" y="300"/>
+        <omgdi:waypoint x="588" y="300"/>
+        <omgdi:waypoint x="588" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Cancellation_di" bpmnElement="MessageFlow_Cancellation">
+        <omgdi:waypoint x="1018" y="170"/>
+        <omgdi:waypoint x="1018" y="300"/>
+        <omgdi:waypoint x="918" y="300"/>
+        <omgdi:waypoint x="918" y="552"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Settlement_di" bpmnElement="MessageFlow_Settlement">
+        <omgdi:waypoint x="1548" y="772"/>
+        <omgdi:waypoint x="1548" y="300"/>
+        <omgdi:waypoint x="1216" y="300"/>
+        <omgdi:waypoint x="1216" y="170"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

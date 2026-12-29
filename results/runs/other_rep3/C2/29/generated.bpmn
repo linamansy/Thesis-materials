@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="Work and Live in Austria" processRef="Process_1"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Applicant" name="Applicant">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CheckRoute</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ContactOffice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Accommodation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Bank</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PrepareApplication</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SubmitApplication</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ProvideEvidence</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Settle</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_RenewalTimer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PrepareRenewal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Authority" name="Austrian representation / competent authority">
+        <bpmn:flowNodeRef>Task_ReviewApplication</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_MoreEvidence</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DecideApplication</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Approved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReviewRenewal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_RenewalApproved</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_1" name="Plan to work and live in Austria">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_CheckRoute" name="Check whether a Rot-Weiss-Rot Card and/or visa is required">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ContactOffice" name="Contact the Austrian representation; confirm route, territorial competence and current requirements">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Accommodation" name="Negotiate and arrange accommodation">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Bank" name="Negotiate and arrange a bank account">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_PrepareApplication" name="Prepare form and evidence: valid passport, 2 blank pages, issued within 10 years and valid 3 months beyond visa; 35 x 45 mm photo; comprehensive Schengen-area health insurance covering EUR 30,000; sufficient funds and return journey; supporting evidence; check refusal grounds and additional document requests">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SubmitApplication" name="Submit application to the competent office">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReviewApplication" name="Review application and supporting evidence">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_MoreEvidence" name="More evidence required?">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_ProvideEvidence" name="Provide requested additional documents and resubmit">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_DecideApplication" name="Assess and decide application">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Approved" name="Application approved?">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Settle" name="Complete arrival arrangements and begin working and living in Austria">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Event_RenewalTimer" name="Before the card expires; use the interval and deadline stated for your card">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+      <bpmn:timerEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_PrepareRenewal" name="Check renewal requirements and prepare and submit the Rot-Weiss-Rot Card renewal">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReviewRenewal" name="Review renewal application and issue decision">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_RenewalApproved" name="Renewal approved?">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_1" name="Process ended; seek guidance if an application is refused">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_CheckRoute"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_CheckRoute" targetRef="Task_ContactOffice"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_ContactOffice" targetRef="Task_Accommodation"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Accommodation" targetRef="Task_Bank"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_Bank" targetRef="Task_PrepareApplication"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_PrepareApplication" targetRef="Task_SubmitApplication"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_SubmitApplication" targetRef="Task_ReviewApplication"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_ReviewApplication" targetRef="Gateway_MoreEvidence"/>
+    <bpmn:sequenceFlow id="Flow_9" name="Yes" sourceRef="Gateway_MoreEvidence" targetRef="Task_ProvideEvidence"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_ProvideEvidence" targetRef="Task_ReviewApplication"/>
+    <bpmn:sequenceFlow id="Flow_11" name="No" sourceRef="Gateway_MoreEvidence" targetRef="Task_DecideApplication"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_DecideApplication" targetRef="Gateway_Approved"/>
+    <bpmn:sequenceFlow id="Flow_13" name="Yes" sourceRef="Gateway_Approved" targetRef="Task_Settle"/>
+    <bpmn:sequenceFlow id="Flow_14" name="No" sourceRef="Gateway_Approved" targetRef="EndEvent_1"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_Settle" targetRef="Event_RenewalTimer"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Event_RenewalTimer" targetRef="Task_PrepareRenewal"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_PrepareRenewal" targetRef="Task_ReviewRenewal"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_ReviewRenewal" targetRef="Gateway_RenewalApproved"/>
+    <bpmn:sequenceFlow id="Flow_19" name="Yes; repeat at the next card-specific renewal interval" sourceRef="Gateway_RenewalApproved" targetRef="Event_RenewalTimer"/>
+    <bpmn:sequenceFlow id="Flow_20" name="No" sourceRef="Gateway_RenewalApproved" targetRef="EndEvent_1"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="2500" height="600"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Applicant_di" bpmnElement="Lane_Applicant" isHorizontal="true">
+        <omgdc:Bounds x="130" y="80" width="2470" height="300"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Authority_di" bpmnElement="Lane_Authority" isHorizontal="true">
+        <omgdc:Bounds x="130" y="380" width="2470" height="300"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <omgdc:Bounds x="150" y="220" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckRoute_di" bpmnElement="Task_CheckRoute">
+        <omgdc:Bounds x="230" y="198" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ContactOffice_di" bpmnElement="Task_ContactOffice">
+        <omgdc:Bounds x="370" y="198" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Accommodation_di" bpmnElement="Task_Accommodation">
+        <omgdc:Bounds x="510" y="198" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Bank_di" bpmnElement="Task_Bank">
+        <omgdc:Bounds x="650" y="198" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrepareApplication_di" bpmnElement="Task_PrepareApplication">
+        <omgdc:Bounds x="790" y="198" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SubmitApplication_di" bpmnElement="Task_SubmitApplication">
+        <omgdc:Bounds x="930" y="198" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewApplication_di" bpmnElement="Task_ReviewApplication">
+        <omgdc:Bounds x="1070" y="478" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_MoreEvidence_di" bpmnElement="Gateway_MoreEvidence" isMarkerVisible="true">
+        <omgdc:Bounds x="1210" y="493" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProvideEvidence_di" bpmnElement="Task_ProvideEvidence">
+        <omgdc:Bounds x="1350" y="198" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DecideApplication_di" bpmnElement="Task_DecideApplication">
+        <omgdc:Bounds x="1350" y="478" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Approved_di" bpmnElement="Gateway_Approved" isMarkerVisible="true">
+        <omgdc:Bounds x="1490" y="493" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Settle_di" bpmnElement="Task_Settle">
+        <omgdc:Bounds x="1640" y="198" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_RenewalTimer_di" bpmnElement="Event_RenewalTimer">
+        <omgdc:Bounds x="1780" y="220" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrepareRenewal_di" bpmnElement="Task_PrepareRenewal">
+        <omgdc:Bounds x="1920" y="198" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewRenewal_di" bpmnElement="Task_ReviewRenewal">
+        <omgdc:Bounds x="2070" y="478" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RenewalApproved_di" bpmnElement="Gateway_RenewalApproved" isMarkerVisible="true">
+        <omgdc:Bounds x="2210" y="493" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <omgdc:Bounds x="2482" y="242" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="186" y="238"/>
+        <omgdi:waypoint x="230" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="330" y="238"/>
+        <omgdi:waypoint x="370" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="470" y="238"/>
+        <omgdi:waypoint x="510" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="610" y="238"/>
+        <omgdi:waypoint x="650" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="750" y="238"/>
+        <omgdi:waypoint x="790" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="890" y="238"/>
+        <omgdi:waypoint x="930" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="1030" y="238"/>
+        <omgdi:waypoint x="1050" y="238"/>
+        <omgdi:waypoint x="1050" y="518"/>
+        <omgdi:waypoint x="1070" y="518"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="1170" y="518"/>
+        <omgdi:waypoint x="1210" y="518"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="1235" y="493"/>
+        <omgdi:waypoint x="1235" y="238"/>
+        <omgdi:waypoint x="1350" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="1450" y="238"/>
+        <omgdi:waypoint x="1500" y="238"/>
+        <omgdi:waypoint x="1500" y="360"/>
+        <omgdi:waypoint x="1060" y="360"/>
+        <omgdi:waypoint x="1060" y="518"/>
+        <omgdi:waypoint x="1070" y="518"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="1260" y="518"/>
+        <omgdi:waypoint x="1350" y="518"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="1450" y="518"/>
+        <omgdi:waypoint x="1490" y="518"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <omgdi:waypoint x="1515" y="493"/>
+        <omgdi:waypoint x="1550" y="493"/>
+        <omgdi:waypoint x="1550" y="238"/>
+        <omgdi:waypoint x="1640" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <omgdi:waypoint x="1515" y="543"/>
+        <omgdi:waypoint x="1515" y="350"/>
+        <omgdi:waypoint x="2482" y="350"/>
+        <omgdi:waypoint x="2482" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <omgdi:waypoint x="1740" y="238"/>
+        <omgdi:waypoint x="1780" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <omgdi:waypoint x="1816" y="238"/>
+        <omgdi:waypoint x="1920" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <omgdi:waypoint x="2020" y="238"/>
+        <omgdi:waypoint x="2045" y="238"/>
+        <omgdi:waypoint x="2045" y="518"/>
+        <omgdi:waypoint x="2070" y="518"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <omgdi:waypoint x="2170" y="518"/>
+        <omgdi:waypoint x="2210" y="518"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <omgdi:waypoint x="2235" y="493"/>
+        <omgdi:waypoint x="2280" y="493"/>
+        <omgdi:waypoint x="2280" y="620"/>
+        <omgdi:waypoint x="1798" y="620"/>
+        <omgdi:waypoint x="1798" y="256"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <omgdi:waypoint x="2260" y="518"/>
+        <omgdi:waypoint x="2440" y="518"/>
+        <omgdi:waypoint x="2440" y="260"/>
+        <omgdi:waypoint x="2482" y="260"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

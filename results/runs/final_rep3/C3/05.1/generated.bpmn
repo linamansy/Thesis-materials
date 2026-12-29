@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Company" name="Company" processRef="Process_Company"/>
+    <bpmn:participant id="Participant_Supplier" name="Supplier" processRef="Process_Supplier"/>
+    <bpmn:messageFlow id="MessageFlow_RFP" name="RFP" sourceRef="Throw_RFP" targetRef="Supplier_Start"/>
+    <bpmn:messageFlow id="MessageFlow_Proposal" name="Proposal" sourceRef="Throw_Proposal" targetRef="Catch_Proposal"/>
+    <bpmn:messageFlow id="MessageFlow_Terms" name="Contract terms" sourceRef="Throw_Terms" targetRef="Catch_Terms"/>
+    <bpmn:messageFlow id="MessageFlow_Signed" name="Signed contract" sourceRef="Throw_Signed" targetRef="Catch_Signed"/>
+    <bpmn:messageFlow id="MessageFlow_Invoice" name="Supplier bill" sourceRef="Throw_Invoice" targetRef="Catch_Invoice"/>
+    <bpmn:messageFlow id="MessageFlow_Payment" name="Payment" sourceRef="Throw_Payment" targetRef="Catch_Payment"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Company">
+      <bpmn:lane id="Lane_Procurement" name="Procurement">
+        <bpmn:flowNodeRef>Company_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Identify_Need</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Issue_RFP</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Throw_RFP</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Catch_Proposal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Evaluate_Proposal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_SiteVisit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Conduct_Visit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_VisitMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Select_Supplier</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Negotiate_Terms</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Throw_Terms</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Catch_Signed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Onboard_Supplier</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Execute_Contract</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Finance" name="Finance">
+        <bpmn:flowNodeRef>Catch_Invoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Verify_Obligations</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Check_Due_Date</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Timely</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Pay_On_Time</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Pay_Late</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Responsible</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Pay_Interest_Compensation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_PaymentMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Throw_Payment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Company_End</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Company_Start" name="Need identified">
+      <bpmn:outgoing>CF1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Identify_Need" name="Identify need for new supplier">
+      <bpmn:incoming>CF1</bpmn:incoming>
+      <bpmn:outgoing>CF2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Issue_RFP" name="Issue request for proposals">
+      <bpmn:incoming>CF2</bpmn:incoming>
+      <bpmn:outgoing>CF3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Throw_RFP" name="Send RFP">
+      <bpmn:incoming>CF3</bpmn:incoming>
+      <bpmn:outgoing>CF4</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Proposal" name="Receive proposals">
+      <bpmn:incoming>CF4</bpmn:incoming>
+      <bpmn:outgoing>CF5</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Evaluate_Proposal" name="Evaluate cost, quality and delivery">
+      <bpmn:incoming>CF5</bpmn:incoming>
+      <bpmn:outgoing>CF6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_SiteVisit" name="Conduct visit or interview?">
+      <bpmn:incoming>CF6</bpmn:incoming>
+      <bpmn:outgoing>CF7</bpmn:outgoing>
+      <bpmn:outgoing>CF8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Conduct_Visit" name="Visit site or interview supplier">
+      <bpmn:incoming>CF7</bpmn:incoming>
+      <bpmn:outgoing>CF9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_VisitMerge">
+      <bpmn:incoming>CF8</bpmn:incoming>
+      <bpmn:incoming>CF9</bpmn:incoming>
+      <bpmn:outgoing>CF10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Select_Supplier" name="Select supplier">
+      <bpmn:incoming>CF10</bpmn:incoming>
+      <bpmn:outgoing>CF11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Negotiate_Terms" name="Negotiate contract terms">
+      <bpmn:incoming>CF11</bpmn:incoming>
+      <bpmn:outgoing>CF12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Throw_Terms" name="Send agreed terms">
+      <bpmn:incoming>CF12</bpmn:incoming>
+      <bpmn:outgoing>CF13</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Signed" name="Receive signed contract">
+      <bpmn:incoming>CF13</bpmn:incoming>
+      <bpmn:outgoing>CF14</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Onboard_Supplier" name="Onboard supplier">
+      <bpmn:incoming>CF14</bpmn:incoming>
+      <bpmn:outgoing>CF15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Execute_Contract" name="Execute contract">
+      <bpmn:incoming>CF15</bpmn:incoming>
+      <bpmn:outgoing>CF16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Catch_Invoice" name="Receive supplier bill">
+      <bpmn:incoming>CF16</bpmn:incoming>
+      <bpmn:outgoing>CF17</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Verify_Obligations" name="Verify supplier obligations fulfilled">
+      <bpmn:incoming>CF17</bpmn:incoming>
+      <bpmn:outgoing>CF18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Check_Due_Date" name="Check bill against contract payment date">
+      <bpmn:incoming>CF18</bpmn:incoming>
+      <bpmn:outgoing>CF19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Timely" name="Paid by contractual date?">
+      <bpmn:incoming>CF19</bpmn:incoming>
+      <bpmn:outgoing>CF20</bpmn:outgoing>
+      <bpmn:outgoing>CF21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Pay_On_Time" name="Pay supplier bill on time">
+      <bpmn:incoming>CF20</bpmn:incoming>
+      <bpmn:outgoing>CF22</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Pay_Late" name="Pay overdue supplier bill">
+      <bpmn:incoming>CF21</bpmn:incoming>
+      <bpmn:outgoing>CF23</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Responsible" name="Is the company responsible for delay?">
+      <bpmn:incoming>CF23</bpmn:incoming>
+      <bpmn:outgoing>CF24</bpmn:outgoing>
+      <bpmn:outgoing>CF25</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Pay_Interest_Compensation" name="Pay late interest and at least EUR 40 recovery sum automatically">
+      <bpmn:incoming>CF24</bpmn:incoming>
+      <bpmn:outgoing>CF26</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_PaymentMerge">
+      <bpmn:incoming>CF22</bpmn:incoming>
+      <bpmn:incoming>CF25</bpmn:incoming>
+      <bpmn:incoming>CF26</bpmn:incoming>
+      <bpmn:outgoing>CF27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="Throw_Payment" name="Send payment">
+      <bpmn:incoming>CF27</bpmn:incoming>
+      <bpmn:outgoing>CF28</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Company_End" name="Bill settled">
+      <bpmn:incoming>CF28</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="CF1" sourceRef="Company_Start" targetRef="Identify_Need"/>
+    <bpmn:sequenceFlow id="CF2" sourceRef="Identify_Need" targetRef="Issue_RFP"/>
+    <bpmn:sequenceFlow id="CF3" sourceRef="Issue_RFP" targetRef="Throw_RFP"/>
+    <bpmn:sequenceFlow id="CF4" sourceRef="Throw_RFP" targetRef="Catch_Proposal"/>
+    <bpmn:sequenceFlow id="CF5" sourceRef="Catch_Proposal" targetRef="Evaluate_Proposal"/>
+    <bpmn:sequenceFlow id="CF6" sourceRef="Evaluate_Proposal" targetRef="Gateway_SiteVisit"/>
+    <bpmn:sequenceFlow id="CF7" name="Yes" sourceRef="Gateway_SiteVisit" targetRef="Conduct_Visit"/>
+    <bpmn:sequenceFlow id="CF8" name="No" sourceRef="Gateway_SiteVisit" targetRef="Gateway_VisitMerge"/>
+    <bpmn:sequenceFlow id="CF9" sourceRef="Conduct_Visit" targetRef="Gateway_VisitMerge"/>
+    <bpmn:sequenceFlow id="CF10" sourceRef="Gateway_VisitMerge" targetRef="Select_Supplier"/>
+    <bpmn:sequenceFlow id="CF11" sourceRef="Select_Supplier" targetRef="Negotiate_Terms"/>
+    <bpmn:sequenceFlow id="CF12" sourceRef="Negotiate_Terms" targetRef="Throw_Terms"/>
+    <bpmn:sequenceFlow id="CF13" sourceRef="Throw_Terms" targetRef="Catch_Signed"/>
+    <bpmn:sequenceFlow id="CF14" sourceRef="Catch_Signed" targetRef="Onboard_Supplier"/>
+    <bpmn:sequenceFlow id="CF15" sourceRef="Onboard_Supplier" targetRef="Execute_Contract"/>
+    <bpmn:sequenceFlow id="CF16" sourceRef="Execute_Contract" targetRef="Catch_Invoice"/>
+    <bpmn:sequenceFlow id="CF17" sourceRef="Catch_Invoice" targetRef="Verify_Obligations"/>
+    <bpmn:sequenceFlow id="CF18" sourceRef="Verify_Obligations" targetRef="Check_Due_Date"/>
+    <bpmn:sequenceFlow id="CF19" sourceRef="Check_Due_Date" targetRef="Gateway_Timely"/>
+    <bpmn:sequenceFlow id="CF20" name="Yes" sourceRef="Gateway_Timely" targetRef="Pay_On_Time"/>
+    <bpmn:sequenceFlow id="CF21" name="No" sourceRef="Gateway_Timely" targetRef="Pay_Late"/>
+    <bpmn:sequenceFlow id="CF22" sourceRef="Pay_On_Time" targetRef="Gateway_PaymentMerge"/>
+    <bpmn:sequenceFlow id="CF23" sourceRef="Pay_Late" targetRef="Gateway_Responsible"/>
+    <bpmn:sequenceFlow id="CF24" name="Yes" sourceRef="Gateway_Responsible" targetRef="Pay_Interest_Compensation"/>
+    <bpmn:sequenceFlow id="CF25" name="No" sourceRef="Gateway_Responsible" targetRef="Gateway_PaymentMerge"/>
+    <bpmn:sequenceFlow id="CF26" sourceRef="Pay_Interest_Compensation" targetRef="Gateway_PaymentMerge"/>
+    <bpmn:sequenceFlow id="CF27" sourceRef="Gateway_PaymentMerge" targetRef="Throw_Payment"/>
+    <bpmn:sequenceFlow id="CF28" sourceRef="Throw_Payment" targetRef="Company_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Supplier" isExecutable="false">
+    <bpmn:startEvent id="Supplier_Start" name="RFP received">
+      <bpmn:outgoing>SF1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Prepare_Proposal" name="Prepare proposal">
+      <bpmn:incoming>SF1</bpmn:incoming>
+      <bpmn:outgoing>SF2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Throw_Proposal" name="Submit proposal">
+      <bpmn:incoming>SF2</bpmn:incoming>
+      <bpmn:outgoing>SF3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Terms" name="Receive contract terms">
+      <bpmn:incoming>SF3</bpmn:incoming>
+      <bpmn:outgoing>SF4</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Sign_Contract" name="Agree and sign contract">
+      <bpmn:incoming>SF4</bpmn:incoming>
+      <bpmn:outgoing>SF5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Throw_Signed" name="Send signed contract">
+      <bpmn:incoming>SF5</bpmn:incoming>
+      <bpmn:outgoing>SF6</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Deliver_Goods" name="Deliver as agreed">
+      <bpmn:incoming>SF6</bpmn:incoming>
+      <bpmn:outgoing>SF7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Issue_Invoice" name="Issue supplier bill">
+      <bpmn:incoming>SF7</bpmn:incoming>
+      <bpmn:outgoing>SF8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Throw_Invoice" name="Send supplier bill">
+      <bpmn:incoming>SF8</bpmn:incoming>
+      <bpmn:outgoing>SF9</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Payment" name="Receive payment">
+      <bpmn:incoming>SF9</bpmn:incoming>
+      <bpmn:outgoing>SF10</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="Supplier_End" name="Bill received">
+      <bpmn:incoming>SF10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SF1" sourceRef="Supplier_Start" targetRef="Prepare_Proposal"/>
+    <bpmn:sequenceFlow id="SF2" sourceRef="Prepare_Proposal" targetRef="Throw_Proposal"/>
+    <bpmn:sequenceFlow id="SF3" sourceRef="Throw_Proposal" targetRef="Catch_Terms"/>
+    <bpmn:sequenceFlow id="SF4" sourceRef="Catch_Terms" targetRef="Sign_Contract"/>
+    <bpmn:sequenceFlow id="SF5" sourceRef="Sign_Contract" targetRef="Throw_Signed"/>
+    <bpmn:sequenceFlow id="SF6" sourceRef="Throw_Signed" targetRef="Deliver_Goods"/>
+    <bpmn:sequenceFlow id="SF7" sourceRef="Deliver_Goods" targetRef="Issue_Invoice"/>
+    <bpmn:sequenceFlow id="SF8" sourceRef="Issue_Invoice" targetRef="Throw_Invoice"/>
+    <bpmn:sequenceFlow id="SF9" sourceRef="Throw_Invoice" targetRef="Catch_Payment"/>
+    <bpmn:sequenceFlow id="SF10" sourceRef="Catch_Payment" targetRef="Supplier_End"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Company_di" bpmnElement="Participant_Company" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="3000" height="520"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Procurement_di" bpmnElement="Lane_Procurement" isHorizontal="true">
+        <omgdc:Bounds x="130" y="80" width="2970" height="300"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Finance_di" bpmnElement="Lane_Finance" isHorizontal="true">
+        <omgdc:Bounds x="130" y="380" width="2970" height="220"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Company_Start_di" bpmnElement="Company_Start">
+        <omgdc:Bounds x="142" y="172" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Identify_Need_di" bpmnElement="Identify_Need">
+        <omgdc:Bounds x="220" y="150" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Issue_RFP_di" bpmnElement="Issue_RFP">
+        <omgdc:Bounds x="360" y="150" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Throw_RFP_di" bpmnElement="Throw_RFP">
+        <omgdc:Bounds x="500" y="172" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Proposal_di" bpmnElement="Catch_Proposal">
+        <omgdc:Bounds x="590" y="172" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Evaluate_Proposal_di" bpmnElement="Evaluate_Proposal">
+        <omgdc:Bounds x="660" y="150" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_SiteVisit_di" bpmnElement="Gateway_SiteVisit" isMarkerVisible="true">
+        <omgdc:Bounds x="810" y="165" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Conduct_Visit_di" bpmnElement="Conduct_Visit">
+        <omgdc:Bounds x="900" y="260" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_VisitMerge_di" bpmnElement="Gateway_VisitMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="1060" y="275" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Select_Supplier_di" bpmnElement="Select_Supplier">
+        <omgdc:Bounds x="1140" y="260" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Negotiate_Terms_di" bpmnElement="Negotiate_Terms">
+        <omgdc:Bounds x="1280" y="260" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Throw_Terms_di" bpmnElement="Throw_Terms">
+        <omgdc:Bounds x="1410" y="282" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Signed_di" bpmnElement="Catch_Signed">
+        <omgdc:Bounds x="1500" y="282" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Onboard_Supplier_di" bpmnElement="Onboard_Supplier">
+        <omgdc:Bounds x="1560" y="260" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Execute_Contract_di" bpmnElement="Execute_Contract">
+        <omgdc:Bounds x="1700" y="260" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Invoice_di" bpmnElement="Catch_Invoice">
+        <omgdc:Bounds x="1840" y="402" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Verify_Obligations_di" bpmnElement="Verify_Obligations">
+        <omgdc:Bounds x="1910" y="380" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_Due_Date_di" bpmnElement="Check_Due_Date">
+        <omgdc:Bounds x="2050" y="380" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Timely_di" bpmnElement="Gateway_Timely" isMarkerVisible="true">
+        <omgdc:Bounds x="2200" y="395" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pay_On_Time_di" bpmnElement="Pay_On_Time">
+        <omgdc:Bounds x="2310" y="380" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pay_Late_di" bpmnElement="Pay_Late">
+        <omgdc:Bounds x="2310" y="500" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Responsible_di" bpmnElement="Gateway_Responsible" isMarkerVisible="true">
+        <omgdc:Bounds x="2460" y="515" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pay_Interest_Compensation_di" bpmnElement="Pay_Interest_Compensation">
+        <omgdc:Bounds x="2560" y="500" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_PaymentMerge_di" bpmnElement="Gateway_PaymentMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="2720" y="415" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Throw_Payment_di" bpmnElement="Throw_Payment">
+        <omgdc:Bounds x="2820" y="422" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_End_di" bpmnElement="Company_End">
+        <omgdc:Bounds x="2920" y="422" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Participant_Supplier_di" bpmnElement="Participant_Supplier" isHorizontal="true">
+        <omgdc:Bounds x="100" y="680" width="3000" height="300"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Supplier_Start_di" bpmnElement="Supplier_Start">
+        <omgdc:Bounds x="142" y="742" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Prepare_Proposal_di" bpmnElement="Prepare_Proposal">
+        <omgdc:Bounds x="220" y="720" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Throw_Proposal_di" bpmnElement="Throw_Proposal">
+        <omgdc:Bounds x="390" y="742" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Terms_di" bpmnElement="Catch_Terms">
+        <omgdc:Bounds x="490" y="742" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sign_Contract_di" bpmnElement="Sign_Contract">
+        <omgdc:Bounds x="550" y="720" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Throw_Signed_di" bpmnElement="Throw_Signed">
+        <omgdc:Bounds x="690" y="742" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Deliver_Goods_di" bpmnElement="Deliver_Goods">
+        <omgdc:Bounds x="750" y="850" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Issue_Invoice_di" bpmnElement="Issue_Invoice">
+        <omgdc:Bounds x="900" y="850" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Throw_Invoice_di" bpmnElement="Throw_Invoice">
+        <omgdc:Bounds x="1080" y="872" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Payment_di" bpmnElement="Catch_Payment">
+        <omgdc:Bounds x="1180" y="872" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Supplier_End_di" bpmnElement="Supplier_End">
+        <omgdc:Bounds x="1300" y="872" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="CF1_di" bpmnElement="CF1"><omgdi:waypoint x="178" y="190"/><omgdi:waypoint x="220" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF2_di" bpmnElement="CF2"><omgdi:waypoint x="320" y="190"/><omgdi:waypoint x="360" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF3_di" bpmnElement="CF3"><omgdi:waypoint x="460" y="190"/><omgdi:waypoint x="500" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF4_di" bpmnElement="CF4"><omgdi:waypoint x="536" y="190"/><omgdi:waypoint x="590" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF5_di" bpmnElement="CF5"><omgdi:waypoint x="626" y="190"/><omgdi:waypoint x="660" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF6_di" bpmnElement="CF6"><omgdi:waypoint x="760" y="190"/><omgdi:waypoint x="810" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF7_di" bpmnElement="CF7"><omgdi:waypoint x="860" y="190"/><omgdi:waypoint x="860" y="300"/><omgdi:waypoint x="900" y="300"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF8_di" bpmnElement="CF8"><omgdi:waypoint x="835" y="215"/><omgdi:waypoint x="835" y="240"/><omgdi:waypoint x="1085" y="240"/><omgdi:waypoint x="1085" y="275"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF9_di" bpmnElement="CF9"><omgdi:waypoint x="1000" y="300"/><omgdi:waypoint x="1060" y="300"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF10_di" bpmnElement="CF10"><omgdi:waypoint x="1110" y="300"/><omgdi:waypoint x="1140" y="300"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF11_di" bpmnElement="CF11"><omgdi:waypoint x="1240" y="300"/><omgdi:waypoint x="1280" y="300"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF12_di" bpmnElement="CF12"><omgdi:waypoint x="1380" y="300"/><omgdi:waypoint x="1410" y="300"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF13_di" bpmnElement="CF13"><omgdi:waypoint x="1446" y="300"/><omgdi:waypoint x="1500" y="300"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF14_di" bpmnElement="CF14"><omgdi:waypoint x="1536" y="300"/><omgdi:waypoint x="1560" y="300"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF15_di" bpmnElement="CF15"><omgdi:waypoint x="1660" y="300"/><omgdi:waypoint x="1700" y="300"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF16_di" bpmnElement="CF16"><omgdi:waypoint x="1800" y="300"/><omgdi:waypoint x="1815" y="300"/><omgdi:waypoint x="1815" y="420"/><omgdi:waypoint x="1840" y="420"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF17_di" bpmnElement="CF17"><omgdi:waypoint x="1876" y="420"/><omgdi:waypoint x="1910" y="420"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF18_di" bpmnElement="CF18"><omgdi:waypoint x="2010" y="420"/><omgdi:waypoint x="2050" y="420"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF19_di" bpmnElement="CF19"><omgdi:waypoint x="2150" y="420"/><omgdi:waypoint x="2200" y="420"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF20_di" bpmnElement="CF20"><omgdi:waypoint x="2250" y="420"/><omgdi:waypoint x="2310" y="420"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF21_di" bpmnElement="CF21"><omgdi:waypoint x="2225" y="445"/><omgdi:waypoint x="2225" y="540"/><omgdi:waypoint x="2310" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF22_di" bpmnElement="CF22"><omgdi:waypoint x="2410" y="420"/><omgdi:waypoint x="2700" y="420"/><omgdi:waypoint x="2700" y="440"/><omgdi:waypoint x="2720" y="440"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF23_di" bpmnElement="CF23"><omgdi:waypoint x="2410" y="540"/><omgdi:waypoint x="2460" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF24_di" bpmnElement="CF24"><omgdi:waypoint x="2510" y="540"/><omgdi:waypoint x="2560" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF25_di" bpmnElement="CF25"><omgdi:waypoint x="2485" y="565"/><omgdi:waypoint x="2485" y="580"/><omgdi:waypoint x="2745" y="580"/><omgdi:waypoint x="2745" y="465"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF26_di" bpmnElement="CF26"><omgdi:waypoint x="2660" y="540"/><omgdi:waypoint x="2690" y="540"/><omgdi:waypoint x="2690" y="440"/><omgdi:waypoint x="2720" y="440"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF27_di" bpmnElement="CF27"><omgdi:waypoint x="2770" y="440"/><omgdi:waypoint x="2820" y="440"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CF28_di" bpmnElement="CF28"><omgdi:waypoint x="2856" y="440"/><omgdi:waypoint x="2920" y="440"/></bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="SF1_di" bpmnElement="SF1"><omgdi:waypoint x="178" y="760"/><omgdi:waypoint x="220" y="760"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF2_di" bpmnElement="SF2"><omgdi:waypoint x="320" y="760"/><omgdi:waypoint x="390" y="760"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF3_di" bpmnElement="SF3"><omgdi:waypoint x="426" y="760"/><omgdi:waypoint x="490" y="760"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF4_di" bpmnElement="SF4"><omgdi:waypoint x="526" y="760"/><omgdi:waypoint x="550" y="760"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF5_di" bpmnElement="SF5"><omgdi:waypoint x="650" y="760"/><omgdi:waypoint x="690" y="760"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF6_di" bpmnElement="SF6"><omgdi:waypoint x="708" y="778"/><omgdi:waypoint x="708" y="890"/><omgdi:waypoint x="750" y="890"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF7_di" bpmnElement="SF7"><omgdi:waypoint x="850" y="890"/><omgdi:waypoint x="900" y="890"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF8_di" bpmnElement="SF8"><omgdi:waypoint x="1000" y="890"/><omgdi:waypoint x="1080" y="890"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF9_di" bpmnElement="SF9"><omgdi:waypoint x="1116" y="890"/><omgdi:waypoint x="1180" y="890"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF10_di" bpmnElement="SF10"><omgdi:waypoint x="1216" y="890"/><omgdi:waypoint x="1300" y="890"/></bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="MessageFlow_RFP_di" bpmnElement="MessageFlow_RFP">
+        <omgdi:waypoint x="518" y="190"/>
+        <omgdi:waypoint x="518" y="630"/>
+        <omgdi:waypoint x="160" y="630"/>
+        <omgdi:waypoint x="160" y="742"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Proposal_di" bpmnElement="MessageFlow_Proposal">
+        <omgdi:waypoint x="408" y="742"/>
+        <omgdi:waypoint x="408" y="630"/>
+        <omgdi:waypoint x="608" y="630"/>
+        <omgdi:waypoint x="608" y="208"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Terms_di" bpmnElement="MessageFlow_Terms">
+        <omgdi:waypoint x="1428" y="318"/>
+        <omgdi:waypoint x="1428" y="630"/>
+        <omgdi:waypoint x="508" y="630"/>
+        <omgdi:waypoint x="508" y="742"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Signed_di" bpmnElement="MessageFlow_Signed">
+        <omgdi:waypoint x="726" y="742"/>
+        <omgdi:waypoint x="726" y="630"/>
+        <omgdi:waypoint x="1518" y="630"/>
+        <omgdi:waypoint x="1518" y="318"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Invoice_di" bpmnElement="MessageFlow_Invoice">
+        <omgdi:waypoint x="1098" y="908"/>
+        <omgdi:waypoint x="1098" y="1000"/>
+        <omgdi:waypoint x="1858" y="1000"/>
+        <omgdi:waypoint x="1858" y="438"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Payment_di" bpmnElement="MessageFlow_Payment">
+        <omgdi:waypoint x="2838" y="458"/>
+        <omgdi:waypoint x="2838" y="630"/>
+        <omgdi:waypoint x="1198" y="630"/>
+        <omgdi:waypoint x="1198" y="872"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

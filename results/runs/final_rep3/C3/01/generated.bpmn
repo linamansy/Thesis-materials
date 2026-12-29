@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Customer" name="Potential customer" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_Sales" name="Sales and customer support" processRef="Process_Sales" />
+    <bpmn:messageFlow id="MessageFlow_Inquiry" name="Inquiry" sourceRef="Customer_InquirySent" targetRef="Sales_InquiryReceived" />
+    <bpmn:messageFlow id="MessageFlow_Quote" name="Quote" sourceRef="Sales_QuoteSent" targetRef="Customer_QuoteReceived" />
+    <bpmn:messageFlow id="MessageFlow_Approval" name="Quote approval" sourceRef="Customer_ApprovalSent" targetRef="Sales_ApprovalReceived" />
+    <bpmn:messageFlow id="MessageFlow_Confirmation" name="Order confirmation" sourceRef="Sales_ConfirmationSent" targetRef="Customer_ConfirmationReceived" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Customer_Start" name="Product or service inquiry begins">
+      <bpmn:outgoing>Customer_Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Customer_SubmitInquiry" name="Submit inquiry">
+      <bpmn:incoming>Customer_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Customer_InquirySent" name="Send inquiry">
+      <bpmn:incoming>Customer_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_3</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Customer_QuoteReceived" name="Receive quote">
+      <bpmn:incoming>Customer_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_4</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Customer_ApproveQuote" name="Review and approve quote">
+      <bpmn:incoming>Customer_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Customer_ApprovalSent" name="Send quote approval">
+      <bpmn:incoming>Customer_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_6</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Customer_ConfirmationReceived" name="Receive order confirmation">
+      <bpmn:incoming>Customer_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="Customer_End" name="Order confirmed">
+      <bpmn:incoming>Customer_Flow_7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Customer_Flow_1" sourceRef="Customer_Start" targetRef="Customer_SubmitInquiry" />
+    <bpmn:sequenceFlow id="Customer_Flow_2" sourceRef="Customer_SubmitInquiry" targetRef="Customer_InquirySent" />
+    <bpmn:sequenceFlow id="Customer_Flow_3" sourceRef="Customer_InquirySent" targetRef="Customer_QuoteReceived" />
+    <bpmn:sequenceFlow id="Customer_Flow_4" sourceRef="Customer_QuoteReceived" targetRef="Customer_ApproveQuote" />
+    <bpmn:sequenceFlow id="Customer_Flow_5" sourceRef="Customer_ApproveQuote" targetRef="Customer_ApprovalSent" />
+    <bpmn:sequenceFlow id="Customer_Flow_6" sourceRef="Customer_ApprovalSent" targetRef="Customer_ConfirmationReceived" />
+    <bpmn:sequenceFlow id="Customer_Flow_7" sourceRef="Customer_ConfirmationReceived" targetRef="Customer_End" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_Sales" isExecutable="false">
+    <bpmn:startEvent id="Sales_InquiryReceived" name="Inquiry received">
+      <bpmn:outgoing>Sales_Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:task id="Sales_CollectInformation" name="Collect information and address questions">
+      <bpmn:incoming>Sales_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Sales_Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Sales_GuideSelection" name="Guide product or service selection">
+      <bpmn:incoming>Sales_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Sales_Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Sales_QuoteSent" name="Provide quote">
+      <bpmn:incoming>Sales_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Sales_Flow_4</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Sales_ApprovalReceived" name="Receive quote approval">
+      <bpmn:incoming>Sales_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Sales_Flow_5</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Sales_RecordOrder" name="Record order in system">
+      <bpmn:incoming>Sales_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Sales_Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Sales_ConfirmationSent" name="Send order confirmation">
+      <bpmn:incoming>Sales_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Sales_Flow_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Sales_End" name="Order successfully placed and confirmed">
+      <bpmn:incoming>Sales_Flow_7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Sales_Flow_1" sourceRef="Sales_InquiryReceived" targetRef="Sales_CollectInformation" />
+    <bpmn:sequenceFlow id="Sales_Flow_2" sourceRef="Sales_CollectInformation" targetRef="Sales_GuideSelection" />
+    <bpmn:sequenceFlow id="Sales_Flow_3" sourceRef="Sales_GuideSelection" targetRef="Sales_QuoteSent" />
+    <bpmn:sequenceFlow id="Sales_Flow_4" sourceRef="Sales_QuoteSent" targetRef="Sales_ApprovalReceived" />
+    <bpmn:sequenceFlow id="Sales_Flow_5" sourceRef="Sales_ApprovalReceived" targetRef="Sales_RecordOrder" />
+    <bpmn:sequenceFlow id="Sales_Flow_6" sourceRef="Sales_RecordOrder" targetRef="Sales_ConfirmationSent" />
+    <bpmn:sequenceFlow id="Sales_Flow_7" sourceRef="Sales_ConfirmationSent" targetRef="Sales_End" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Customer_Participant_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="1350" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sales_Participant_di" bpmnElement="Participant_Sales" isHorizontal="true">
+        <omgdc:Bounds x="100" y="480" width="1350" height="300" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Customer_Start_di" bpmnElement="Customer_Start">
+        <omgdc:Bounds x="150" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_SubmitInquiry_di" bpmnElement="Customer_SubmitInquiry">
+        <omgdc:Bounds x="300" y="120" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_InquirySent_di" bpmnElement="Customer_InquirySent">
+        <omgdc:Bounds x="450" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_QuoteReceived_di" bpmnElement="Customer_QuoteReceived">
+        <omgdc:Bounds x="600" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ApproveQuote_di" bpmnElement="Customer_ApproveQuote">
+        <omgdc:Bounds x="750" y="120" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ApprovalSent_di" bpmnElement="Customer_ApprovalSent">
+        <omgdc:Bounds x="900" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ConfirmationReceived_di" bpmnElement="Customer_ConfirmationReceived">
+        <omgdc:Bounds x="1050" y="282" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_End_di" bpmnElement="Customer_End">
+        <omgdc:Bounds x="1200" y="282" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Sales_InquiryReceived_di" bpmnElement="Sales_InquiryReceived">
+        <omgdc:Bounds x="150" y="542" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sales_CollectInformation_di" bpmnElement="Sales_CollectInformation">
+        <omgdc:Bounds x="300" y="520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sales_GuideSelection_di" bpmnElement="Sales_GuideSelection">
+        <omgdc:Bounds x="450" y="520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sales_QuoteSent_di" bpmnElement="Sales_QuoteSent">
+        <omgdc:Bounds x="600" y="542" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sales_ApprovalReceived_di" bpmnElement="Sales_ApprovalReceived">
+        <omgdc:Bounds x="750" y="542" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sales_RecordOrder_di" bpmnElement="Sales_RecordOrder">
+        <omgdc:Bounds x="900" y="660" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sales_ConfirmationSent_di" bpmnElement="Sales_ConfirmationSent">
+        <omgdc:Bounds x="1050" y="682" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sales_End_di" bpmnElement="Sales_End">
+        <omgdc:Bounds x="1200" y="682" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Customer_Flow_1_di" bpmnElement="Customer_Flow_1">
+        <omgdi:waypoint x="186" y="160" />
+        <omgdi:waypoint x="300" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_2_di" bpmnElement="Customer_Flow_2">
+        <omgdi:waypoint x="400" y="160" />
+        <omgdi:waypoint x="450" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_3_di" bpmnElement="Customer_Flow_3">
+        <omgdi:waypoint x="486" y="160" />
+        <omgdi:waypoint x="600" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_4_di" bpmnElement="Customer_Flow_4">
+        <omgdi:waypoint x="636" y="160" />
+        <omgdi:waypoint x="750" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_5_di" bpmnElement="Customer_Flow_5">
+        <omgdi:waypoint x="850" y="160" />
+        <omgdi:waypoint x="900" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_6_di" bpmnElement="Customer_Flow_6">
+        <omgdi:waypoint x="936" y="160" />
+        <omgdi:waypoint x="970" y="160" />
+        <omgdi:waypoint x="970" y="300" />
+        <omgdi:waypoint x="1050" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_7_di" bpmnElement="Customer_Flow_7">
+        <omgdi:waypoint x="1086" y="300" />
+        <omgdi:waypoint x="1200" y="300" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Sales_Flow_1_di" bpmnElement="Sales_Flow_1">
+        <omgdi:waypoint x="186" y="560" />
+        <omgdi:waypoint x="300" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Sales_Flow_2_di" bpmnElement="Sales_Flow_2">
+        <omgdi:waypoint x="400" y="560" />
+        <omgdi:waypoint x="450" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Sales_Flow_3_di" bpmnElement="Sales_Flow_3">
+        <omgdi:waypoint x="550" y="560" />
+        <omgdi:waypoint x="600" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Sales_Flow_4_di" bpmnElement="Sales_Flow_4">
+        <omgdi:waypoint x="636" y="560" />
+        <omgdi:waypoint x="750" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Sales_Flow_5_di" bpmnElement="Sales_Flow_5">
+        <omgdi:waypoint x="786" y="560" />
+        <omgdi:waypoint x="820" y="560" />
+        <omgdi:waypoint x="820" y="700" />
+        <omgdi:waypoint x="900" y="700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Sales_Flow_6_di" bpmnElement="Sales_Flow_6">
+        <omgdi:waypoint x="1000" y="700" />
+        <omgdi:waypoint x="1050" y="700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Sales_Flow_7_di" bpmnElement="Sales_Flow_7">
+        <omgdi:waypoint x="1086" y="700" />
+        <omgdi:waypoint x="1200" y="700" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="MessageFlow_Inquiry_di" bpmnElement="MessageFlow_Inquiry">
+        <omgdi:waypoint x="468" y="160" />
+        <omgdi:waypoint x="500" y="160" />
+        <omgdi:waypoint x="500" y="420" />
+        <omgdi:waypoint x="168" y="420" />
+        <omgdi:waypoint x="168" y="542" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Quote_di" bpmnElement="MessageFlow_Quote">
+        <omgdi:waypoint x="618" y="542" />
+        <omgdi:waypoint x="650" y="542" />
+        <omgdi:waypoint x="650" y="420" />
+        <omgdi:waypoint x="618" y="420" />
+        <omgdi:waypoint x="618" y="178" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Approval_di" bpmnElement="MessageFlow_Approval">
+        <omgdi:waypoint x="918" y="178" />
+        <omgdi:waypoint x="940" y="178" />
+        <omgdi:waypoint x="940" y="420" />
+        <omgdi:waypoint x="768" y="420" />
+        <omgdi:waypoint x="768" y="542" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Confirmation_di" bpmnElement="MessageFlow_Confirmation">
+        <omgdi:waypoint x="1068" y="682" />
+        <omgdi:waypoint x="1100" y="682" />
+        <omgdi:waypoint x="1100" y="420" />
+        <omgdi:waypoint x="1068" y="420" />
+        <omgdi:waypoint x="1068" y="318" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

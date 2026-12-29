@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OrderFulfillment">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_System" name="E-commerce System" processRef="Process_System" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer" name="Order Placed" />
+    <bpmn:intermediateCatchEvent id="Catch_PaymentFailed" name="Payment Failed Notification">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Catch_ShippingConf" name="Shipping Confirmation">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_2" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Delivery" name="Delivery Received">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_3" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_ProvideFeedback" name="Provide Feedback" />
+    <bpmn:task id="Task_ReportIssue" name="Report Issue" />
+    <bpmn:endEvent id="End_Customer_Done" name="End" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Customer" targetRef="Catch_PaymentFailed" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Catch_PaymentFailed" targetRef="End_Customer_Done" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Catch_ShippingConf" targetRef="Catch_Delivery" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Catch_Delivery" targetRef="Task_ProvideFeedback" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_ProvideFeedback" targetRef="End_Customer_Done" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Catch_Delivery" targetRef="Task_ReportIssue" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_ReportIssue" targetRef="End_Customer_Done" />
+  
+    <bpmn:sequenceFlow id="auto_link_in_Start_Customer_to_Catch_ShippingConf" sourceRef="Start_Customer" targetRef="Catch_ShippingConf"/>
+  </bpmn:process>
+  <bpmn:process id="Process_System" isExecutable="false">
+    <bpmn:startEvent id="Start_Order" name="Order Received" />
+    <bpmn:task id="Task_RecordOrder" name="Record Order Details" />
+    <bpmn:task id="Task_ProcessPayment" name="Process Payment" />
+    <bpmn:exclusiveGateway id="Gateway_PaymentSuccess" name="Payment Successful?" />
+    <bpmn:task id="Task_NotifyPaymentFail" name="Notify Payment Failure" />
+    <bpmn:task id="Task_CheckStock" name="Check Stock Availability" />
+    <bpmn:exclusiveGateway id="Gateway_StockAvailable" name="In Stock?" />
+    <bpmn:task id="Task_BackOrder" name="Initiate Back-order" />
+    <bpmn:task id="Task_InformDelay" name="Inform Customer of Delay" />
+    <bpmn:intermediateCatchEvent id="Catch_BackOrderReceived" name="Back-order Received">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_4" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_PickItems" name="Pick Items from Warehouse" />
+    <bpmn:task id="Task_QualityControl" name="Quality Control Check" />
+    <bpmn:task id="Task_Packaging" name="Package Items (incl. Gift Wrap)" />
+    <bpmn:parallelGateway id="Gateway_ParallelPrep" />
+    <bpmn:task id="Task_PrepareShippingDocs" name="Prepare Shipping Documents" />
+    <bpmn:task id="Task_CustomsDocs" name="Prepare Customs Documentation" />
+    <bpmn:exclusiveGateway id="Gateway_International" name="International?" />
+    <bpmn:parallelGateway id="Gateway_JoinPrep" />
+    <bpmn:task id="Task_Dispatch" name="Dispatch Order" />
+    <bpmn:task id="Task_SendShippingConf" name="Send Shipping Confirmation" />
+    <bpmn:task id="Task_UpdateInventory" name="Update Inventory Levels" />
+    <bpmn:task id="Task_SendFeedbackEmail" name="Send Follow-up Feedback Email" />
+    <bpmn:intermediateCatchEvent id="Catch_DeliveryConfirmed" name="Delivery Confirmed">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_5" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:subProcess id="SubProcess_Returns" name="Returns Process">
+      <bpmn:startEvent id="Start_Return" />
+      <bpmn:task id="Task_SendLabel" name="Send Return Label" />
+      <bpmn:task id="Task_ReceiveItems" name="Receive Returned Items" />
+      <bpmn:task id="Task_InspectItems" name="Inspect Items" />
+      <bpmn:task id="Task_RefundOrReplace" name="Process Refund or Replacement" />
+      <bpmn:endEvent id="End_Return" />
+      <bpmn:sequenceFlow id="f_r1" sourceRef="Start_Return" targetRef="Task_SendLabel" />
+      <bpmn:sequenceFlow id="f_r2" sourceRef="Task_SendLabel" targetRef="Task_ReceiveItems" />
+      <bpmn:sequenceFlow id="f_r3" sourceRef="Task_ReceiveItems" targetRef="Task_InspectItems" />
+      <bpmn:sequenceFlow id="f_r4" sourceRef="Task_InspectItems" targetRef="Task_RefundOrReplace" />
+      <bpmn:sequenceFlow id="f_r5" sourceRef="Task_RefundOrReplace" targetRef="End_Return" />
+    </bpmn:subProcess>
+    <bpmn:endEvent id="End_System" name="Process Finished" />
+
+    <bpmn:sequenceFlow id="s1" sourceRef="Start_Order" targetRef="Task_RecordOrder" />
+    <bpmn:sequenceFlow id="s2" sourceRef="Task_RecordOrder" targetRef="Task_ProcessPayment" />
+    <bpmn:sequenceFlow id="s3" sourceRef="Task_ProcessPayment" targetRef="Gateway_PaymentSuccess" />
+    <bpmn:sequenceFlow id="s4" sourceRef="Gateway_PaymentSuccess" name="No" targetRef="Task_NotifyPaymentFail" />
+    <bpmn:sequenceFlow id="s5" sourceRef="Gateway_PaymentSuccess" name="Yes" targetRef="Task_CheckStock" />
+    <bpmn:sequenceFlow id="s6" sourceRef="Task_NotifyPaymentFail" targetRef="End_System" />
+    <bpmn:sequenceFlow id="s7" sourceRef="Task_CheckStock" targetRef="Gateway_StockAvailable" />
+    <bpmn:sequenceFlow id="s8" sourceRef="Gateway_StockAvailable" name="No" targetRef="Task_BackOrder" />
+    <bpmn:sequenceFlow id="s9" sourceRef="Task_BackOrder" targetRef="Task_InformDelay" />
+    <bpmn:sequenceFlow id="s10" sourceRef="Task_InformDelay" targetRef="Catch_BackOrderReceived" />
+    <bpmn:sequenceFlow id="s11" sourceRef="Gateway_StockAvailable" name="Yes" targetRef="Task_PickItems" />
+    <bpmn:sequenceFlow id="s12" sourceRef="Catch_BackOrderReceived" targetRef="Task_PickItems" />
+    <bpmn:sequenceFlow id="s13" sourceRef="Task_PickItems" targetRef="Task_QualityControl" />
+    <bpmn:sequenceFlow id="s14" sourceRef="Task_QualityControl" targetRef="Task_Packaging" />
+    <bpmn:sequenceFlow id="s15" sourceRef="Task_Packaging" targetRef="Gateway_ParallelPrep" />
+    <bpmn:sequenceFlow id="s16" sourceRef="Gateway_ParallelPrep" targetRef="Task_PrepareShippingDocs" />
+    <bpmn:sequenceFlow id="s17" sourceRef="Gateway_ParallelPrep" targetRef="Gateway_International" />
+    <bpmn:sequenceFlow id="s18" sourceRef="Gateway_International" name="Yes" targetRef="Task_CustomsDocs" />
+    <bpmn:sequenceFlow id="s19" sourceRef="Gateway_International" name="No" targetRef="Gateway_JoinPrep" />
+    <bpmn:sequenceFlow id="s20" sourceRef="Task_PrepareShippingDocs" targetRef="Gateway_JoinPrep" />
+    <bpmn:sequenceFlow id="s21" sourceRef="Task_CustomsDocs" targetRef="Gateway_JoinPrep" />
+    <bpmn:sequenceFlow id="s22" sourceRef="Gateway_JoinPrep" targetRef="Task_Dispatch" />
+    <bpmn:sequenceFlow id="s23" sourceRef="Task_Dispatch" targetRef="Task_SendShippingConf" />
+    <bpmn:sequenceFlow id="s24" sourceRef="Task_SendShippingConf" targetRef="Task_UpdateInventory" />
+    <bpmn:sequenceFlow id="s25" sourceRef="Task_UpdateInventory" targetRef="Task_SendFeedbackEmail" />
+    <bpmn:sequenceFlow id="s26" sourceRef="Task_SendFeedbackEmail" targetRef="Catch_DeliveryConfirmed" />
+    <bpmn:sequenceFlow id="s27" sourceRef="Catch_DeliveryConfirmed" targetRef="End_System" />
+    <bpmn:sequenceFlow id="s28" sourceRef="Catch_DeliveryConfirmed" targetRef="SubProcess_Returns" />
+    <bpmn:sequenceFlow id="s29" sourceRef="SubProcess_Returns" targetRef="End_System" />
+  </bpmn:process>
+
+  <bpmn:messageFlow id="mf1" name="Order Details" sourceRef="Start_Customer" targetRef="Start_Order" />
+  <bpmn:messageFlow id="mf2" name="Payment Failed" sourceRef="Task_NotifyPaymentFail" targetRef="Catch_PaymentFailed" />
+  <bpmn:messageFlow id="mf3" name="Shipping Confirmation" sourceRef="Task_SendShippingConf" targetRef="Catch_ShippingConf" />
+  <bpmn:messageFlow id="mf4" name="Delivery Notification" sourceRef="Task_UpdateInventory" targetRef="Catch_Delivery" />
+  <bpmn:messageFlow id="mf5" name="Back-order Ready" sourceRef="Task_BackOrder" targetRef="Catch_BackOrderReceived" />
+</bpmn:collaboration>
+
+<bpmndi:BPMNDiagram id="BPMNDiagram_1">
+  <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_OrderFulfillment">
+    <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+      <dc:Bounds x="160" y="80" width="1400" height="250" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Participant_System_di" bpmnElement="Participant_System" isHorizontal="true">
+      <dc:Bounds x="160" y="380" width="1400" height="800" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Start_Customer_di" bpmnElement="Start_Customer">
+      <dc:Bounds x="210" y="160" width="36" height="36" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Catch_PaymentFailed_di" bpmnElement="Catch_PaymentFailed">
+      <dc:Bounds x="350" y="160" width="36" height="36" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Catch_ShippingConf_di" bpmnElement="Catch_ShippingConf">
+      <dc:Bounds x="600" y="160" width="36" height="36" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Catch_Delivery_di" bpmnElement="Catch_Delivery">
+      <dc:Bounds x="1000" y="160" width="36" height="36" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_ProvideFeedback_di" bpmnElement="Task_ProvideFeedback">
+      <dc:Bounds x="1100" y="140" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_ReportIssue_di" bpmnElement="Task_ReportIssue">
+      <dc:Bounds x="1100" y="210" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="End_Customer_Done_di" bpmnElement="End_Customer_Done">
+      <dc:Bounds x="1300" y="172" width="36" height="36" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Start_Order_di" bpmnElement="Start_Order">
+      <dc:Bounds x="210" y="430" width="36" height="36" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_RecordOrder_di" bpmnElement="Task_RecordOrder">
+      <dc:Bounds x="290" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_ProcessPayment_di" bpmnElement="Task_ProcessPayment">
+      <dc:Bounds x="430" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Gateway_PaymentSuccess_di" bpmnElement="Gateway_PaymentSuccess" isMarkerVisible="true">
+      <dc:Bounds x="570" y="425" width="50" height="50" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_NotifyPaymentFail_di" bpmnElement="Task_NotifyPaymentFail">
+      <dc:Bounds x="565" y="530" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_CheckStock_di" bpmnElement="Task_CheckStock">
+      <dc:Bounds x="670" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Gateway_StockAvailable_di" bpmnElement="Gateway_StockAvailable" isMarkerVisible="true">
+      <dc:Bounds x="810" y="425" width="50" height="50" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_BackOrder_di" bpmnElement="Task_BackOrder">
+      <dc:Bounds x="800" y="530" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_InformDelay_di" bpmnElement="Task_InformDelay">
+      <dc:Bounds x="940" y="530" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Catch_BackOrderReceived_di" bpmnElement="Catch_BackOrderReceived">
+      <dc:Bounds x="1080" y="542" width="36" height="36" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_PickItems_di" bpmnElement="Task_PickItems">
+      <dc:Bounds x="1150" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_QualityControl_di" bpmnElement="Task_QualityControl">
+      <dc:Bounds x="1290" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_Packaging_di" bpmnElement="Task_Packaging">
+      <dc:Bounds x="1430" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Gateway_ParallelPrep_di" bpmnElement="Gateway_ParallelPrep">
+      <dc:Bounds x="1580" y="425" width="50" height="50" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_PrepareShippingDocs_di" bpmnElement="Task_PrepareShippingDocs">
+      <dc:Bounds x="1650" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Gateway_International_di" bpmnElement="Gateway_International" isMarkerVisible="true">
+      <dc:Bounds x="1790" y="425" width="50" height="50" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_CustomsDocs_di" bpmnElement="Task_CustomsDocs">
+      <dc:Bounds x="1870" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Gateway_JoinPrep_di" bpmnElement="Gateway_JoinPrep">
+      <dc:Bounds x="2000" y="425" width="50" height="50" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_Dispatch_di" bpmnElement="Task_Dispatch">
+      <dc:Bounds x="2080" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_SendShippingConf_di" bpmnElement="Task_SendShippingConf">
+      <dc:Bounds x="2200" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_UpdateInventory_di" bpmnElement="Task_UpdateInventory">
+      <dc:Bounds x="2320" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Task_SendFeedbackEmail_di" bpmnElement="Task_SendFeedbackEmail">
+      <dc:Bounds x="2440" y="410" width="100" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Catch_DeliveryConfirmed_di" bpmnElement="Catch_DeliveryConfirmed">
+      <dc:Bounds x="2560" y="422" width="36" height="36" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="SubProcess_Returns_di" bpmnElement="SubProcess_Returns" isExpanded="true">
+      <dc:Bounds x="2440" y="550" width="350" height="200" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="End_System_di" bpmnElement="End_System">
+      <dc:Bounds x="2650" y="430" width="36" height="36" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Flow_s1_di" bpmnElement="s1"><di:waypoint x="246" y="450" /><di:waypoint x="290" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s2_di" bpmnElement="s2"><di:waypoint x="390" y="450" /><di:waypoint x="430" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s3_di" bpmnElement="s3"><di:waypoint x="530" y="450" /><di:waypoint x="570" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s4_di" bpmnElement="s4"><di:waypoint x="595" y="475" /><di:waypoint x="595" y="530" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s5_di" bpmnElement="s5"><di:waypoint x="620" y="450" /><di:waypoint x="670" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s7_di" bpmnElement="s7"><di:waypoint x="770" y="450" /><di:waypoint x="810" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s8_di" bpmnElement="s8"><di:waypoint x="835" y="475" /><di:waypoint x="835" y="530" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s9_di" bpmnElement="s9"><di:waypoint x="900" y="570" /><di:waypoint x="940" y="570" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s10_di" bpmnElement="s10"><di:waypoint x="1040" y="570" /><di:waypoint x="1080" y="560" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s11_di" bpmnElement="s11"><di:waypoint x="860" y="450" /><di:waypoint x="1150" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s12_di" bpmnElement="s12"><di:waypoint x="1116" y="560" /><di:waypoint x="1200" y="490" /><di:waypoint x="1240" y="490" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s13_di" bpmnElement="s13"><di:waypoint x="1390" y="450" /><di:waypoint x="1430" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s14_di" bpmnElement="s14"><di:waypoint x="1530" y="450" /><di:waypoint x="1580" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s15_di" bpmnElement="s15"><di:waypoint x="1630" y="450" /><di:waypoint x="1650" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s16_di" bpmnElement="s16"><di:waypoint x="1680" y="425" /><di:waypoint x="1790" y="425" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s17_di" bpmnElement="s17"><di:waypoint x="1815" y="425" /><di:waypoint x="1870" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s18_di" bpmnElement="s18"><di:waypoint x="1970" y="450" /><di:waypoint x="2000" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s20_di" bpmnElement="s20"><di:waypoint x="1750" y="450" /><di:waypoint x="2025" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s22_di" bpmnElement="s22"><di:waypoint x="2050" y="450" /><di:waypoint x="2080" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s23_di" bpmnElement="s23"><di:waypoint x="2180" y="450" /><di:waypoint x="2200" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s24_di" bpmnElement="s24"><di:waypoint x="2300" y="450" /><di:waypoint x="2320" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s25_di" bpmnElement="s25"><di:waypoint x="2420" y="450" /><di:waypoint x="2440" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s26_di" bpmnElement="s26"><di:waypoint x="2540" y="450" /><di:waypoint x="2560" y="440" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s27_di" bpmnElement="s27"><di:waypoint x="2596" y="440" /><di:waypoint x="2650" y="440" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s28_di" bpmnElement="s28"><di:waypoint x="2578" y="458" /><di:waypoint x="2578" y="550" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_s29_di" bpmnElement="s29"><di:waypoint x="2790" y="650" /><di:waypoint x="2650" y="650" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="mf1_di" bpmnElement="mf1"><di:waypoint x="228" y="178" /><di:waypoint x="228" y="380" /><di:waypoint x="290" y="430" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="mf2_di" bpmnElement="mf2"><di:waypoint x="615" y="530" /><di:waypoint x="615" y="196" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="mf3_di" bpmnElement="mf3"><di:waypoint x="2250" y="410" /><di:waypoint x="2250" y="178" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="mf4_di" bpmnElement="mf4"><di:waypoint x="2370" y="410" /><di:waypoint x="2370" y="178" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="mf5_di" bpmnElement="mf5"><di:waypoint x="1040" y="570" /><di:waypoint x="1080" y="560" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane>
+</bpmn:definitions>

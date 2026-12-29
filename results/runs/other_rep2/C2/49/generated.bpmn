@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_CRS" name="CRS" processRef="Process_CRS" />
+    <bpmn:messageFlow id="MessageFlow_Present" name="Defective computer" sourceRef="Event_Present" targetRef="Start_CRS" />
+    <bpmn:messageFlow id="MessageFlow_Quote" name="Repair cost calculation" sourceRef="Event_Quote" targetRef="Event_QuoteReceived" />
+    <bpmn:messageFlow id="MessageFlow_Accept" name="Accept costs" sourceRef="Event_Accept" targetRef="Event_AcceptReceived" />
+    <bpmn:messageFlow id="MessageFlow_Reject" name="Reject costs" sourceRef="Event_Reject" targetRef="Event_RejectReceived" />
+    <bpmn:messageFlow id="MessageFlow_Complete" name="Repaired computer" sourceRef="Event_Complete" targetRef="Event_Repaired" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer" name="Start">
+      <bpmn:outgoing>Flow_C1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Bring" name="Bring in defective computer">
+      <bpmn:incoming>Flow_C1</bpmn:incoming>
+      <bpmn:outgoing>Flow_C2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_Present" name="Present computer">
+      <bpmn:incoming>Flow_C2</bpmn:incoming>
+      <bpmn:outgoing>Flow_C3</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Event_QuoteReceived" name="Receive cost calculation">
+      <bpmn:incoming>Flow_C3</bpmn:incoming>
+      <bpmn:outgoing>Flow_C4</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_Accept" name="Costs acceptable?">
+      <bpmn:incoming>Flow_C4</bpmn:incoming>
+      <bpmn:outgoing>Flow_C5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_C6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="Event_Accept" name="Accept costs">
+      <bpmn:incoming>Flow_C5</bpmn:incoming>
+      <bpmn:outgoing>Flow_C7</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Event_Repaired" name="Receive repaired computer">
+      <bpmn:incoming>Flow_C7</bpmn:incoming>
+      <bpmn:outgoing>Flow_C8</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Retrieve" name="Take repaired computer">
+      <bpmn:incoming>Flow_C8</bpmn:incoming>
+      <bpmn:outgoing>Flow_C9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_Reject" name="Reject costs">
+      <bpmn:incoming>Flow_C6</bpmn:incoming>
+      <bpmn:outgoing>Flow_C10</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Task_TakeHome" name="Take computer home unrepaired">
+      <bpmn:incoming>Flow_C10</bpmn:incoming>
+      <bpmn:outgoing>Flow_C11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Customer" name="Finish">
+      <bpmn:incoming>Flow_C9</bpmn:incoming>
+      <bpmn:incoming>Flow_C11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="Start_Customer" targetRef="Task_Bring" />
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_Bring" targetRef="Event_Present" />
+    <bpmn:sequenceFlow id="Flow_C3" sourceRef="Event_Present" targetRef="Event_QuoteReceived" />
+    <bpmn:sequenceFlow id="Flow_C4" sourceRef="Event_QuoteReceived" targetRef="Gateway_Accept" />
+    <bpmn:sequenceFlow id="Flow_C5" name="Yes" sourceRef="Gateway_Accept" targetRef="Event_Accept" />
+    <bpmn:sequenceFlow id="Flow_C6" name="No" sourceRef="Gateway_Accept" targetRef="Event_Reject" />
+    <bpmn:sequenceFlow id="Flow_C7" sourceRef="Event_Accept" targetRef="Event_Repaired" />
+    <bpmn:sequenceFlow id="Flow_C8" sourceRef="Event_Repaired" targetRef="Task_Retrieve" />
+    <bpmn:sequenceFlow id="Flow_C9" sourceRef="Task_Retrieve" targetRef="End_Customer" />
+    <bpmn:sequenceFlow id="Flow_C10" sourceRef="Event_Reject" targetRef="Task_TakeHome" />
+    <bpmn:sequenceFlow id="Flow_C11" sourceRef="Task_TakeHome" targetRef="End_Customer" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_CRS" isExecutable="false">
+    <bpmn:startEvent id="Start_CRS" name="Computer received">
+      <bpmn:outgoing>Flow_R1</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Assess" name="Check defect and calculate repair cost">
+      <bpmn:incoming>Flow_R1</bpmn:incoming>
+      <bpmn:outgoing>Flow_R2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_Quote" name="Send cost calculation">
+      <bpmn:incoming>Flow_R2</bpmn:incoming>
+      <bpmn:outgoing>Flow_R3</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:eventBasedGateway id="Gateway_Response" name="Await customer decision">
+      <bpmn:incoming>Flow_R3</bpmn:incoming>
+      <bpmn:outgoing>Flow_R4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_R5</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Event_AcceptReceived" name="Costs accepted">
+      <bpmn:incoming>Flow_R4</bpmn:incoming>
+      <bpmn:outgoing>Flow_R6</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_RejectReceived" name="Costs rejected">
+      <bpmn:incoming>Flow_R5</bpmn:incoming>
+      <bpmn:outgoing>Flow_R7</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_ChooseRepair" name="Choose repair activity">
+      <bpmn:incoming>Flow_R6</bpmn:incoming>
+      <bpmn:incoming>Flow_R13</bpmn:incoming>
+      <bpmn:incoming>Flow_R18</bpmn:incoming>
+      <bpmn:outgoing>Flow_R8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_R9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Hardware" name="Check and repair hardware">
+      <bpmn:incoming>Flow_R8</bpmn:incoming>
+      <bpmn:outgoing>Flow_R10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_TestHardware" name="Test system functionality">
+      <bpmn:incoming>Flow_R10</bpmn:incoming>
+      <bpmn:outgoing>Flow_R11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_HardwareError" name="Error detected?">
+      <bpmn:incoming>Flow_R11</bpmn:incoming>
+      <bpmn:outgoing>Flow_R12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_R13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Software" name="Check and configure software">
+      <bpmn:incoming>Flow_R9</bpmn:incoming>
+      <bpmn:outgoing>Flow_R14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_TestSoftware" name="Test system functionality">
+      <bpmn:incoming>Flow_R14</bpmn:incoming>
+      <bpmn:outgoing>Flow_R15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_SoftwareError" name="Error detected?">
+      <bpmn:incoming>Flow_R15</bpmn:incoming>
+      <bpmn:outgoing>Flow_R16</bpmn:outgoing>
+      <bpmn:outgoing>Flow_R18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_CloseRejected" name="Close repair request">
+      <bpmn:incoming>Flow_R7</bpmn:incoming>
+      <bpmn:outgoing>Flow_R19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_Complete" name="Return repaired computer">
+      <bpmn:incoming>Flow_R12</bpmn:incoming>
+      <bpmn:incoming>Flow_R16</bpmn:incoming>
+      <bpmn:outgoing>Flow_R17</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="End_CRS" name="Finish">
+      <bpmn:incoming>Flow_R17</bpmn:incoming>
+      <bpmn:incoming>Flow_R19</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_R1" sourceRef="Start_CRS" targetRef="Task_Assess" />
+    <bpmn:sequenceFlow id="Flow_R2" sourceRef="Task_Assess" targetRef="Event_Quote" />
+    <bpmn:sequenceFlow id="Flow_R3" sourceRef="Event_Quote" targetRef="Gateway_Response" />
+    <bpmn:sequenceFlow id="Flow_R4" sourceRef="Gateway_Response" targetRef="Event_AcceptReceived" />
+    <bpmn:sequenceFlow id="Flow_R5" sourceRef="Gateway_Response" targetRef="Event_RejectReceived" />
+    <bpmn:sequenceFlow id="Flow_R6" sourceRef="Event_AcceptReceived" targetRef="Gateway_ChooseRepair" />
+    <bpmn:sequenceFlow id="Flow_R7" sourceRef="Event_RejectReceived" targetRef="Task_CloseRejected" />
+    <bpmn:sequenceFlow id="Flow_R8" sourceRef="Gateway_ChooseRepair" targetRef="Task_Hardware" />
+    <bpmn:sequenceFlow id="Flow_R9" sourceRef="Gateway_ChooseRepair" targetRef="Task_Software" />
+    <bpmn:sequenceFlow id="Flow_R10" sourceRef="Task_Hardware" targetRef="Task_TestHardware" />
+    <bpmn:sequenceFlow id="Flow_R11" sourceRef="Task_TestHardware" targetRef="Gateway_HardwareError" />
+    <bpmn:sequenceFlow id="Flow_R12" name="No" sourceRef="Gateway_HardwareError" targetRef="Event_Complete" />
+    <bpmn:sequenceFlow id="Flow_R13" name="Yes" sourceRef="Gateway_HardwareError" targetRef="Gateway_ChooseRepair" />
+    <bpmn:sequenceFlow id="Flow_R14" sourceRef="Task_Software" targetRef="Task_TestSoftware" />
+    <bpmn:sequenceFlow id="Flow_R15" sourceRef="Task_TestSoftware" targetRef="Gateway_SoftwareError" />
+    <bpmn:sequenceFlow id="Flow_R16" name="No" sourceRef="Gateway_SoftwareError" targetRef="Event_Complete" />
+    <bpmn:sequenceFlow id="Flow_R17" sourceRef="Event_Complete" targetRef="End_CRS" />
+    <bpmn:sequenceFlow id="Flow_R18" name="Yes" sourceRef="Gateway_SoftwareError" targetRef="Gateway_ChooseRepair" />
+    <bpmn:sequenceFlow id="Flow_R19" sourceRef="Task_CloseRejected" targetRef="End_CRS" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="1400" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_CRS_di" bpmnElement="Participant_CRS" isHorizontal="true">
+        <omgdc:Bounds x="100" y="420" width="1400" height="400" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_Customer_di" bpmnElement="Start_Customer">
+        <omgdc:Bounds x="140" y="170" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Bring_di" bpmnElement="Task_Bring">
+        <omgdc:Bounds x="220" y="148" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Present_di" bpmnElement="Event_Present">
+        <omgdc:Bounds x="370" y="170" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_QuoteReceived_di" bpmnElement="Event_QuoteReceived">
+        <omgdc:Bounds x="500" y="170" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Accept_di" bpmnElement="Gateway_Accept" isMarkerVisible="true">
+        <omgdc:Bounds x="590" y="163" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Accept_di" bpmnElement="Event_Accept">
+        <omgdc:Bounds x="700" y="130" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Repaired_di" bpmnElement="Event_Repaired">
+        <omgdc:Bounds x="1110" y="170" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Retrieve_di" bpmnElement="Task_Retrieve">
+        <omgdc:Bounds x="1190" y="148" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Reject_di" bpmnElement="Event_Reject">
+        <omgdc:Bounds x="700" y="270" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TakeHome_di" bpmnElement="Task_TakeHome">
+        <omgdc:Bounds x="820" y="248" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Customer_di" bpmnElement="End_Customer">
+        <omgdc:Bounds x="1400" y="170" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_CRS_di" bpmnElement="Start_CRS">
+        <omgdc:Bounds x="140" y="560" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Assess_di" bpmnElement="Task_Assess">
+        <omgdc:Bounds x="220" y="538" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Quote_di" bpmnElement="Event_Quote">
+        <omgdc:Bounds x="390" y="560" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Response_di" bpmnElement="Gateway_Response">
+        <omgdc:Bounds x="470" y="553" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_AcceptReceived_di" bpmnElement="Event_AcceptReceived">
+        <omgdc:Bounds x="560" y="500" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_RejectReceived_di" bpmnElement="Event_RejectReceived">
+        <omgdc:Bounds x="560" y="680" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ChooseRepair_di" bpmnElement="Gateway_ChooseRepair" isMarkerVisible="true">
+        <omgdc:Bounds x="650" y="553" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Hardware_di" bpmnElement="Task_Hardware">
+        <omgdc:Bounds x="760" y="470" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TestHardware_di" bpmnElement="Task_TestHardware">
+        <omgdc:Bounds x="920" y="470" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_HardwareError_di" bpmnElement="Gateway_HardwareError" isMarkerVisible="true">
+        <omgdc:Bounds x="1080" y="485" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Software_di" bpmnElement="Task_Software">
+        <omgdc:Bounds x="760" y="620" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TestSoftware_di" bpmnElement="Task_TestSoftware">
+        <omgdc:Bounds x="920" y="620" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_SoftwareError_di" bpmnElement="Gateway_SoftwareError" isMarkerVisible="true">
+        <omgdc:Bounds x="1080" y="635" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CloseRejected_di" bpmnElement="Task_CloseRejected">
+        <omgdc:Bounds x="650" y="700" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Complete_di" bpmnElement="Event_Complete">
+        <omgdc:Bounds x="1240" y="560" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_CRS_di" bpmnElement="End_CRS">
+        <omgdc:Bounds x="1400" y="560" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_C1_di" bpmnElement="Flow_C1">
+        <omgdi:waypoint x="176" y="188" /><omgdi:waypoint x="220" y="188" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C2_di" bpmnElement="Flow_C2">
+        <omgdi:waypoint x="320" y="188" /><omgdi:waypoint x="370" y="188" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C3_di" bpmnElement="Flow_C3">
+        <omgdi:waypoint x="406" y="188" /><omgdi:waypoint x="500" y="188" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C4_di" bpmnElement="Flow_C4">
+        <omgdi:waypoint x="536" y="188" /><omgdi:waypoint x="590" y="188" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C5_di" bpmnElement="Flow_C5">
+        <omgdi:waypoint x="615" y="163" /><omgdi:waypoint x="615" y="148" /><omgdi:waypoint x="700" y="148" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C6_di" bpmnElement="Flow_C6">
+        <omgdi:waypoint x="615" y="213" /><omgdi:waypoint x="615" y="288" /><omgdi:waypoint x="700" y="288" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C7_di" bpmnElement="Flow_C7">
+        <omgdi:waypoint x="736" y="148" /><omgdi:waypoint x="1080" y="148" /><omgdi:waypoint x="1080" y="188" /><omgdi:waypoint x="1110" y="188" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C8_di" bpmnElement="Flow_C8">
+        <omgdi:waypoint x="1146" y="188" /><omgdi:waypoint x="1190" y="188" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C9_di" bpmnElement="Flow_C9">
+        <omgdi:waypoint x="1290" y="188" /><omgdi:waypoint x="1400" y="188" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C10_di" bpmnElement="Flow_C10">
+        <omgdi:waypoint x="736" y="288" /><omgdi:waypoint x="820" y="288" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C11_di" bpmnElement="Flow_C11">
+        <omgdi:waypoint x="940" y="288" /><omgdi:waypoint x="1370" y="288" /><omgdi:waypoint x="1370" y="188" /><omgdi:waypoint x="1400" y="188" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_R1_di" bpmnElement="Flow_R1">
+        <omgdi:waypoint x="176" y="578" /><omgdi:waypoint x="220" y="578" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R2_di" bpmnElement="Flow_R2">
+        <omgdi:waypoint x="340" y="578" /><omgdi:waypoint x="390" y="578" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R3_di" bpmnElement="Flow_R3">
+        <omgdi:waypoint x="426" y="578" /><omgdi:waypoint x="470" y="578" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R4_di" bpmnElement="Flow_R4">
+        <omgdi:waypoint x="495" y="553" /><omgdi:waypoint x="495" y="518" /><omgdi:waypoint x="560" y="518" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R5_di" bpmnElement="Flow_R5">
+        <omgdi:waypoint x="495" y="603" /><omgdi:waypoint x="495" y="698" /><omgdi:waypoint x="560" y="698" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R6_di" bpmnElement="Flow_R6">
+        <omgdi:waypoint x="596" y="518" /><omgdi:waypoint x="625" y="518" /><omgdi:waypoint x="625" y="578" /><omgdi:waypoint x="650" y="578" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R7_di" bpmnElement="Flow_R7">
+        <omgdi:waypoint x="596" y="698" /><omgdi:waypoint x="650" y="698" /><omgdi:waypoint x="650" y="740" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R8_di" bpmnElement="Flow_R8">
+        <omgdi:waypoint x="675" y="553" /><omgdi:waypoint x="675" y="510" /><omgdi:waypoint x="760" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R9_di" bpmnElement="Flow_R9">
+        <omgdi:waypoint x="675" y="603" /><omgdi:waypoint x="675" y="660" /><omgdi:waypoint x="760" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R10_di" bpmnElement="Flow_R10">
+        <omgdi:waypoint x="880" y="510" /><omgdi:waypoint x="920" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R11_di" bpmnElement="Flow_R11">
+        <omgdi:waypoint x="1040" y="510" /><omgdi:waypoint x="1080" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R12_di" bpmnElement="Flow_R12">
+        <omgdi:waypoint x="1130" y="510" /><omgdi:waypoint x="1180" y="510" /><omgdi:waypoint x="1180" y="578" /><omgdi:waypoint x="1240" y="578" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R13_di" bpmnElement="Flow_R13">
+        <omgdi:waypoint x="1105" y="485" /><omgdi:waypoint x="1105" y="445" /><omgdi:waypoint x="675" y="445" /><omgdi:waypoint x="675" y="553" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R14_di" bpmnElement="Flow_R14">
+        <omgdi:waypoint x="880" y="660" /><omgdi:waypoint x="920" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R15_di" bpmnElement="Flow_R15">
+        <omgdi:waypoint x="1040" y="660" /><omgdi:waypoint x="1080" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R16_di" bpmnElement="Flow_R16">
+        <omgdi:waypoint x="1130" y="660" /><omgdi:waypoint x="1180" y="660" /><omgdi:waypoint x="1180" y="578" /><omgdi:waypoint x="1240" y="578" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R17_di" bpmnElement="Flow_R17">
+        <omgdi:waypoint x="1276" y="578" /><omgdi:waypoint x="1400" y="578" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R18_di" bpmnElement="Flow_R18">
+        <omgdi:waypoint x="1105" y="635" /><omgdi:waypoint x="1105" y="740" /><omgdi:waypoint x="675" y="740" /><omgdi:waypoint x="675" y="603" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R19_di" bpmnElement="Flow_R19">
+        <omgdi:waypoint x="770" y="740" /><omgdi:waypoint x="1360" y="740" /><omgdi:waypoint x="1360" y="578" /><omgdi:waypoint x="1400" y="578" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="MessageFlow_Present_di" bpmnElement="MessageFlow_Present">
+        <omgdi:waypoint x="388" y="206" /><omgdi:waypoint x="388" y="380" /><omgdi:waypoint x="120" y="380" /><omgdi:waypoint x="120" y="578" /><omgdi:waypoint x="140" y="578" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Quote_di" bpmnElement="MessageFlow_Quote">
+        <omgdi:waypoint x="408" y="560" /><omgdi:waypoint x="408" y="360" /><omgdi:waypoint x="518" y="360" /><omgdi:waypoint x="518" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Accept_di" bpmnElement="MessageFlow_Accept">
+        <omgdi:waypoint x="718" y="130" /><omgdi:waypoint x="760" y="130" /><omgdi:waypoint x="760" y="390" /><omgdi:waypoint x="578" y="390" /><omgdi:waypoint x="578" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Reject_di" bpmnElement="MessageFlow_Reject">
+        <omgdi:waypoint x="718" y="306" /><omgdi:waypoint x="780" y="306" /><omgdi:waypoint x="780" y="400" /><omgdi:waypoint x="540" y="400" /><omgdi:waypoint x="540" y="698" /><omgdi:waypoint x="560" y="698" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Complete_di" bpmnElement="MessageFlow_Complete">
+        <omgdi:waypoint x="1258" y="560" /><omgdi:waypoint x="1320" y="560" /><omgdi:waypoint x="1320" y="360" /><omgdi:waypoint x="1128" y="360" /><omgdi:waypoint x="1128" y="170" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

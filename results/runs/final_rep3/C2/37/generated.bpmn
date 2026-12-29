@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Contract" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Contract">
+    <bpmn:participant id="Participant_Contract" name="Contract project" processRef="Process_Contract" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Contract" name="Contract" isExecutable="false">
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="ListParts" name="Create list of required parts">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="QueryShops" name="Query all web shops">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="CompareOffers" name="Compare quantities, prices, and delivery times">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="AllocateOrders" name="Allocate each part to the cheapest shop(s); split shortages across shops">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="CreateShopLists" name="Create a parts order list for each shop">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="SubmitOrders" name="Submit orders">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="WaitFirstBatch" name="Wait for first batch (arrival times vary by about +/- 2 days)">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="ReceiveFirstBatch" name="Receive first parts batch">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="BuildContract" name="Build contract using available stock">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="CheckStock" name="Check stock for each part">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Complete" name="Contract complete?">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End" name="Contract complete">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="ZeroStock" name="Any part at zero?">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Complain" name="Email friends to complain about the web shops">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="OrderFastest" name="Reorder from the fastest shop">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="BelowThree" name="Any part below 3?">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="BelowFive" name="Any part below 5?">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="OrderCheapest" name="Reorder from the cheapest shop">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="WaitNextBatch" name="Wait for next batch in random arrival order">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="ListParts" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="ListParts" targetRef="QueryShops" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="QueryShops" targetRef="CompareOffers" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="CompareOffers" targetRef="AllocateOrders" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="AllocateOrders" targetRef="CreateShopLists" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="CreateShopLists" targetRef="SubmitOrders" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="SubmitOrders" targetRef="WaitFirstBatch" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="WaitFirstBatch" targetRef="ReceiveFirstBatch" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="ReceiveFirstBatch" targetRef="BuildContract" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="BuildContract" targetRef="CheckStock" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="CheckStock" targetRef="Complete" />
+    <bpmn:sequenceFlow id="Flow_12" name="Yes" sourceRef="Complete" targetRef="End" />
+    <bpmn:sequenceFlow id="Flow_13" name="No" sourceRef="Complete" targetRef="ZeroStock" />
+    <bpmn:sequenceFlow id="Flow_14" name="Yes" sourceRef="ZeroStock" targetRef="Complain" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Complain" targetRef="OrderFastest" />
+    <bpmn:sequenceFlow id="Flow_16" name="No" sourceRef="ZeroStock" targetRef="BelowThree" />
+    <bpmn:sequenceFlow id="Flow_17" name="Yes" sourceRef="BelowThree" targetRef="OrderFastest" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="OrderFastest" targetRef="WaitNextBatch" />
+    <bpmn:sequenceFlow id="Flow_19" name="No" sourceRef="BelowThree" targetRef="BelowFive" />
+    <bpmn:sequenceFlow id="Flow_20" name="Yes" sourceRef="BelowFive" targetRef="OrderCheapest" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="OrderCheapest" targetRef="WaitNextBatch" />
+    <bpmn:sequenceFlow id="Flow_22" name="No" sourceRef="BelowFive" targetRef="WaitNextBatch" />
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="WaitNextBatch" targetRef="BuildContract" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Contract">
+    <bpmndi:BPMNPlane id="Plane_Contract" bpmnElement="Collaboration_Contract">
+      <bpmndi:BPMNShape id="Participant_Contract_di" bpmnElement="Participant_Contract" isHorizontal="true">
+        <omgdc:Bounds x="80" y="80" width="2050" height="900" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <omgdc:Bounds x="110" y="182" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ListParts_di" bpmnElement="ListParts">
+        <omgdc:Bounds x="200" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="QueryShops_di" bpmnElement="QueryShops">
+        <omgdc:Bounds x="350" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CompareOffers_di" bpmnElement="CompareOffers">
+        <omgdc:Bounds x="500" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AllocateOrders_di" bpmnElement="AllocateOrders">
+        <omgdc:Bounds x="650" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CreateShopLists_di" bpmnElement="CreateShopLists">
+        <omgdc:Bounds x="800" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubmitOrders_di" bpmnElement="SubmitOrders">
+        <omgdc:Bounds x="950" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WaitFirstBatch_di" bpmnElement="WaitFirstBatch">
+        <omgdc:Bounds x="1100" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReceiveFirstBatch_di" bpmnElement="ReceiveFirstBatch">
+        <omgdc:Bounds x="1250" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BuildContract_di" bpmnElement="BuildContract">
+        <omgdc:Bounds x="1400" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckStock_di" bpmnElement="CheckStock">
+        <omgdc:Bounds x="1550" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Complete_di" bpmnElement="Complete" isMarkerVisible="true">
+        <omgdc:Bounds x="1700" y="175" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <omgdc:Bounds x="1900" y="182" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ZeroStock_di" bpmnElement="ZeroStock" isMarkerVisible="true">
+        <omgdc:Bounds x="1700" y="350" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Complain_di" bpmnElement="Complain">
+        <omgdc:Bounds x="1850" y="500" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OrderFastest_di" bpmnElement="OrderFastest">
+        <omgdc:Bounds x="1850" y="650" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BelowThree_di" bpmnElement="BelowThree" isMarkerVisible="true">
+        <omgdc:Bounds x="1500" y="500" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BelowFive_di" bpmnElement="BelowFive" isMarkerVisible="true">
+        <omgdc:Bounds x="1250" y="650" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OrderCheapest_di" bpmnElement="OrderCheapest">
+        <omgdc:Bounds x="1250" y="800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WaitNextBatch_di" bpmnElement="WaitNextBatch">
+        <omgdc:Bounds x="950" y="800" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="146" y="200" />
+        <omgdi:waypoint x="200" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="300" y="200" />
+        <omgdi:waypoint x="350" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="450" y="200" />
+        <omgdi:waypoint x="500" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="600" y="200" />
+        <omgdi:waypoint x="650" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="750" y="200" />
+        <omgdi:waypoint x="800" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="900" y="200" />
+        <omgdi:waypoint x="950" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="1050" y="200" />
+        <omgdi:waypoint x="1100" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="1200" y="200" />
+        <omgdi:waypoint x="1250" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="1350" y="200" />
+        <omgdi:waypoint x="1400" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="1500" y="200" />
+        <omgdi:waypoint x="1550" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="1650" y="200" />
+        <omgdi:waypoint x="1700" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="1750" y="200" />
+        <omgdi:waypoint x="1900" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <omgdi:waypoint x="1725" y="225" />
+        <omgdi:waypoint x="1725" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <omgdi:waypoint x="1750" y="375" />
+        <omgdi:waypoint x="1800" y="375" />
+        <omgdi:waypoint x="1800" y="540" />
+        <omgdi:waypoint x="1850" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <omgdi:waypoint x="1900" y="580" />
+        <omgdi:waypoint x="1900" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <omgdi:waypoint x="1700" y="375" />
+        <omgdi:waypoint x="1625" y="375" />
+        <omgdi:waypoint x="1625" y="525" />
+        <omgdi:waypoint x="1550" y="525" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <omgdi:waypoint x="1550" y="525" />
+        <omgdi:waypoint x="1660" y="525" />
+        <omgdi:waypoint x="1660" y="620" />
+        <omgdi:waypoint x="1900" y="620" />
+        <omgdi:waypoint x="1900" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <omgdi:waypoint x="1850" y="690" />
+        <omgdi:waypoint x="1800" y="690" />
+        <omgdi:waypoint x="1800" y="760" />
+        <omgdi:waypoint x="1000" y="760" />
+        <omgdi:waypoint x="1000" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <omgdi:waypoint x="1500" y="525" />
+        <omgdi:waypoint x="1400" y="525" />
+        <omgdi:waypoint x="1400" y="675" />
+        <omgdi:waypoint x="1300" y="675" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <omgdi:waypoint x="1275" y="700" />
+        <omgdi:waypoint x="1275" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <omgdi:waypoint x="1250" y="840" />
+        <omgdi:waypoint x="1050" y="840" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22">
+        <omgdi:waypoint x="1250" y="675" />
+        <omgdi:waypoint x="1180" y="675" />
+        <omgdi:waypoint x="1180" y="840" />
+        <omgdi:waypoint x="1050" y="840" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23">
+        <omgdi:waypoint x="1050" y="840" />
+        <omgdi:waypoint x="1210" y="840" />
+        <omgdi:waypoint x="1210" y="200" />
+        <omgdi:waypoint x="1400" y="200" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

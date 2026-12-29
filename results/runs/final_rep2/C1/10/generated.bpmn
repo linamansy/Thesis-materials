@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_ITSolutionRequest" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_RequestingDepartment" name="Requesting department">
+        <bpmn:flowNodeRef>Start_Request</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SubmitRequest</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_IT" name="IT">
+        <bpmn:flowNodeRef>Task_AssessRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Approved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Procure</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Install</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Test</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_TestResult</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Rollout</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Training</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ProvideTraining</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Support</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NotifyRejection</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Process</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Request" name="Request submitted">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_SubmitRequest" name="Submit IT solution request">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_AssessRequest" name="Assess compatibility, cost, and resources">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Approved" name="Request approved?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Procure" name="Procure tools or licenses">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Install" name="Install solution">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Test" name="Test in controlled environment">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_TestResult" name="Testing successful?">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Rollout" name="Roll out solution">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Training" name="Training needed?">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_ProvideTraining" name="Provide training">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Support" name="Provide ongoing IT support">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_NotifyRejection" name="Notify requester of rejection">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Process" name="Process complete">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Request" targetRef="Task_SubmitRequest" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_SubmitRequest" targetRef="Task_AssessRequest" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_AssessRequest" targetRef="Gateway_Approved" />
+    <bpmn:sequenceFlow id="Flow_4" name="Approved" sourceRef="Gateway_Approved" targetRef="Task_Procure" />
+    <bpmn:sequenceFlow id="Flow_5" name="Rejected" sourceRef="Gateway_Approved" targetRef="Task_NotifyRejection" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Procure" targetRef="Task_Install" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Install" targetRef="Task_Test" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_Test" targetRef="Gateway_TestResult" />
+    <bpmn:sequenceFlow id="Flow_9" name="Successful" sourceRef="Gateway_TestResult" targetRef="Task_Rollout" />
+    <bpmn:sequenceFlow id="Flow_10" name="Unsuccessful: resolve and retest" sourceRef="Gateway_TestResult" targetRef="Task_Install" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_Rollout" targetRef="Gateway_Training" />
+    <bpmn:sequenceFlow id="Flow_12" name="Yes" sourceRef="Gateway_Training" targetRef="Task_ProvideTraining" />
+    <bpmn:sequenceFlow id="Flow_13" name="No" sourceRef="Gateway_Training" targetRef="Task_Support" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_ProvideTraining" targetRef="Task_Support" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_Support" targetRef="End_Process" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_NotifyRejection" targetRef="End_Process" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="IT solution request process" processRef="Process_ITSolutionRequest" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <omgdc:Bounds x="100" y="100" width="1900" height="700" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_RequestingDepartment_di" bpmnElement="Lane_RequestingDepartment" isHorizontal="true">
+        <omgdc:Bounds x="130" y="100" width="1870" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_IT_di" bpmnElement="Lane_IT" isHorizontal="true">
+        <omgdc:Bounds x="130" y="300" width="1870" height="500" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Request_di" bpmnElement="Start_Request">
+        <omgdc:Bounds x="150" y="160" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SubmitRequest_di" bpmnElement="Task_SubmitRequest">
+        <omgdc:Bounds x="230" y="140" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AssessRequest_di" bpmnElement="Task_AssessRequest">
+        <omgdc:Bounds x="420" y="400" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Approved_di" bpmnElement="Gateway_Approved" isMarkerVisible="true">
+        <omgdc:Bounds x="570" y="415" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Procure_di" bpmnElement="Task_Procure">
+        <omgdc:Bounds x="680" y="400" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Install_di" bpmnElement="Task_Install">
+        <omgdc:Bounds x="830" y="400" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Test_di" bpmnElement="Task_Test">
+        <omgdc:Bounds x="980" y="400" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TestResult_di" bpmnElement="Gateway_TestResult" isMarkerVisible="true">
+        <omgdc:Bounds x="1130" y="415" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Rollout_di" bpmnElement="Task_Rollout">
+        <omgdc:Bounds x="1220" y="560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Training_di" bpmnElement="Gateway_Training" isMarkerVisible="true">
+        <omgdc:Bounds x="1380" y="575" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProvideTraining_di" bpmnElement="Task_ProvideTraining">
+        <omgdc:Bounds x="1480" y="560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Support_di" bpmnElement="Task_Support">
+        <omgdc:Bounds x="1650" y="560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NotifyRejection_di" bpmnElement="Task_NotifyRejection">
+        <omgdc:Bounds x="680" y="665" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Process_di" bpmnElement="End_Process">
+        <omgdc:Bounds x="1880" y="582" width="36" height="36" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="186" y="178" />
+        <omgdi:waypoint x="230" y="178" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="340" y="180" />
+        <omgdi:waypoint x="380" y="180" />
+        <omgdi:waypoint x="380" y="440" />
+        <omgdi:waypoint x="420" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="530" y="440" />
+        <omgdi:waypoint x="570" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="620" y="440" />
+        <omgdi:waypoint x="680" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="595" y="465" />
+        <omgdi:waypoint x="595" y="705" />
+        <omgdi:waypoint x="680" y="705" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="780" y="440" />
+        <omgdi:waypoint x="830" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="930" y="440" />
+        <omgdi:waypoint x="980" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="1080" y="440" />
+        <omgdi:waypoint x="1130" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="1180" y="440" />
+        <omgdi:waypoint x="1200" y="440" />
+        <omgdi:waypoint x="1200" y="600" />
+        <omgdi:waypoint x="1220" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="1155" y="465" />
+        <omgdi:waypoint x="1155" y="500" />
+        <omgdi:waypoint x="880" y="500" />
+        <omgdi:waypoint x="880" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="1320" y="600" />
+        <omgdi:waypoint x="1380" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="1430" y="600" />
+        <omgdi:waypoint x="1480" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <omgdi:waypoint x="1405" y="575" />
+        <omgdi:waypoint x="1405" y="530" />
+        <omgdi:waypoint x="1700" y="530" />
+        <omgdi:waypoint x="1700" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <omgdi:waypoint x="1580" y="600" />
+        <omgdi:waypoint x="1650" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <omgdi:waypoint x="1750" y="600" />
+        <omgdi:waypoint x="1880" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <omgdi:waypoint x="780" y="705" />
+        <omgdi:waypoint x="1840" y="705" />
+        <omgdi:waypoint x="1840" y="600" />
+        <omgdi:waypoint x="1880" y="600" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

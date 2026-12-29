@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Shipping">
+    <bpmn:participant id="Participant_Secretary" name="Secretary" processRef="Process_Secretary" />
+    <bpmn:participant id="Participant_LogisticsDept" name="Logistics Department Head" processRef="Process_LogisticsDept" />
+    <bpmn:participant id="Participant_Warehouse" name="Warehousemen" processRef="Process_Warehouse" />
+    <bpmn:participant id="Participant_LogisticsCompany" name="Logistic Company" processRef="Process_LogisticsCompany" />
+    <bpmn:messageFlow id="Flow_Msg_OfferRequest" name="Invite to Offer" sourceRef="Task_InviteCompanies" targetRef="Start_CompanyOffer" />
+    <bpmn:messageFlow id="Flow_Msg_DriverDetails" name="Driver Details Email" sourceRef="Task_SendDriverDetails" targetRef="Catch_ReceiveDriverDetails" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Secretary" isExecutable="false">
+    <bpmn:startEvent id="Start_Shipping" name="Goods to be shipped" />
+    <bpmn:task id="Task_ClarifyShipping" name="Clarify shipping method" />
+    <bpmn:exclusiveGateway id="Gateway_Amount" name="Amount size?" />
+    <bpmn:task id="Task_InviteCompanies" name="Invite three logistic companies" />
+    <bpmn:task id="Task_SelectCompany" name="Select one company" />
+    <bpmn:task id="Task_WriteLabel" name="Write package label" />
+    <bpmn:intermediateCatchEvent id="Catch_ReceiveDriverDetails" name="Receive Driver Details">
+      <bpmn:messageEventDefinition id="MessageEventDef_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_StoreDetails" name="Keep details in shipping file" />
+    <bpmn:endEvent id="End_Secretary" name="Shipping prepared" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Shipping" targetRef="Task_ClarifyShipping" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_ClarifyShipping" targetRef="Gateway_Amount" />
+    <bpmn:sequenceFlow id="Flow_3" name="Large" sourceRef="Gateway_Amount" targetRef="Task_InviteCompanies" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_InviteCompanies" targetRef="Task_SelectCompany" />
+    <bpmn:sequenceFlow id="Flow_5" name="Small" sourceRef="Gateway_Amount" targetRef="Task_WriteLabel" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_SelectCompany" targetRef="Catch_ReceiveDriverDetails" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Catch_ReceiveDriverDetails" targetRef="Task_StoreDetails" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_WriteLabel" targetRef="End_Secretary" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_StoreDetails" targetRef="End_Secretary" />
+  </bpmn:process>
+  <bpmn:process id="Process_LogisticsDept" isExecutable="false">
+    <bpmn:startEvent id="Start_Logistics" name="Small amount detected" />
+    <bpmn:task id="Task_Insurance" name="Take parcel insurance" />
+    <bpmn:endEvent id="End_Logistics" name="Insurance done" />
+    <bpmn:sequenceFlow id="Flow_L1" sourceRef="Start_Logistics" targetRef="Task_Insurance" />
+    <bpmn:sequenceFlow id="Flow_L2" sourceRef="Task_Insurance" targetRef="End_Logistics" />
+  </bpmn:process>
+  <bpmn:process id="Process_Warehouse" isExecutable="false">
+    <bpmn:startEvent id="Start_Warehouse" name="Shipping process started" />
+    <bpmn:task id="Task_PackageGoods" name="Package goods" />
+    <bpmn:task id="Task_PreparePickup" name="Prepare goods for pickup" />
+    <bpmn:endEvent id="End_Warehouse" name="Goods ready" />
+    <bpmn:sequenceFlow id="Flow_W1" sourceRef="Start_Warehouse" targetRef="Task_PackageGoods" />
+    <bpmn:sequenceFlow id="Flow_W2" sourceRef="Task_PackageGoods" targetRef="Task_PreparePickup" />
+    <bpmn:sequenceFlow id="Flow_W3" sourceRef="Task_PreparePickup" targetRef="End_Warehouse" />
+  </bpmn:process>
+  <bpmn:process id="Process_LogisticsCompany" isExecutable="false">
+    <bpmn:startEvent id="Start_CompanyOffer" name="Offer Request Received" />
+    <bpmn:task id="Task_MakeOffer" name="Make offer" />
+    <bpmn:task id="Task_SendDriverDetails" name="Email driver details" />
+    <bpmn:endEvent id="End_Company" name="Details sent" />
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="Start_CompanyOffer" targetRef="Task_MakeOffer" />
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_MakeOffer" targetRef="Task_SendDriverDetails" />
+    <bpmn:sequenceFlow id="Flow_C3" sourceRef="Task_SendDriverDetails" targetRef="End_Company" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_Shipping">
+      <bpmndi:BPMNShape id="Participant_Secretary_DI" bpmnElement="Participant_Secretary" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1000" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_LogisticsDept_DI" bpmnElement="Participant_LogisticsDept" isHorizontal="true">
+        <dc:Bounds x="160" y="350" width="1000" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Warehouse_DI" bpmnElement="Participant_Warehouse" isHorizontal="true">
+        <dc:Bounds x="160" y="530" width="1000" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_LogisticsCompany_DI" bpmnElement="Participant_LogisticsCompany" isHorizontal="true">
+        <dc:Bounds x="160" y="710" width="1000" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Shipping_DI" bpmnElement="Start_Shipping">
+        <dc:Bounds x="210" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ClarifyShipping_DI" bpmnElement="Task_ClarifyShipping">
+        <dc:Bounds x="280" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Amount_DI" bpmnElement="Gateway_Amount" isMarkerVisible="true">
+        <dc:Bounds x="425" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_InviteCompanies_DI" bpmnElement="Task_InviteCompanies">
+        <dc:Bounds x="530" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SelectCompany_DI" bpmnElement="Task_SelectCompany">
+        <dc:Bounds x="680" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_WriteLabel_DI" bpmnElement="Task_WriteLabel">
+        <dc:Bounds x="530" y="210" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_ReceiveDriverDetails_DI" bpmnElement="Catch_ReceiveDriverDetails" isInterrupting="true">
+        <dc:Bounds x="830" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_StoreDetails_DI" bpmnElement="Task_StoreDetails">
+        <dc:Bounds x="920" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Secretary_DI" bpmnElement="End_Secretary">
+        <dc:Bounds x="1080" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Logistics_DI" bpmnElement="Start_Logistics">
+        <dc:Bounds x="210" y="402" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Insurance_DI" bpmnElement="Task_Insurance">
+        <dc:Bounds x="280" y="380" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Logistics_DI" bpmnElement="End_Logistics">
+        <dc:Bounds x="420" y="402" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Warehouse_DI" bpmnElement="Start_Warehouse">
+        <dc:Bounds x="210" y="582" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PackageGoods_DI" bpmnElement="Task_PackageGoods">
+        <dc:Bounds x="280" y="560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PreparePickup_DI" bpmnElement="Task_PreparePickup">
+        <dc:Bounds x="430" y="560" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Warehouse_DI" bpmnElement="End_Warehouse">
+        <dc:Bounds x="580" y="582" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_CompanyOffer_DI" bpmnElement="Start_CompanyOffer">
+        <dc:Bounds x="210" y="762" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MakeOffer_DI" bpmnElement="Task_MakeOffer">
+        <dc:Bounds x="280" y="740" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendDriverDetails_DI" bpmnElement="Task_SendDriverDetails">
+        <dc:Bounds x="430" y="740" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Company_DI" bpmnElement="End_Company">
+        <dc:Bounds x="580" y="762" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_DI" bpmnElement="Flow_1">
+        <di:waypoint x="246" y="180" />
+        <di:waypoint x="280" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_DI" bpmnElement="Flow_2">
+        <di:waypoint x="380" y="180" />
+        <di:waypoint x="425" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_DI" bpmnElement="Flow_3">
+        <di:waypoint x="450" y="205" />
+        <di:waypoint x="450" y="120" />
+        <di:waypoint x="530" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_DI" bpmnElement="Flow_4">
+        <di:waypoint x="630" y="120" />
+        <di:waypoint x="680" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_DI" bpmnElement="Flow_5">
+        <di:waypoint x="450" y="205" />
+        <di:waypoint x="450" y="250" />
+        <di:waypoint x="530" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_DI" bpmnElement="Flow_6">
+        <di:waypoint x="780" y="120" />
+        <di:waypoint x="830" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_DI" bpmnElement="Flow_7">
+        <di:waypoint x="866" y="120" />
+        <di:waypoint x="920" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_DI" bpmnElement="Flow_8">
+        <di:waypoint x="630" y="250" />
+        <di:waypoint x="1080" y="250" />
+        <di:waypoint x="1080" y="198" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_DI" bpmnElement="Flow_9">
+        <di:waypoint x="1020" y="120" />
+        <di:waypoint x="1080" y="120" />
+        <di:waypoint x="1080" y="162" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_L1_DI" bpmnElement="Flow_L1">
+        <di:waypoint x="246" y="420" />
+        <di:waypoint x="280" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_L2_DI" bpmnElement="Flow_L2">
+        <di:waypoint x="380" y="420" />
+        <di:waypoint x="420" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_W1_DI" bpmnElement="Flow_W1">
+        <di:waypoint x="246" y="600" />
+        <di:waypoint x="280" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_W2_DI" bpmnElement="Flow_W2">
+        <di:waypoint x="380" y="600" />
+        <di:waypoint x="430" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_W3_DI" bpmnElement="Flow_W3">
+        <di:waypoint x="530" y="600" />
+        <di:waypoint x="580" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C1_DI" bpmnElement="Flow_C1">
+        <di:waypoint x="246" y="780" />
+        <di:waypoint x="280" y="780" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C2_DI" bpmnElement="Flow_C2">
+        <di:waypoint x="380" y="780" />
+        <di:waypoint x="430" y="780" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C3_DI" bpmnElement="Flow_C3">
+        <di:waypoint x="530" y="780" />
+        <di:waypoint x="580" y="780" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Msg_OfferRequest_DI" bpmnElement="Flow_Msg_OfferRequest">
+        <di:waypoint x="580" y="160" />
+        <di:waypoint x="580" y="740" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Msg_DriverDetails_DI" bpmnElement="Flow_Msg_DriverDetails">
+        <di:waypoint x="480" y="820" />
+        <di:waypoint x="480" y="120" />
+        <di:waypoint x="830" y="120" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_1" name="App for Participating at the Vienna Night Run" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Runner" name="Runner">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RunTest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Train</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RunRace</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Drink</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_App" name="App">
+        <bpmn:flowNodeRef>Task_SelectBlock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EnterSchedule</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Qualified</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GetNumber</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Travel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GoHome</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_LeaveWork</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_TravelMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_RunFork</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_RunJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ShowFinalTime</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Gadget" name="Fitness gadget">
+        <bpmn:flowNodeRef>Task_MeasureTest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_MeasureFinal</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_SelectBlock" name="Select starting block">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_EnterSchedule" name="Enter workday end and race start times">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_MeasureTest" name="Measure 5 km test time">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Qualified" name="Under 25 minutes?">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Train" name="Train">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_GetNumber" name="Get starting number">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Travel" name="More than 1 hour between work end and start?">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_GoHome" name="Go home before the race">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_LeaveWork" name="Leave directly from work">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_TravelMerge">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:parallelGateway id="Gateway_RunFork">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_RunRace" name="Run the Night Run">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Drink" name="Drink while running">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_RunJoin">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_MeasureFinal" name="Measure final running time">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ShowFinalTime" name="Show final running time">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_1" name="Finish">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_SelectBlock"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_SelectBlock" targetRef="Task_EnterSchedule"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_EnterSchedule" targetRef="Task_MeasureTest"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_MeasureTest" targetRef="Gateway_Qualified"/>
+    <bpmn:sequenceFlow id="Flow_5" name="Yes" sourceRef="Gateway_Qualified" targetRef="Task_GetNumber"/>
+    <bpmn:sequenceFlow id="Flow_6" name="No" sourceRef="Gateway_Qualified" targetRef="Task_Train"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_Train" targetRef="Task_MeasureTest"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_GetNumber" targetRef="Gateway_Travel"/>
+    <bpmn:sequenceFlow id="Flow_10" name="Yes" sourceRef="Gateway_Travel" targetRef="Task_GoHome"/>
+    <bpmn:sequenceFlow id="Flow_11" name="No" sourceRef="Gateway_Travel" targetRef="Task_LeaveWork"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_GoHome" targetRef="Gateway_TravelMerge"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_LeaveWork" targetRef="Gateway_TravelMerge"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Gateway_TravelMerge" targetRef="Gateway_RunFork"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Gateway_RunFork" targetRef="Task_RunRace"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Gateway_RunFork" targetRef="Task_Drink"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_RunRace" targetRef="Gateway_RunJoin"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_Drink" targetRef="Gateway_RunJoin"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Gateway_RunJoin" targetRef="Task_MeasureFinal"/>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="Task_MeasureFinal" targetRef="Task_ShowFinalTime"/>
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Task_ShowFinalTime" targetRef="EndEvent_1"/>
+  </bpmn:process>
+
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="Vienna Night Run participant" processRef="Process_1"/>
+  </bpmn:collaboration>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="2400" height="570"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Runner_di" bpmnElement="Lane_Runner" isHorizontal="true">
+        <omgdc:Bounds x="130" y="80" width="2370" height="190"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_App_di" bpmnElement="Lane_App" isHorizontal="true">
+        <omgdc:Bounds x="130" y="270" width="2370" height="190"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Gadget_di" bpmnElement="Lane_Gadget" isHorizontal="true">
+        <omgdc:Bounds x="130" y="460" width="2370" height="190"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <omgdc:Bounds x="150" y="157" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SelectBlock_di" bpmnElement="Task_SelectBlock">
+        <omgdc:Bounds x="240" y="135" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnterSchedule_di" bpmnElement="Task_EnterSchedule">
+        <omgdc:Bounds x="390" y="135" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MeasureTest_di" bpmnElement="Task_MeasureTest">
+        <omgdc:Bounds x="550" y="495" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Qualified_di" bpmnElement="Gateway_Qualified" isMarkerVisible="true">
+        <omgdc:Bounds x="685" y="335" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Train_di" bpmnElement="Task_Train">
+        <omgdc:Bounds x="850" y="135" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GetNumber_di" bpmnElement="Task_GetNumber">
+        <omgdc:Bounds x="850" y="315" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Travel_di" bpmnElement="Gateway_Travel" isMarkerVisible="true">
+        <omgdc:Bounds x="1010" y="335" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GoHome_di" bpmnElement="Task_GoHome">
+        <omgdc:Bounds x="1170" y="295" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LeaveWork_di" bpmnElement="Task_LeaveWork">
+        <omgdc:Bounds x="1170" y="385" width="120" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TravelMerge_di" bpmnElement="Gateway_TravelMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="1350" y="335" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RunFork_di" bpmnElement="Gateway_RunFork" isMarkerVisible="true">
+        <omgdc:Bounds x="1450" y="335" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RunRace_di" bpmnElement="Task_RunRace">
+        <omgdc:Bounds x="1590" y="135" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Drink_di" bpmnElement="Task_Drink">
+        <omgdc:Bounds x="1590" y="215" width="100" height="45"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RunJoin_di" bpmnElement="Gateway_RunJoin" isMarkerVisible="true">
+        <omgdc:Bounds x="1770" y="335" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MeasureFinal_di" bpmnElement="Task_MeasureFinal">
+        <omgdc:Bounds x="1900" y="495" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ShowFinalTime_di" bpmnElement="Task_ShowFinalTime">
+        <omgdc:Bounds x="2070" y="315" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <omgdc:Bounds x="2250" y="157" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="186" y="175"/>
+        <omgdi:waypoint x="240" y="175"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="340" y="175"/>
+        <omgdi:waypoint x="390" y="175"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="490" y="175"/>
+        <omgdi:waypoint x="520" y="175"/>
+        <omgdi:waypoint x="520" y="535"/>
+        <omgdi:waypoint x="550" y="535"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="650" y="535"/>
+        <omgdi:waypoint x="670" y="535"/>
+        <omgdi:waypoint x="670" y="360"/>
+        <omgdi:waypoint x="685" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="735" y="360"/>
+        <omgdi:waypoint x="850" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="710" y="335"/>
+        <omgdi:waypoint x="710" y="175"/>
+        <omgdi:waypoint x="850" y="175"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="950" y="175"/>
+        <omgdi:waypoint x="990" y="175"/>
+        <omgdi:waypoint x="990" y="535"/>
+        <omgdi:waypoint x="650" y="535"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="950" y="355"/>
+        <omgdi:waypoint x="1010" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="1035" y="335"/>
+        <omgdi:waypoint x="1035" y="335"/>
+        <omgdi:waypoint x="1170" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="1035" y="385"/>
+        <omgdi:waypoint x="1060" y="385"/>
+        <omgdi:waypoint x="1170" y="415"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="1290" y="335"/>
+        <omgdi:waypoint x="1320" y="335"/>
+        <omgdi:waypoint x="1320" y="360"/>
+        <omgdi:waypoint x="1350" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <omgdi:waypoint x="1290" y="415"/>
+        <omgdi:waypoint x="1320" y="415"/>
+        <omgdi:waypoint x="1320" y="360"/>
+        <omgdi:waypoint x="1350" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <omgdi:waypoint x="1400" y="360"/>
+        <omgdi:waypoint x="1450" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <omgdi:waypoint x="1475" y="335"/>
+        <omgdi:waypoint x="1475" y="175"/>
+        <omgdi:waypoint x="1590" y="175"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <omgdi:waypoint x="1475" y="385"/>
+        <omgdi:waypoint x="1475" y="237"/>
+        <omgdi:waypoint x="1590" y="237"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <omgdi:waypoint x="1690" y="175"/>
+        <omgdi:waypoint x="1740" y="175"/>
+        <omgdi:waypoint x="1740" y="360"/>
+        <omgdi:waypoint x="1770" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <omgdi:waypoint x="1690" y="237"/>
+        <omgdi:waypoint x="1740" y="237"/>
+        <omgdi:waypoint x="1740" y="360"/>
+        <omgdi:waypoint x="1770" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <omgdi:waypoint x="1820" y="360"/>
+        <omgdi:waypoint x="1850" y="360"/>
+        <omgdi:waypoint x="1850" y="535"/>
+        <omgdi:waypoint x="1900" y="535"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <omgdi:waypoint x="2000" y="535"/>
+        <omgdi:waypoint x="2040" y="535"/>
+        <omgdi:waypoint x="2040" y="355"/>
+        <omgdi:waypoint x="2070" y="355"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <omgdi:waypoint x="2170" y="355"/>
+        <omgdi:waypoint x="2220" y="355"/>
+        <omgdi:waypoint x="2220" y="175"/>
+        <omgdi:waypoint x="2250" y="175"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="USI Course Registration" processRef="Process_1" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_1" name="New Application for Registering for a USI Course" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Applicant" name="Applicant">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RequestOptions</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SelectCourse</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AccountExists</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_EligibleUniversity</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegisterAccount</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RequestActivation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_WaitActivation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AccountReady</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Tweet</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EnterPayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Website" name="Registration website">
+        <bpmn:flowNodeRef>Task_ShowOptions</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_SlotsAvailable</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ShowPaymentForm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IssueTicket</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_1" name="Start application">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_RequestOptions" name="Request course information">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ShowOptions" name="Check slots and display available courses and dates">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_SlotsAvailable" name="Slots available?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_SelectCourse" name="Select course and date">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_AccountExists" name="Already have an account?">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_EligibleUniversity" name="Registered at an eligible university?">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_RegisterAccount" name="Register account">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_RequestActivation" name="Request account activation">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_WaitActivation" name="Wait for activation response">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_AccountReady" name="Account ready">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Login" name="Log in">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Tweet" name="Optionally tweet invitation to friends">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ShowPaymentForm" name="Show course registration and payment form">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_EnterPayment" name="Complete registration and provide payment information">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_IssueTicket" name="Issue course ticket">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_1" name="Course ticket received">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:textAnnotation id="Annotation_TraderDetails">
+      <bpmn:text>Trader name, geographical address, and email address are not provided (CRD Art. 6(1)(b)-(c); ECD Art. 5(1)(a)-(c)).</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_TraderDetails" associationDirection="None" sourceRef="Task_ShowPaymentForm" targetRef="Annotation_TraderDetails" />
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_RequestOptions" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_RequestOptions" targetRef="Task_ShowOptions" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_ShowOptions" targetRef="Gateway_SlotsAvailable" />
+    <bpmn:sequenceFlow id="Flow_4" name="No" sourceRef="Gateway_SlotsAvailable" targetRef="Task_RequestOptions" />
+    <bpmn:sequenceFlow id="Flow_5" name="Yes" sourceRef="Gateway_SlotsAvailable" targetRef="Task_SelectCourse" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_SelectCourse" targetRef="Gateway_AccountExists" />
+    <bpmn:sequenceFlow id="Flow_7" name="Yes" sourceRef="Gateway_AccountExists" targetRef="Gateway_AccountReady" />
+    <bpmn:sequenceFlow id="Flow_8" name="No" sourceRef="Gateway_AccountExists" targetRef="Gateway_EligibleUniversity" />
+    <bpmn:sequenceFlow id="Flow_9" name="Yes" sourceRef="Gateway_EligibleUniversity" targetRef="Task_RegisterAccount" />
+    <bpmn:sequenceFlow id="Flow_10" name="No" sourceRef="Gateway_EligibleUniversity" targetRef="Task_RequestActivation" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_RegisterAccount" targetRef="Gateway_AccountReady" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_RequestActivation" targetRef="Task_WaitActivation" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_WaitActivation" targetRef="Gateway_AccountReady" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Gateway_AccountReady" targetRef="Task_Login" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_Login" targetRef="Task_Tweet" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_Tweet" targetRef="Task_ShowPaymentForm" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_ShowPaymentForm" targetRef="Task_EnterPayment" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_EnterPayment" targetRef="Task_IssueTicket" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Task_IssueTicket" targetRef="EndEvent_1" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="2450" height="650" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Applicant_di" bpmnElement="Lane_Applicant" isHorizontal="true">
+        <omgdc:Bounds x="130" y="80" width="2420" height="340" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Website_di" bpmnElement="Lane_Website" isHorizontal="true">
+        <omgdc:Bounds x="130" y="420" width="2420" height="310" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <omgdc:Bounds x="150" y="190" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RequestOptions_di" bpmnElement="Task_RequestOptions">
+        <omgdc:Bounds x="250" y="168" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ShowOptions_di" bpmnElement="Task_ShowOptions">
+        <omgdc:Bounds x="400" y="500" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_SlotsAvailable_di" bpmnElement="Gateway_SlotsAvailable" isMarkerVisible="true">
+        <omgdc:Bounds x="550" y="183" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SelectCourse_di" bpmnElement="Task_SelectCourse">
+        <omgdc:Bounds x="670" y="168" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AccountExists_di" bpmnElement="Gateway_AccountExists" isMarkerVisible="true">
+        <omgdc:Bounds x="820" y="183" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_EligibleUniversity_di" bpmnElement="Gateway_EligibleUniversity" isMarkerVisible="true">
+        <omgdc:Bounds x="950" y="315" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegisterAccount_di" bpmnElement="Task_RegisterAccount">
+        <omgdc:Bounds x="1080" y="300" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RequestActivation_di" bpmnElement="Task_RequestActivation">
+        <omgdc:Bounds x="1230" y="300" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_WaitActivation_di" bpmnElement="Task_WaitActivation">
+        <omgdc:Bounds x="1380" y="300" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AccountReady_di" bpmnElement="Gateway_AccountReady" isMarkerVisible="true">
+        <omgdc:Bounds x="1530" y="315" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Login_di" bpmnElement="Task_Login">
+        <omgdc:Bounds x="1650" y="300" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Tweet_di" bpmnElement="Task_Tweet">
+        <omgdc:Bounds x="1780" y="168" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ShowPaymentForm_di" bpmnElement="Task_ShowPaymentForm">
+        <omgdc:Bounds x="1930" y="500" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnterPayment_di" bpmnElement="Task_EnterPayment">
+        <omgdc:Bounds x="2080" y="168" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IssueTicket_di" bpmnElement="Task_IssueTicket">
+        <omgdc:Bounds x="2230" y="500" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <omgdc:Bounds x="2380" y="190" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Annotation_TraderDetails_di" bpmnElement="Annotation_TraderDetails">
+        <omgdc:Bounds x="1920" y="610" width="300" height="60" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="186" y="208" />
+        <omgdi:waypoint x="250" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="350" y="208" />
+        <omgdi:waypoint x="375" y="208" />
+        <omgdi:waypoint x="375" y="540" />
+        <omgdi:waypoint x="400" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="500" y="540" />
+        <omgdi:waypoint x="525" y="540" />
+        <omgdi:waypoint x="525" y="208" />
+        <omgdi:waypoint x="550" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="550" y="208" />
+        <omgdi:waypoint x="350" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="600" y="208" />
+        <omgdi:waypoint x="670" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="770" y="208" />
+        <omgdi:waypoint x="820" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="845" y="183" />
+        <omgdi:waypoint x="845" y="130" />
+        <omgdi:waypoint x="1555" y="130" />
+        <omgdi:waypoint x="1555" y="315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="845" y="233" />
+        <omgdi:waypoint x="845" y="340" />
+        <omgdi:waypoint x="950" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="1000" y="340" />
+        <omgdi:waypoint x="1080" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="975" y="365" />
+        <omgdi:waypoint x="975" y="400" />
+        <omgdi:waypoint x="1280" y="400" />
+        <omgdi:waypoint x="1280" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="1180" y="340" />
+        <omgdi:waypoint x="1180" y="390" />
+        <omgdi:waypoint x="1555" y="390" />
+        <omgdi:waypoint x="1555" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="1330" y="340" />
+        <omgdi:waypoint x="1380" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <omgdi:waypoint x="1480" y="340" />
+        <omgdi:waypoint x="1530" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <omgdi:waypoint x="1580" y="340" />
+        <omgdi:waypoint x="1650" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <omgdi:waypoint x="1750" y="340" />
+        <omgdi:waypoint x="1765" y="340" />
+        <omgdi:waypoint x="1765" y="208" />
+        <omgdi:waypoint x="1780" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <omgdi:waypoint x="1880" y="208" />
+        <omgdi:waypoint x="1905" y="208" />
+        <omgdi:waypoint x="1905" y="540" />
+        <omgdi:waypoint x="1930" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <omgdi:waypoint x="2030" y="540" />
+        <omgdi:waypoint x="2055" y="540" />
+        <omgdi:waypoint x="2055" y="208" />
+        <omgdi:waypoint x="2080" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <omgdi:waypoint x="2180" y="208" />
+        <omgdi:waypoint x="2205" y="208" />
+        <omgdi:waypoint x="2205" y="540" />
+        <omgdi:waypoint x="2230" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <omgdi:waypoint x="2330" y="540" />
+        <omgdi:waypoint x="2355" y="540" />
+        <omgdi:waypoint x="2355" y="208" />
+        <omgdi:waypoint x="2380" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_TraderDetails_di" bpmnElement="Association_TraderDetails">
+        <omgdi:waypoint x="1980" y="580" />
+        <omgdi:waypoint x="1980" y="610" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,479 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration">
+    <bpmn:participant id="RecruitmentPool" name="Recruitment" processRef="RecruitmentProcess"/>
+    <bpmn:participant id="AccessPool" name="HR — access requests" processRef="AccessProcess"/>
+    <bpmn:participant id="ApplicantPool" name="Rejected applicant" processRef="ApplicantProcess"/>
+    <bpmn:messageFlow id="RequestMessage" name="Email request to access personal data" sourceRef="ApplicantRequest" targetRef="AccessRequest"/>
+    <bpmn:messageFlow id="ResponseMessage" name="Access response" sourceRef="AccessResponse" targetRef="ApplicantResponse"/>
+    <bpmn:messageFlow id="ExtendedResponseMessage" name="Access response" sourceRef="ExtendedResponse" targetRef="ApplicantResponse"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="RecruitmentProcess" isExecutable="false">
+    <bpmn:laneSet id="RecruitmentLanes">
+      <bpmn:lane id="DepartmentLane" name="Department">
+        <bpmn:flowNodeRef>NeedIdentified</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="HRLane" name="HR">
+        <bpmn:flowNodeRef>CreatePost</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CollectScreen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PhoneInterview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>InviteCandidates</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PreferenceGateway</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>InPersonInterview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>VirtualInterview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>InterviewMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SelectAndRetain</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ExtendOffer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>OfferAccepted</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NegotiateSalary</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ReviseOffer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Paperwork</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Orientation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Training</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TeamIntegration</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RecruitmentEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="NeedIdentified" name="Department identifies hiring need">
+      <bpmn:outgoing>R1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="CreatePost" name="Create job description and post on job boards">
+      <bpmn:incoming>R1</bpmn:incoming>
+      <bpmn:outgoing>R2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="CollectScreen" name="Collect and screen resumes">
+      <bpmn:incoming>R2</bpmn:incoming>
+      <bpmn:outgoing>R3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="PhoneInterview" name="Conduct initial phone interviews">
+      <bpmn:incoming>R3</bpmn:incoming>
+      <bpmn:outgoing>R4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="InviteCandidates" name="Invite selected candidates">
+      <bpmn:incoming>R4</bpmn:incoming>
+      <bpmn:outgoing>R5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="PreferenceGateway" name="Candidate interview preference?" gatewayDirection="Diverging">
+      <bpmn:incoming>R5</bpmn:incoming>
+      <bpmn:outgoing>R6</bpmn:outgoing>
+      <bpmn:outgoing>R7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="InPersonInterview" name="Conduct in-person interview">
+      <bpmn:incoming>R6</bpmn:incoming>
+      <bpmn:outgoing>R8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="VirtualInterview" name="Conduct virtual interview">
+      <bpmn:incoming>R7</bpmn:incoming>
+      <bpmn:outgoing>R9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="InterviewMerge" gatewayDirection="Converging">
+      <bpmn:incoming>R8</bpmn:incoming>
+      <bpmn:incoming>R9</bpmn:incoming>
+      <bpmn:outgoing>R10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="SelectAndRetain" name="Choose candidate; notify rejected applicants and retain their data securely only as long as necessary">
+      <bpmn:incoming>R10</bpmn:incoming>
+      <bpmn:outgoing>R11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="ExtendOffer" name="Extend offer">
+      <bpmn:incoming>R11</bpmn:incoming>
+      <bpmn:outgoing>R12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="OfferAccepted" name="Offer accepted?" gatewayDirection="Diverging">
+      <bpmn:incoming>R12</bpmn:incoming>
+      <bpmn:incoming>R15</bpmn:incoming>
+      <bpmn:outgoing>R13</bpmn:outgoing>
+      <bpmn:outgoing>R14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="NegotiateSalary" name="Negotiate salary">
+      <bpmn:incoming>R14</bpmn:incoming>
+      <bpmn:outgoing>R16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="ReviseOffer" name="Revise offer">
+      <bpmn:incoming>R16</bpmn:incoming>
+      <bpmn:outgoing>R15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Paperwork" name="Complete onboarding paperwork">
+      <bpmn:incoming>R13</bpmn:incoming>
+      <bpmn:outgoing>R17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Orientation" name="Complete orientation">
+      <bpmn:incoming>R17</bpmn:incoming>
+      <bpmn:outgoing>R18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Training" name="Complete training">
+      <bpmn:incoming>R18</bpmn:incoming>
+      <bpmn:outgoing>R19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="TeamIntegration" name="Integrate new hire into the team">
+      <bpmn:incoming>R19</bpmn:incoming>
+      <bpmn:outgoing>R20</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="RecruitmentEnd" name="New hire fully integrated">
+      <bpmn:incoming>R20</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="R1" sourceRef="NeedIdentified" targetRef="CreatePost"/>
+    <bpmn:sequenceFlow id="R2" sourceRef="CreatePost" targetRef="CollectScreen"/>
+    <bpmn:sequenceFlow id="R3" sourceRef="CollectScreen" targetRef="PhoneInterview"/>
+    <bpmn:sequenceFlow id="R4" sourceRef="PhoneInterview" targetRef="InviteCandidates"/>
+    <bpmn:sequenceFlow id="R5" sourceRef="InviteCandidates" targetRef="PreferenceGateway"/>
+    <bpmn:sequenceFlow id="R6" name="In person" sourceRef="PreferenceGateway" targetRef="InPersonInterview"/>
+    <bpmn:sequenceFlow id="R7" name="Virtual" sourceRef="PreferenceGateway" targetRef="VirtualInterview"/>
+    <bpmn:sequenceFlow id="R8" sourceRef="InPersonInterview" targetRef="InterviewMerge"/>
+    <bpmn:sequenceFlow id="R9" sourceRef="VirtualInterview" targetRef="InterviewMerge"/>
+    <bpmn:sequenceFlow id="R10" sourceRef="InterviewMerge" targetRef="SelectAndRetain"/>
+    <bpmn:sequenceFlow id="R11" sourceRef="SelectAndRetain" targetRef="ExtendOffer"/>
+    <bpmn:sequenceFlow id="R12" sourceRef="ExtendOffer" targetRef="OfferAccepted"/>
+    <bpmn:sequenceFlow id="R13" name="Yes" sourceRef="OfferAccepted" targetRef="Paperwork"/>
+    <bpmn:sequenceFlow id="R14" name="No" sourceRef="OfferAccepted" targetRef="NegotiateSalary"/>
+    <bpmn:sequenceFlow id="R15" sourceRef="ReviseOffer" targetRef="OfferAccepted"/>
+    <bpmn:sequenceFlow id="R16" sourceRef="NegotiateSalary" targetRef="ReviseOffer"/>
+    <bpmn:sequenceFlow id="R17" sourceRef="Paperwork" targetRef="Orientation"/>
+    <bpmn:sequenceFlow id="R18" sourceRef="Orientation" targetRef="Training"/>
+    <bpmn:sequenceFlow id="R19" sourceRef="Training" targetRef="TeamIntegration"/>
+    <bpmn:sequenceFlow id="R20" sourceRef="TeamIntegration" targetRef="RecruitmentEnd"/>
+  </bpmn:process>
+
+  <bpmn:process id="AccessProcess" isExecutable="false">
+    <bpmn:startEvent id="AccessServiceStart" name="Access request service active">
+      <bpmn:outgoing>A1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:intermediateCatchEvent id="AccessRequest" name="Receive emailed request">
+      <bpmn:incoming>A1</bpmn:incoming>
+      <bpmn:outgoing>A2</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="AssessAndCompile" name="Confirm processing and compile personal data and Article 15 information">
+      <bpmn:incoming>A2</bpmn:incoming>
+      <bpmn:outgoing>A3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="ExtensionNeeded" name="Is an extension necessary?" gatewayDirection="Diverging">
+      <bpmn:incoming>A3</bpmn:incoming>
+      <bpmn:outgoing>A4</bpmn:outgoing>
+      <bpmn:outgoing>A5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="RespondWithinMonth" name="Respond without undue delay and within one month; use electronic form where possible">
+      <bpmn:incoming>A4</bpmn:incoming>
+      <bpmn:outgoing>A6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="AccessResponse" name="Send access response">
+      <bpmn:incoming>A6</bpmn:incoming>
+      <bpmn:outgoing>A8</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="NotifyExtension" name="Within the first month, notify applicant of extension and reasons">
+      <bpmn:incoming>A5</bpmn:incoming>
+      <bpmn:outgoing>A7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="RespondExtended" name="Send access response within the extended period, no later than three months total">
+      <bpmn:incoming>A7</bpmn:incoming>
+      <bpmn:outgoing>A9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="ExtendedResponse" name="Send access response">
+      <bpmn:incoming>A9</bpmn:incoming>
+      <bpmn:outgoing>A10</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:exclusiveGateway id="ResponseMerge" gatewayDirection="Converging">
+      <bpmn:incoming>A8</bpmn:incoming>
+      <bpmn:incoming>A10</bpmn:incoming>
+      <bpmn:outgoing>A11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="AccessEnd" name="Request completed">
+      <bpmn:incoming>A11</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="A1" sourceRef="AccessServiceStart" targetRef="AccessRequest"/>
+    <bpmn:sequenceFlow id="A2" sourceRef="AccessRequest" targetRef="AssessAndCompile"/>
+    <bpmn:sequenceFlow id="A3" sourceRef="AssessAndCompile" targetRef="ExtensionNeeded"/>
+    <bpmn:sequenceFlow id="A4" name="No" sourceRef="ExtensionNeeded" targetRef="RespondWithinMonth"/>
+    <bpmn:sequenceFlow id="A5" name="Yes" sourceRef="ExtensionNeeded" targetRef="NotifyExtension"/>
+    <bpmn:sequenceFlow id="A6" sourceRef="RespondWithinMonth" targetRef="AccessResponse"/>
+    <bpmn:sequenceFlow id="A7" sourceRef="NotifyExtension" targetRef="RespondExtended"/>
+    <bpmn:sequenceFlow id="A8" sourceRef="AccessResponse" targetRef="ResponseMerge"/>
+    <bpmn:sequenceFlow id="A9" sourceRef="RespondExtended" targetRef="ExtendedResponse"/>
+    <bpmn:sequenceFlow id="A10" sourceRef="ExtendedResponse" targetRef="ResponseMerge"/>
+    <bpmn:sequenceFlow id="A11" sourceRef="ResponseMerge" targetRef="AccessEnd"/>
+  </bpmn:process>
+
+  <bpmn:process id="ApplicantProcess" isExecutable="false">
+    <bpmn:startEvent id="ApplicantStart" name="Application rejected">
+      <bpmn:outgoing>P1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="WaitWeeks" name="Wait weeks after rejection">
+      <bpmn:incoming>P1</bpmn:incoming>
+      <bpmn:outgoing>P2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="ApplicantRequest" name="Email HR requesting access to personal data">
+      <bpmn:incoming>P2</bpmn:incoming>
+      <bpmn:outgoing>P3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="ApplicantResponse" name="Receive HR response">
+      <bpmn:incoming>P3</bpmn:incoming>
+      <bpmn:outgoing>P4</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="ApplicantEnd" name="Request response received">
+      <bpmn:incoming>P4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="P1" sourceRef="ApplicantStart" targetRef="WaitWeeks"/>
+    <bpmn:sequenceFlow id="P2" sourceRef="WaitWeeks" targetRef="ApplicantRequest"/>
+    <bpmn:sequenceFlow id="P3" sourceRef="ApplicantRequest" targetRef="ApplicantResponse"/>
+    <bpmn:sequenceFlow id="P4" sourceRef="ApplicantResponse" targetRef="ApplicantEnd"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="RecruitmentPool_di" bpmnElement="RecruitmentPool" isHorizontal="true">
+        <omgdc:Bounds x="50" y="80" width="2800" height="390"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DepartmentLane_di" bpmnElement="DepartmentLane" isHorizontal="true">
+        <omgdc:Bounds x="80" y="80" width="2770" height="110"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HRLane_di" bpmnElement="HRLane" isHorizontal="true">
+        <omgdc:Bounds x="80" y="190" width="2770" height="280"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="NeedIdentified_di" bpmnElement="NeedIdentified">
+        <omgdc:Bounds x="120" y="117" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CreatePost_di" bpmnElement="CreatePost">
+        <omgdc:Bounds x="220" y="220" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CollectScreen_di" bpmnElement="CollectScreen">
+        <omgdc:Bounds x="380" y="220" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PhoneInterview_di" bpmnElement="PhoneInterview">
+        <omgdc:Bounds x="540" y="220" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="InviteCandidates_di" bpmnElement="InviteCandidates">
+        <omgdc:Bounds x="700" y="220" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PreferenceGateway_di" bpmnElement="PreferenceGateway" isMarkerVisible="true">
+        <omgdc:Bounds x="840" y="235" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="InPersonInterview_di" bpmnElement="InPersonInterview">
+        <omgdc:Bounds x="960" y="205" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="VirtualInterview_di" bpmnElement="VirtualInterview">
+        <omgdc:Bounds x="960" y="325" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="InterviewMerge_di" bpmnElement="InterviewMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="1090" y="235" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SelectAndRetain_di" bpmnElement="SelectAndRetain">
+        <omgdc:Bounds x="1190" y="220" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ExtendOffer_di" bpmnElement="ExtendOffer">
+        <omgdc:Bounds x="1380" y="220" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OfferAccepted_di" bpmnElement="OfferAccepted" isMarkerVisible="true">
+        <omgdc:Bounds x="1510" y="235" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NegotiateSalary_di" bpmnElement="NegotiateSalary">
+        <omgdc:Bounds x="1600" y="220" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReviseOffer_di" bpmnElement="ReviseOffer">
+        <omgdc:Bounds x="1760" y="220" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Paperwork_di" bpmnElement="Paperwork">
+        <omgdc:Bounds x="1900" y="220" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Orientation_di" bpmnElement="Orientation">
+        <omgdc:Bounds x="2070" y="220" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Training_di" bpmnElement="Training">
+        <omgdc:Bounds x="2240" y="220" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TeamIntegration_di" bpmnElement="TeamIntegration">
+        <omgdc:Bounds x="2410" y="220" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RecruitmentEnd_di" bpmnElement="RecruitmentEnd">
+        <omgdc:Bounds x="2590" y="242" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="R1_di" bpmnElement="R1">
+        <omgdi:waypoint x="156" y="135"/><omgdi:waypoint x="190" y="135"/><omgdi:waypoint x="190" y="260"/><omgdi:waypoint x="220" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R2_di" bpmnElement="R2">
+        <omgdi:waypoint x="340" y="260"/><omgdi:waypoint x="380" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R3_di" bpmnElement="R3">
+        <omgdi:waypoint x="500" y="260"/><omgdi:waypoint x="540" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R4_di" bpmnElement="R4">
+        <omgdi:waypoint x="660" y="260"/><omgdi:waypoint x="700" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R5_di" bpmnElement="R5">
+        <omgdi:waypoint x="820" y="260"/><omgdi:waypoint x="840" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R6_di" bpmnElement="R6">
+        <omgdi:waypoint x="865" y="235"/><omgdi:waypoint x="865" y="220"/><omgdi:waypoint x="960" y="220"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R7_di" bpmnElement="R7">
+        <omgdi:waypoint x="865" y="285"/><omgdi:waypoint x="865" y="365"/><omgdi:waypoint x="960" y="365"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R8_di" bpmnElement="R8">
+        <omgdi:waypoint x="1060" y="245"/><omgdi:waypoint x="1075" y="245"/><omgdi:waypoint x="1075" y="260"/><omgdi:waypoint x="1090" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R9_di" bpmnElement="R9">
+        <omgdi:waypoint x="1060" y="365"/><omgdi:waypoint x="1075" y="365"/><omgdi:waypoint x="1075" y="260"/><omgdi:waypoint x="1090" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R10_di" bpmnElement="R10">
+        <omgdi:waypoint x="1140" y="260"/><omgdi:waypoint x="1190" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R11_di" bpmnElement="R11">
+        <omgdi:waypoint x="1340" y="260"/><omgdi:waypoint x="1380" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R12_di" bpmnElement="R12">
+        <omgdi:waypoint x="1480" y="260"/><omgdi:waypoint x="1510" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R13_di" bpmnElement="R13">
+        <omgdi:waypoint x="1535" y="235"/><omgdi:waypoint x="1535" y="205"/><omgdi:waypoint x="1960" y="205"/><omgdi:waypoint x="1960" y="220"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R14_di" bpmnElement="R14">
+        <omgdi:waypoint x="1560" y="260"/><omgdi:waypoint x="1600" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R15_di" bpmnElement="R15">
+        <omgdi:waypoint x="1860" y="260"/><omgdi:waypoint x="1880" y="260"/><omgdi:waypoint x="1880" y="370"/><omgdi:waypoint x="1535" y="370"/><omgdi:waypoint x="1535" y="285"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R16_di" bpmnElement="R16">
+        <omgdi:waypoint x="1720" y="260"/><omgdi:waypoint x="1760" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R17_di" bpmnElement="R17">
+        <omgdi:waypoint x="2020" y="260"/><omgdi:waypoint x="2070" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R18_di" bpmnElement="R18">
+        <omgdi:waypoint x="2190" y="260"/><omgdi:waypoint x="2240" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R19_di" bpmnElement="R19">
+        <omgdi:waypoint x="2360" y="260"/><omgdi:waypoint x="2410" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="R20_di" bpmnElement="R20">
+        <omgdi:waypoint x="2530" y="260"/><omgdi:waypoint x="2590" y="260"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNShape id="AccessPool_di" bpmnElement="AccessPool" isHorizontal="true">
+        <omgdc:Bounds x="50" y="570" width="2800" height="240"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AccessServiceStart_di" bpmnElement="AccessServiceStart">
+        <omgdc:Bounds x="120" y="652" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AccessRequest_di" bpmnElement="AccessRequest">
+        <omgdc:Bounds x="260" y="652" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AssessAndCompile_di" bpmnElement="AssessAndCompile">
+        <omgdc:Bounds x="340" y="630" width="170" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ExtensionNeeded_di" bpmnElement="ExtensionNeeded" isMarkerVisible="true">
+        <omgdc:Bounds x="560" y="645" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RespondWithinMonth_di" bpmnElement="RespondWithinMonth">
+        <omgdc:Bounds x="680" y="600" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AccessResponse_di" bpmnElement="AccessResponse">
+        <omgdc:Bounds x="920" y="622" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NotifyExtension_di" bpmnElement="NotifyExtension">
+        <omgdc:Bounds x="680" y="710" width="180" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RespondExtended_di" bpmnElement="RespondExtended">
+        <omgdc:Bounds x="920" y="700" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ExtendedResponse_di" bpmnElement="ExtendedResponse">
+        <omgdc:Bounds x="1160" y="722" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ResponseMerge_di" bpmnElement="ResponseMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="1280" y="645" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AccessEnd_di" bpmnElement="AccessEnd">
+        <omgdc:Bounds x="1410" y="652" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="A1_di" bpmnElement="A1">
+        <omgdi:waypoint x="156" y="670"/><omgdi:waypoint x="260" y="670"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A2_di" bpmnElement="A2">
+        <omgdi:waypoint x="296" y="670"/><omgdi:waypoint x="340" y="670"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A3_di" bpmnElement="A3">
+        <omgdi:waypoint x="510" y="670"/><omgdi:waypoint x="560" y="670"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A4_di" bpmnElement="A4">
+        <omgdi:waypoint x="585" y="645"/><omgdi:waypoint x="585" y="640"/><omgdi:waypoint x="680" y="640"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A5_di" bpmnElement="A5">
+        <omgdi:waypoint x="585" y="695"/><omgdi:waypoint x="585" y="740"/><omgdi:waypoint x="680" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A6_di" bpmnElement="A6">
+        <omgdi:waypoint x="860" y="640"/><omgdi:waypoint x="920" y="640"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A7_di" bpmnElement="A7">
+        <omgdi:waypoint x="860" y="740"/><omgdi:waypoint x="920" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A8_di" bpmnElement="A8">
+        <omgdi:waypoint x="956" y="640"/><omgdi:waypoint x="1260" y="640"/><omgdi:waypoint x="1260" y="670"/><omgdi:waypoint x="1280" y="670"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A9_di" bpmnElement="A9">
+        <omgdi:waypoint x="1100" y="740"/><omgdi:waypoint x="1160" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A10_di" bpmnElement="A10">
+        <omgdi:waypoint x="1196" y="740"/><omgdi:waypoint x="1260" y="740"/><omgdi:waypoint x="1260" y="670"/><omgdi:waypoint x="1280" y="670"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A11_di" bpmnElement="A11">
+        <omgdi:waypoint x="1330" y="670"/><omgdi:waypoint x="1410" y="670"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNShape id="ApplicantPool_di" bpmnElement="ApplicantPool" isHorizontal="true">
+        <omgdc:Bounds x="50" y="900" width="2800" height="180"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ApplicantStart_di" bpmnElement="ApplicantStart">
+        <omgdc:Bounds x="120" y="972" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WaitWeeks_di" bpmnElement="WaitWeeks">
+        <omgdc:Bounds x="230" y="950" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ApplicantRequest_di" bpmnElement="ApplicantRequest">
+        <omgdc:Bounds x="420" y="972" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ApplicantResponse_di" bpmnElement="ApplicantResponse">
+        <omgdc:Bounds x="760" y="972" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ApplicantEnd_di" bpmnElement="ApplicantEnd">
+        <omgdc:Bounds x="900" y="972" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="P1_di" bpmnElement="P1">
+        <omgdi:waypoint x="156" y="990"/><omgdi:waypoint x="230" y="990"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2_di" bpmnElement="P2">
+        <omgdi:waypoint x="350" y="990"/><omgdi:waypoint x="420" y="990"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P3_di" bpmnElement="P3">
+        <omgdi:waypoint x="456" y="990"/><omgdi:waypoint x="760" y="990"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P4_di" bpmnElement="P4">
+        <omgdi:waypoint x="796" y="990"/><omgdi:waypoint x="900" y="990"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="RequestMessage_di" bpmnElement="RequestMessage">
+        <omgdi:waypoint x="438" y="972"/><omgdi:waypoint x="438" y="840"/><omgdi:waypoint x="278" y="840"/><omgdi:waypoint x="278" y="688"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ResponseMessage_di" bpmnElement="ResponseMessage">
+        <omgdi:waypoint x="938" y="658"/><omgdi:waypoint x="938" y="850"/><omgdi:waypoint x="778" y="850"/><omgdi:waypoint x="778" y="972"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ExtendedResponseMessage_di" bpmnElement="ExtendedResponseMessage">
+        <omgdi:waypoint x="1178" y="758"/><omgdi:waypoint x="1178" y="850"/><omgdi:waypoint x="778" y="850"/><omgdi:waypoint x="778" y="972"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

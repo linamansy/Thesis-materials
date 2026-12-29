@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Customer" name="Customer">
+        <bpmn:flowNodeRef>Start_Complaint</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Feedback</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Case</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Service" name="Customer Service">
+        <bpmn:flowNodeRef>Task_LogAssign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NotifyApproved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NotifyRejected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ResolveApproved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ResolveRejected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Merge</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Investigation" name="Investigation Department">
+        <bpmn:flowNodeRef>Task_Investigate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Refund</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Finance" name="Finance">
+        <bpmn:flowNodeRef>Task_ProcessRefund</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_Complaint" name="Complaint filed">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_LogAssign" name="Log complaint and assign department">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Investigate" name="Review details and investigate">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Refund" name="Refund approved?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_NotifyApproved" name="Notify customer: refund approved">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_NotifyRejected" name="Notify customer: refund rejected">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ProcessRefund" name="Process reimbursement">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ResolveApproved" name="Mark case resolved">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ResolveRejected" name="Mark case resolved">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Merge">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Feedback" name="Provide satisfaction feedback">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Case" name="Process complete">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Complaint" targetRef="Task_LogAssign"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_LogAssign" targetRef="Task_Investigate"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Investigate" targetRef="Gateway_Refund"/>
+    <bpmn:sequenceFlow id="Flow_4" name="Yes" sourceRef="Gateway_Refund" targetRef="Task_NotifyApproved"/>
+    <bpmn:sequenceFlow id="Flow_5" name="No" sourceRef="Gateway_Refund" targetRef="Task_NotifyRejected"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_NotifyApproved" targetRef="Task_ProcessRefund"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_ProcessRefund" targetRef="Task_ResolveApproved"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_ResolveApproved" targetRef="Gateway_Merge"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_NotifyRejected" targetRef="Task_ResolveRejected"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_ResolveRejected" targetRef="Gateway_Merge"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Gateway_Merge" targetRef="Task_Feedback"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_Feedback" targetRef="End_Case"/>
+  </bpmn:process>
+
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="Complaint Resolution" processRef="Process_1"/>
+  </bpmn:collaboration>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <omgdc:Bounds x="100" y="100" width="1900" height="520"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Customer_di" bpmnElement="Lane_Customer" isHorizontal="true">
+        <omgdc:Bounds x="130" y="100" width="1870" height="130"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Service_di" bpmnElement="Lane_Service" isHorizontal="true">
+        <omgdc:Bounds x="130" y="230" width="1870" height="130"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Investigation_di" bpmnElement="Lane_Investigation" isHorizontal="true">
+        <omgdc:Bounds x="130" y="360" width="1870" height="130"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Finance_di" bpmnElement="Lane_Finance" isHorizontal="true">
+        <omgdc:Bounds x="130" y="490" width="1870" height="130"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_Complaint_di" bpmnElement="Start_Complaint">
+        <omgdc:Bounds x="150" y="147" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LogAssign_di" bpmnElement="Task_LogAssign">
+        <omgdc:Bounds x="260" y="255" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Investigate_di" bpmnElement="Task_Investigate">
+        <omgdc:Bounds x="430" y="385" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Refund_di" bpmnElement="Gateway_Refund" isMarkerVisible="true">
+        <omgdc:Bounds x="600" y="400" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NotifyApproved_di" bpmnElement="Task_NotifyApproved">
+        <omgdc:Bounds x="740" y="255" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NotifyRejected_di" bpmnElement="Task_NotifyRejected">
+        <omgdc:Bounds x="900" y="255" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProcessRefund_di" bpmnElement="Task_ProcessRefund">
+        <omgdc:Bounds x="970" y="515" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ResolveApproved_di" bpmnElement="Task_ResolveApproved">
+        <omgdc:Bounds x="1130" y="255" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ResolveRejected_di" bpmnElement="Task_ResolveRejected">
+        <omgdc:Bounds x="1300" y="255" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Merge_di" bpmnElement="Gateway_Merge" isMarkerVisible="true">
+        <omgdc:Bounds x="1490" y="280" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Feedback_di" bpmnElement="Task_Feedback">
+        <omgdc:Bounds x="1610" y="125" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Case_di" bpmnElement="End_Case">
+        <omgdc:Bounds x="1780" y="147" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="186" y="165"/>
+        <omgdi:waypoint x="220" y="165"/>
+        <omgdi:waypoint x="220" y="295"/>
+        <omgdi:waypoint x="260" y="295"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="360" y="295"/>
+        <omgdi:waypoint x="390" y="295"/>
+        <omgdi:waypoint x="390" y="425"/>
+        <omgdi:waypoint x="430" y="425"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="530" y="425"/>
+        <omgdi:waypoint x="600" y="425"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="625" y="400"/>
+        <omgdi:waypoint x="625" y="295"/>
+        <omgdi:waypoint x="740" y="295"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="650" y="425"/>
+        <omgdi:waypoint x="680" y="425"/>
+        <omgdi:waypoint x="680" y="350"/>
+        <omgdi:waypoint x="900" y="350"/>
+        <omgdi:waypoint x="900" y="295"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="840" y="295"/>
+        <omgdi:waypoint x="870" y="295"/>
+        <omgdi:waypoint x="870" y="555"/>
+        <omgdi:waypoint x="970" y="555"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="1070" y="555"/>
+        <omgdi:waypoint x="1090" y="555"/>
+        <omgdi:waypoint x="1090" y="295"/>
+        <omgdi:waypoint x="1130" y="295"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="1230" y="295"/>
+        <omgdi:waypoint x="1260" y="295"/>
+        <omgdi:waypoint x="1260" y="305"/>
+        <omgdi:waypoint x="1490" y="305"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="1000" y="295"/>
+        <omgdi:waypoint x="1300" y="295"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="1400" y="295"/>
+        <omgdi:waypoint x="1450" y="295"/>
+        <omgdi:waypoint x="1450" y="305"/>
+        <omgdi:waypoint x="1490" y="305"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="1540" y="305"/>
+        <omgdi:waypoint x="1560" y="305"/>
+        <omgdi:waypoint x="1560" y="165"/>
+        <omgdi:waypoint x="1610" y="165"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="1710" y="165"/>
+        <omgdi:waypoint x="1780" y="165"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

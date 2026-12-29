@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_EShop" name="E-Shop System" processRef="Process_EShop" />
+    <bpmn:messageFlow id="Flow_Msg_Login" name="Login Credentials" sourceRef="Task_Login" targetRef="Task_Check_Login" />
+    <bpmn:messageFlow id="Flow_Msg_Login_Conf" name="Login Confirmation" sourceRef="Task_Check_Login" targetRef="Event_Login_Received" />
+    <bpmn:messageFlow id="Flow_Msg_Order_Finish" name="Order Finished" sourceRef="Task_Finish_Order" targetRef="Event_Order_Done" />
+    <bpmn:messageFlow id="Flow_Msg_Bank_Conf" name="Payment Confirmation" sourceRef="Task_Bank_Process" targetRef="Event_Bank_Received" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer" name="Wants to shop" />
+    <bpmn:task id="Task_Login" name="Log into E-Shop" />
+    <bpmn:intermediateCatchEvent id="Event_Login_Received" name="Login Confirmation Received">
+      <bpmn:messageEventDefinition id="MsgDef_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_Login_Success" name="Login Successful?" />
+    <bpmn:endEvent id="End_Login_Failed" name="Shopping Stops" />
+    <bpmn:task id="Task_Select_Product" name="Select Product" />
+    <bpmn:task id="Task_Add_To_Cart" name="Add to Shopping Cart" />
+    <bpmn:task id="Task_Save_Product" name="Save Product" />
+    <bpmn:exclusiveGateway id="Gateway_All_Selected" name="All products selected?" />
+    <bpmn:task id="Task_Enter_Payment" name="Enter Payment Data" />
+    <bpmn:intermediateCatchEvent id="Event_Bank_Received" name="Bank Confirmation Received">
+      <bpmn:messageEventDefinition id="MsgDef_2" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Enter_Shipping" name="Enter Shipping Address" />
+    <bpmn:exclusiveGateway id="Gateway_Check_Ready" name="Payment &amp; Address Ready?" />
+    <bpmn:endEvent id="Event_Order_Done" name="Order Complete" />
+
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_Customer" targetRef="Task_Login" />
+    <bpmn:sequenceFlow id="F2" sourceRef="Task_Login" targetRef="Event_Login_Received" />
+    <bpmn:sequenceFlow id="F3" sourceRef="Event_Login_Received" targetRef="Gateway_Login_Success" />
+    <bpmn:sequenceFlow id="F4" sourceRef="Gateway_Login_Success" targetRef="End_Login_Failed" name="No" />
+    <bpmn:sequenceFlow id="F5" sourceRef="Gateway_Login_Success" targetRef="Task_Select_Product" name="Yes" />
+    <bpmn:sequenceFlow id="F6" sourceRef="Task_Select_Product" targetRef="Task_Add_To_Cart" />
+    <bpmn:sequenceFlow id="F7" sourceRef="Task_Add_To_Cart" targetRef="Task_Save_Product" />
+    <bpmn:sequenceFlow id="F8" sourceRef="Task_Save_Product" targetRef="Gateway_All_Selected" />
+    <bpmn:sequenceFlow id="F9" sourceRef="Gateway_All_Selected" targetRef="Task_Select_Product" name="No" />
+    <bpmn:sequenceFlow id="F10" sourceRef="Gateway_All_Selected" targetRef="Task_Enter_Payment" name="Yes" />
+    <bpmn:sequenceFlow id="F11" sourceRef="Task_Enter_Payment" targetRef="Event_Bank_Received" />
+    <bpmn:sequenceFlow id="F12" sourceRef="Event_Bank_Received" targetRef="Task_Enter_Shipping" />
+    <bpmn:sequenceFlow id="F13" sourceRef="Task_Enter_Shipping" targetRef="Gateway_Check_Ready" />
+    <bpmn:sequenceFlow id="F14" sourceRef="Gateway_Check_Ready" targetRef="Event_Order_Done" name="Yes" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_EShop" isExecutable="false">
+    <bpmn:task id="Task_Check_Login" name="Check Credentials" />
+    <bpmn:parallelGateway id="Gateway_Parallel_Start" name="Order Finished" />
+    <bpmn:task id="Task_Prepare_Payment" name="Prepare Payment" />
+    <bpmn:task id="Task_Prepare_Shipment" name="Prepare Shipment" />
+    <bpmn:task id="Task_Bank_Process" name="Bank Process" />
+    <bpmn:task id="Task_Finish_Order" name="Finish Order" />
+    <bpmn:endEvent id="End_EShop" name="System Done" />
+
+    <bpmn:sequenceFlow id="FS1" sourceRef="Gateway_Parallel_Start" targetRef="Task_Prepare_Payment" />
+    <bpmn:sequenceFlow id="FS2" sourceRef="Gateway_Parallel_Start" targetRef="Task_Prepare_Shipment" />
+    <bpmn:sequenceFlow id="FS3" sourceRef="Task_Prepare_Payment" targetRef="Task_Bank_Process" />
+    <bpmn:sequenceFlow id="FS4" sourceRef="Task_Prepare_Shipment" targetRef="Task_Finish_Order" />
+    <bpmn:sequenceFlow id="FS5" sourceRef="Task_Bank_Process" targetRef="Task_Finish_Order" />
+    <bpmn:sequenceFlow id="FS6" sourceRef="Task_Finish_Order" targetRef="End_EShop" />
+    <bpmn:sequenceFlow id="FS7" sourceRef="Task_Check_Login" targetRef="Gateway_Parallel_Start" />
+  </bpmn:process>
+</bpmn:definitions>

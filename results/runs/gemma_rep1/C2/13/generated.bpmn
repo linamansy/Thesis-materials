@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Complaint">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_CS" name="Customer Service" processRef="Process_CS" />
+    <bpmn:participant id="Participant_Finance" name="Financial Team" processRef="Process_Finance" />
+    <bpmn:messageFlow id="Flow_Msg_Complaint" name="File Complaint" sourceRef="StartEvent_Customer" targetRef="StartEvent_CS" />
+    <bpmn:messageFlow id="Flow_Msg_Decision" name="Notify Decision" sourceRef="Task_Notify_Customer" targetRef="IntermediateCatch_Decision" />
+    <bpmn:messageFlow id="Flow_Msg_Refund" name="Process Refund" sourceRef="Task_Process_Refund" targetRef="IntermediateCatch_Refund" />
+    <bpmn:messageFlow id="Flow_Msg_Feedback" name="Provide Feedback" sourceRef="Task_Provide_Feedback" targetRef="EndEvent_Customer_Done" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Customer" name="Need to Complain" />
+    <bpmn:intermediateCatchEvent id="IntermediateCatch_Decision" name="Receive Decision">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="IntermediateCatch_Refund" name="Receive Refund">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_2" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Provide_Feedback" name="Provide Feedback" />
+    <bpmn:endEvent id="EndEvent_Customer_Done" name="Complaint Processed" />
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="StartEvent_Customer" targetRef="IntermediateCatch_Decision" />
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="IntermediateCatch_Decision" targetRef="IntermediateCatch_Refund" />
+    <bpmn:sequenceFlow id="Flow_C3" sourceRef="IntermediateCatch_Refund" targetRef="Task_Provide_Feedback" />
+    <bpmn:sequenceFlow id="Flow_C4" sourceRef="Task_Provide_Feedback" targetRef="EndEvent_Customer_Done" />
+  </bpmn:process>
+  <bpmn:process id="Process_CS" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_CS" name="Complaint Received">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_3" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Log_Complaint" name="Log Complaint" />
+    <bpmn:task id="Task_Assign_Dept" name="Assign to Department" />
+    <bpmn:task id="Task_Investigate" name="Investigate Complaint" />
+    <bpmn:exclusiveGateway id="Gateway_Valid" name="Valid and Refund Justified?" />
+    <bpmn:task id="Task_Notify_Customer" name="Notify Customer" />
+    <bpmn:endEvent id="EndEvent_CS_Resolved" name="Complaint Resolved" />
+    <bpmn:sequenceFlow id="Flow_CS1" sourceRef="StartEvent_CS" targetRef="Task_Log_Complaint" />
+    <bpmn:sequenceFlow id="Flow_CS2" sourceRef="Task_Log_Complaint" targetRef="Task_Assign_Dept" />
+    <bpmn:sequenceFlow id="Flow_CS3" sourceRef="Task_Assign_Dept" targetRef="Task_Investigate" />
+    <bpmn:sequenceFlow id="Flow_CS4" sourceRef="Task_Investigate" targetRef="Gateway_Valid" />
+    <bpmn:sequenceFlow id="Flow_CS5" name="Yes" sourceRef="Gateway_Valid" targetRef="Task_Notify_Customer" />
+    <bpmn:sequenceFlow id="Flow_CS6" name="No" sourceRef="Gateway_Valid" targetRef="EndEvent_CS_Resolved" />
+    <bpmn:sequenceFlow id="Flow_CS7" sourceRef="Task_Notify_Customer" targetRef="EndEvent_CS_Resolved" />
+  </bpmn:process>
+  <bpmn:process id="Process_Finance" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Finance" name="Refund Approved" />
+    <bpmn:task id="Task_Process_Refund" name="Process Reimbursement" />
+    <bpmn:endEvent id="EndEvent_Finance" name="Refund Sent" />
+    <bpmn:sequenceFlow id="Flow_F1" sourceRef="StartEvent_Finance" targetRef="Task_Process_Refund" />
+    <bpmn:sequenceFlow id="Flow_F2" sourceRef="Task_Process_Refund" targetRef="EndEvent_Finance" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_Complaint">
+      <bpmndi:BPMNShape id="Participant_Customer_DI" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1000" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_CS_DI" bpmnElement="Participant_CS" isHorizontal="true">
+        <dc:Bounds x="160" y="280" width="1000" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Finance_DI" bpmnElement="Participant_Finance" isHorizontal="true">
+        <dc:Bounds x="160" y="480" width="1000" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Customer_DI" bpmnElement="StartEvent_Customer">
+        <dc:Bounds x="212" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IntermediateCatch_Decision_DI" bpmnElement="IntermediateCatch_Decision">
+        <dc:Bounds x="352" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IntermediateCatch_Refund_DI" bpmnElement="IntermediateCatch_Refund">
+        <dc:Bounds x="502" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Provide_Feedback_DI" bpmnElement="Task_Provide_Feedback">
+        <dc:Bounds x="600" y="110" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Customer_Done_DI" bpmnElement="EndEvent_Customer_Done">
+        <dc:Bounds x="782" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_CS_DI" bpmnElement="StartEvent_CS">
+        <dc:Bounds x="212" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Log_Complaint_DI" bpmnElement="Task_Log_Complaint">
+        <dc:Bounds x="300" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Assign_Dept_DI" bpmnElement="Task_Assign_Dept">
+        <dc:Bounds x="440" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Investigate_DI" bpmnElement="Task_Investigate">
+        <dc:Bounds x="580" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Valid_DI" bpmnElement="Gateway_Valid" isMarkerVisible="true">
+        <dc:Bounds x="725" y="325" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Notify_Customer_DI" bpmnElement="Task_Notify_Customer">
+        <dc:Bounds x="830" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_CS_Resolved_DI" bpmnElement="EndEvent_CS_Resolved">
+        <dc:Bounds x="982" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Finance_DI" bpmnElement="StartEvent_Finance">
+        <dc:Bounds x="212" y="532" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Process_Refund_DI" bpmnElement="Task_Process_Refund">
+        <dc:Bounds x="300" y="510" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Finance_DI" bpmnElement="EndEvent_Finance">
+        <dc:Bounds x="452" y="532" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_C1_DI" bpmnElement="Flow_C1">
+        <di:waypoint x="248" y="150" />
+        <di:waypoint x="352" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C2_DI" bpmnElement="Flow_C2">
+        <di:waypoint x="388" y="150" />
+        <di:waypoint x="502" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C3_DI" bpmnElement="Flow_C3">
+        <di:waypoint x="538" y="150" />
+        <di:waypoint x="600" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C4_DI" bpmnElement="Flow_C4">
+        <di:waypoint x="700" y="150" />
+        <di:waypoint x="782" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CS1_DI" bpmnElement="Flow_CS1">
+        <di:waypoint x="248" y="350" />
+        <di:waypoint x="300" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CS2_DI" bpmnElement="Flow_CS2">
+        <di:waypoint x="400" y="350" />
+        <di:waypoint x="440" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CS3_DI" bpmnElement="Flow_CS3">
+        <di:waypoint x="540" y="350" />
+        <di:waypoint x="580" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CS4_DI" bpmnElement="Flow_CS4">
+        <di:waypoint x="680" y="350" />
+        <di:waypoint x="725" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CS5_DI" bpmnElement="Flow_CS5">
+        <di:waypoint x="775" y="350" />
+        <di:waypoint x="830" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CS6_DI" bpmnElement="Flow_CS6">
+        <di:waypoint x="750" y="375" />
+        <di:waypoint x="750" y="450" />
+        <di:waypoint x="982" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CS7_DI" bpmnElement="Flow_CS7">
+        <di:waypoint x="930" y="350" />
+        <di:waypoint x="982" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_F1_DI" bpmnElement="Flow_F1">
+        <di:waypoint x="248" y="550" />
+        <di:waypoint x="300" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_F2_DI" bpmnElement="Flow_F2">
+        <di:waypoint x="400" y="550" />
+        <di:waypoint x="452" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Msg_Complaint_DI" bpmnElement="Flow_Msg_Complaint">
+        <di:waypoint x="230" y="168" />
+        <di:waypoint x="230" y="332" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Msg_Decision_DI" bpmnElement="Flow_Msg_Decision">
+        <di:waypoint x="880" y="310" />
+        <di:waypoint x="880" y="168" />
+        <di:waypoint x="370" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Msg_Refund_DI" bpmnElement="Flow_Msg_Refund">
+        <di:waypoint x="350" y="510" />
+        <di:waypoint x="350" y="168" />
+        <di:waypoint x="502" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Msg_Feedback_DI" bpmnElement="Flow_Msg_Feedback">
+        <di:waypoint x="650" y="110" />
+        <di:waypoint x="650" y="40" />
+        <di:waypoint x="800" y="40" />
+        <di:waypoint x="800" y="132" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_Shop" name="Shop" processRef="Process_Shop"/>
+    <bpmn:messageFlow id="Message_Complaint" name="Complaint" sourceRef="Customer_ComplaintSent" targetRef="Shop_ComplaintReceived"/>
+    <bpmn:messageFlow id="Message_Decision_Approved" name="Refund approved" sourceRef="Shop_DecisionApproved" targetRef="Customer_DecisionReceived"/>
+    <bpmn:messageFlow id="Message_Decision_Rejected" name="Refund rejected" sourceRef="Shop_DecisionRejected" targetRef="Customer_DecisionReceived"/>
+    <bpmn:messageFlow id="Message_Refund" name="Refund payment" sourceRef="Shop_RefundSent" targetRef="Customer_RefundReceived"/>
+    <bpmn:messageFlow id="Message_Resolved" name="Case resolved" sourceRef="Shop_ResolutionSent" targetRef="Customer_ResolutionReceived"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Customer_Start" name="Start">
+      <bpmn:outgoing>Customer_Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Customer_FileComplaint" name="File product or service complaint">
+      <bpmn:incoming>Customer_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Customer_ComplaintSent" name="Submit complaint">
+      <bpmn:incoming>Customer_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Customer_DecisionReceived" name="Receive decision">
+      <bpmn:incoming>Customer_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_4</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Customer_RefundApproved" name="Refund approved?">
+      <bpmn:incoming>Customer_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Customer_Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateCatchEvent id="Customer_RefundReceived" name="Receive refund">
+      <bpmn:incoming>Customer_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Customer_ResolutionReceived" name="Case resolved">
+      <bpmn:incoming>Customer_Flow_6</bpmn:incoming>
+      <bpmn:incoming>Customer_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_8</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Customer_FeedbackChoice" name="Provide feedback?">
+      <bpmn:incoming>Customer_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_9</bpmn:outgoing>
+      <bpmn:outgoing>Customer_Flow_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Customer_ProvideFeedback" name="Provide satisfaction feedback">
+      <bpmn:incoming>Customer_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Customer_End" name="End">
+      <bpmn:incoming>Customer_Flow_10</bpmn:incoming>
+      <bpmn:incoming>Customer_Flow_11</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Customer_Flow_1" sourceRef="Customer_Start" targetRef="Customer_FileComplaint"/>
+    <bpmn:sequenceFlow id="Customer_Flow_2" sourceRef="Customer_FileComplaint" targetRef="Customer_ComplaintSent"/>
+    <bpmn:sequenceFlow id="Customer_Flow_3" sourceRef="Customer_ComplaintSent" targetRef="Customer_DecisionReceived"/>
+    <bpmn:sequenceFlow id="Customer_Flow_4" sourceRef="Customer_DecisionReceived" targetRef="Customer_RefundApproved"/>
+    <bpmn:sequenceFlow id="Customer_Flow_5" name="Yes" sourceRef="Customer_RefundApproved" targetRef="Customer_RefundReceived"/>
+    <bpmn:sequenceFlow id="Customer_Flow_6" name="No" sourceRef="Customer_RefundApproved" targetRef="Customer_ResolutionReceived"/>
+    <bpmn:sequenceFlow id="Customer_Flow_7" sourceRef="Customer_RefundReceived" targetRef="Customer_ResolutionReceived"/>
+    <bpmn:sequenceFlow id="Customer_Flow_8" sourceRef="Customer_ResolutionReceived" targetRef="Customer_FeedbackChoice"/>
+    <bpmn:sequenceFlow id="Customer_Flow_9" name="Yes" sourceRef="Customer_FeedbackChoice" targetRef="Customer_ProvideFeedback"/>
+    <bpmn:sequenceFlow id="Customer_Flow_10" name="No" sourceRef="Customer_FeedbackChoice" targetRef="Customer_End"/>
+    <bpmn:sequenceFlow id="Customer_Flow_11" sourceRef="Customer_ProvideFeedback" targetRef="Customer_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Shop" isExecutable="false">
+    <bpmn:laneSet id="Shop_LaneSet">
+      <bpmn:lane id="Lane_CustomerService" name="Customer Service">
+        <bpmn:flowNodeRef>Shop_ComplaintReceived</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Shop_LogAssign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Shop_DecisionApproved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Shop_DecisionRejected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Shop_MarkResolved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Shop_ResolutionSent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Shop_End</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Investigation" name="Investigation Department">
+        <bpmn:flowNodeRef>Shop_Investigate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Shop_RefundDecision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Shop_Merge</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Finance" name="Financial Team">
+        <bpmn:flowNodeRef>Shop_ProcessRefund</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Shop_RefundSent</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Shop_ComplaintReceived" name="Complaint received">
+      <bpmn:outgoing>Shop_Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Shop_LogAssign" name="Log complaint and assign department">
+      <bpmn:incoming>Shop_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Shop_Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Shop_Investigate" name="Review complaint and investigate">
+      <bpmn:incoming>Shop_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Shop_Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Shop_RefundDecision" name="Refund justified?">
+      <bpmn:incoming>Shop_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Shop_Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Shop_Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="Shop_DecisionApproved" name="Notify customer: refund approved">
+      <bpmn:incoming>Shop_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Shop_Flow_6</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="Shop_DecisionRejected" name="Notify customer: refund rejected">
+      <bpmn:incoming>Shop_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Shop_Flow_8</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Shop_ProcessRefund" name="Process reimbursement">
+      <bpmn:incoming>Shop_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Shop_Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Shop_RefundSent" name="Refund sent">
+      <bpmn:incoming>Shop_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Shop_Flow_9</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:exclusiveGateway id="Shop_Merge" name="">
+      <bpmn:incoming>Shop_Flow_8</bpmn:incoming>
+      <bpmn:incoming>Shop_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Shop_Flow_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Shop_MarkResolved" name="Mark complaint resolved">
+      <bpmn:incoming>Shop_Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Shop_Flow_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Shop_ResolutionSent" name="Notify customer: case resolved">
+      <bpmn:incoming>Shop_Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Shop_Flow_12</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Shop_End" name="End">
+      <bpmn:incoming>Shop_Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Shop_Flow_1" sourceRef="Shop_ComplaintReceived" targetRef="Shop_LogAssign"/>
+    <bpmn:sequenceFlow id="Shop_Flow_2" sourceRef="Shop_LogAssign" targetRef="Shop_Investigate"/>
+    <bpmn:sequenceFlow id="Shop_Flow_3" sourceRef="Shop_Investigate" targetRef="Shop_RefundDecision"/>
+    <bpmn:sequenceFlow id="Shop_Flow_4" name="Yes" sourceRef="Shop_RefundDecision" targetRef="Shop_DecisionApproved"/>
+    <bpmn:sequenceFlow id="Shop_Flow_5" name="No" sourceRef="Shop_RefundDecision" targetRef="Shop_DecisionRejected"/>
+    <bpmn:sequenceFlow id="Shop_Flow_6" sourceRef="Shop_DecisionApproved" targetRef="Shop_ProcessRefund"/>
+    <bpmn:sequenceFlow id="Shop_Flow_7" sourceRef="Shop_ProcessRefund" targetRef="Shop_RefundSent"/>
+    <bpmn:sequenceFlow id="Shop_Flow_8" sourceRef="Shop_DecisionRejected" targetRef="Shop_Merge"/>
+    <bpmn:sequenceFlow id="Shop_Flow_9" sourceRef="Shop_RefundSent" targetRef="Shop_Merge"/>
+    <bpmn:sequenceFlow id="Shop_Flow_10" sourceRef="Shop_Merge" targetRef="Shop_MarkResolved"/>
+    <bpmn:sequenceFlow id="Shop_Flow_11" sourceRef="Shop_MarkResolved" targetRef="Shop_ResolutionSent"/>
+    <bpmn:sequenceFlow id="Shop_Flow_12" sourceRef="Shop_ResolutionSent" targetRef="Shop_End"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <omgdc:Bounds x="80" y="80" width="1700" height="340"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Start_di" bpmnElement="Customer_Start">
+        <omgdc:Bounds x="110" y="185" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_FileComplaint_di" bpmnElement="Customer_FileComplaint">
+        <omgdc:Bounds x="190" y="163" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ComplaintSent_di" bpmnElement="Customer_ComplaintSent">
+        <omgdc:Bounds x="330" y="185" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_DecisionReceived_di" bpmnElement="Customer_DecisionReceived">
+        <omgdc:Bounds x="410" y="185" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_RefundApproved_di" bpmnElement="Customer_RefundApproved" isMarkerVisible="true">
+        <omgdc:Bounds x="480" y="178" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_RefundReceived_di" bpmnElement="Customer_RefundReceived">
+        <omgdc:Bounds x="600" y="185" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ResolutionReceived_di" bpmnElement="Customer_ResolutionReceived">
+        <omgdc:Bounds x="680" y="310" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_FeedbackChoice_di" bpmnElement="Customer_FeedbackChoice" isMarkerVisible="true">
+        <omgdc:Bounds x="800" y="303" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ProvideFeedback_di" bpmnElement="Customer_ProvideFeedback">
+        <omgdc:Bounds x="900" y="288" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_End_di" bpmnElement="Customer_End">
+        <omgdc:Bounds x="1060" y="310" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Participant_Shop_di" bpmnElement="Participant_Shop" isHorizontal="true">
+        <omgdc:Bounds x="80" y="500" width="1700" height="360"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_CustomerService_di" bpmnElement="Lane_CustomerService" isHorizontal="true">
+        <omgdc:Bounds x="110" y="500" width="1670" height="120"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Investigation_di" bpmnElement="Lane_Investigation" isHorizontal="true">
+        <omgdc:Bounds x="110" y="620" width="1670" height="120"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Finance_di" bpmnElement="Lane_Finance" isHorizontal="true">
+        <omgdc:Bounds x="110" y="740" width="1670" height="120"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_ComplaintReceived_di" bpmnElement="Shop_ComplaintReceived">
+        <omgdc:Bounds x="110" y="522" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_LogAssign_di" bpmnElement="Shop_LogAssign">
+        <omgdc:Bounds x="180" y="520" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_Investigate_di" bpmnElement="Shop_Investigate">
+        <omgdc:Bounds x="350" y="640" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_RefundDecision_di" bpmnElement="Shop_RefundDecision" isMarkerVisible="true">
+        <omgdc:Bounds x="500" y="653" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_DecisionApproved_di" bpmnElement="Shop_DecisionApproved">
+        <omgdc:Bounds x="650" y="522" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_DecisionRejected_di" bpmnElement="Shop_DecisionRejected">
+        <omgdc:Bounds x="650" y="642" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_ProcessRefund_di" bpmnElement="Shop_ProcessRefund">
+        <omgdc:Bounds x="820" y="760" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_RefundSent_di" bpmnElement="Shop_RefundSent">
+        <omgdc:Bounds x="970" y="782" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_Merge_di" bpmnElement="Shop_Merge" isMarkerVisible="true">
+        <omgdc:Bounds x="1120" y="653" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_MarkResolved_di" bpmnElement="Shop_MarkResolved">
+        <omgdc:Bounds x="1210" y="520" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_ResolutionSent_di" bpmnElement="Shop_ResolutionSent">
+        <omgdc:Bounds x="1360" y="522" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shop_End_di" bpmnElement="Shop_End">
+        <omgdc:Bounds x="1640" y="522" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Customer_Flow_1_di" bpmnElement="Customer_Flow_1">
+        <omgdi:waypoint x="146" y="203"/>
+        <omgdi:waypoint x="190" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_2_di" bpmnElement="Customer_Flow_2">
+        <omgdi:waypoint x="290" y="203"/>
+        <omgdi:waypoint x="330" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_3_di" bpmnElement="Customer_Flow_3">
+        <omgdi:waypoint x="366" y="203"/>
+        <omgdi:waypoint x="410" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_4_di" bpmnElement="Customer_Flow_4">
+        <omgdi:waypoint x="446" y="203"/>
+        <omgdi:waypoint x="480" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_5_di" bpmnElement="Customer_Flow_5">
+        <omgdi:waypoint x="530" y="203"/>
+        <omgdi:waypoint x="600" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_6_di" bpmnElement="Customer_Flow_6">
+        <omgdi:waypoint x="505" y="228"/>
+        <omgdi:waypoint x="505" y="260"/>
+        <omgdi:waypoint x="698" y="260"/>
+        <omgdi:waypoint x="698" y="310"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_7_di" bpmnElement="Customer_Flow_7">
+        <omgdi:waypoint x="618" y="221"/>
+        <omgdi:waypoint x="618" y="270"/>
+        <omgdi:waypoint x="698" y="270"/>
+        <omgdi:waypoint x="698" y="310"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_8_di" bpmnElement="Customer_Flow_8">
+        <omgdi:waypoint x="716" y="328"/>
+        <omgdi:waypoint x="800" y="328"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_9_di" bpmnElement="Customer_Flow_9">
+        <omgdi:waypoint x="850" y="328"/>
+        <omgdi:waypoint x="900" y="328"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_10_di" bpmnElement="Customer_Flow_10">
+        <omgdi:waypoint x="825" y="353"/>
+        <omgdi:waypoint x="825" y="380"/>
+        <omgdi:waypoint x="1078" y="380"/>
+        <omgdi:waypoint x="1078" y="346"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_11_di" bpmnElement="Customer_Flow_11">
+        <omgdi:waypoint x="1000" y="328"/>
+        <omgdi:waypoint x="1060" y="328"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Shop_Flow_1_di" bpmnElement="Shop_Flow_1">
+        <omgdi:waypoint x="146" y="540"/>
+        <omgdi:waypoint x="160" y="540"/>
+        <omgdi:waypoint x="160" y="560"/>
+        <omgdi:waypoint x="180" y="560"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_Flow_2_di" bpmnElement="Shop_Flow_2">
+        <omgdi:waypoint x="280" y="560"/>
+        <omgdi:waypoint x="310" y="560"/>
+        <omgdi:waypoint x="310" y="680"/>
+        <omgdi:waypoint x="350" y="680"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_Flow_3_di" bpmnElement="Shop_Flow_3">
+        <omgdi:waypoint x="450" y="680"/>
+        <omgdi:waypoint x="470" y="680"/>
+        <omgdi:waypoint x="470" y="678"/>
+        <omgdi:waypoint x="500" y="678"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_Flow_4_di" bpmnElement="Shop_Flow_4">
+        <omgdi:waypoint x="550" y="678"/>
+        <omgdi:waypoint x="575" y="678"/>
+        <omgdi:waypoint x="575" y="540"/>
+        <omgdi:waypoint x="650" y="540"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_Flow_5_di" bpmnElement="Shop_Flow_5">
+        <omgdi:waypoint x="550" y="678"/>
+        <omgdi:waypoint x="600" y="678"/>
+        <omgdi:waypoint x="600" y="660"/>
+        <omgdi:waypoint x="650" y="660"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_Flow_6_di" bpmnElement="Shop_Flow_6">
+        <omgdi:waypoint x="686" y="540"/>
+        <omgdi:waypoint x="710" y="540"/>
+        <omgdi:waypoint x="710" y="800"/>
+        <omgdi:waypoint x="820" y="800"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_Flow_7_di" bpmnElement="Shop_Flow_7">
+        <omgdi:waypoint x="920" y="800"/>
+        <omgdi:waypoint x="970" y="800"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_Flow_8_di" bpmnElement="Shop_Flow_8">
+        <omgdi:waypoint x="686" y="660"/>
+        <omgdi:waypoint x="740" y="660"/>
+        <omgdi:waypoint x="740" y="678"/>
+        <omgdi:waypoint x="1120" y="678"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_Flow_9_di" bpmnElement="Shop_Flow_9">
+        <omgdi:waypoint x="1006" y="800"/>
+        <omgdi:waypoint x="1080" y="800"/>
+        <omgdi:waypoint x="1080" y="620"/>
+        <omgdi:waypoint x="1145" y="620"/>
+        <omgdi:waypoint x="1145" y="653"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_Flow_10_di" bpmnElement="Shop_Flow_10">
+        <omgdi:waypoint x="1170" y="678"/>
+        <omgdi:waypoint x="1190" y="678"/>
+        <omgdi:waypoint x="1190" y="560"/>
+        <omgdi:waypoint x="1210" y="560"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_Flow_11_di" bpmnElement="Shop_Flow_11">
+        <omgdi:waypoint x="1310" y="560"/>
+        <omgdi:waypoint x="1335" y="560"/>
+        <omgdi:waypoint x="1335" y="540"/>
+        <omgdi:waypoint x="1360" y="540"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Shop_Flow_12_di" bpmnElement="Shop_Flow_12">
+        <omgdi:waypoint x="1396" y="540"/>
+        <omgdi:waypoint x="1640" y="540"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Message_Complaint_di" bpmnElement="Message_Complaint">
+        <omgdi:waypoint x="366" y="203"/>
+        <omgdi:waypoint x="380" y="203"/>
+        <omgdi:waypoint x="380" y="460"/>
+        <omgdi:waypoint x="110" y="460"/>
+        <omgdi:waypoint x="110" y="522"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Decision_Approved_di" bpmnElement="Message_Decision_Approved">
+        <omgdi:waypoint x="668" y="522"/>
+        <omgdi:waypoint x="668" y="440"/>
+        <omgdi:waypoint x="456" y="440"/>
+        <omgdi:waypoint x="456" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Decision_Rejected_di" bpmnElement="Message_Decision_Rejected">
+        <omgdi:waypoint x="668" y="642"/>
+        <omgdi:waypoint x="700" y="642"/>
+        <omgdi:waypoint x="700" y="430"/>
+        <omgdi:waypoint x="456" y="430"/>
+        <omgdi:waypoint x="456" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Refund_di" bpmnElement="Message_Refund">
+        <omgdi:waypoint x="1006" y="782"/>
+        <omgdi:waypoint x="1006" y="440"/>
+        <omgdi:waypoint x="636" y="440"/>
+        <omgdi:waypoint x="636" y="203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Resolved_di" bpmnElement="Message_Resolved">
+        <omgdi:waypoint x="1378" y="522"/>
+        <omgdi:waypoint x="1378" y="440"/>
+        <omgdi:waypoint x="716" y="440"/>
+        <omgdi:waypoint x="716" y="328"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

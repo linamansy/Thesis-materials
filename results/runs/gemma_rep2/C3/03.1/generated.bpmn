@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Inventory">
+    <bpmn:participant id="Participant_Company" name="Company" processRef="Process_Company"/>
+    <bpmn:participant id="Participant_Supplier" name="Supplier" processRef="Process_Supplier"/>
+    <bpmn:messageFlow id="Flow_Order" name="Purchase Order" sourceRef="Task_PlaceOrder" targetRef="Start_SupplierOrder"/>
+    <bpmn:messageFlow id="Flow_Delivery" name="Stock Delivery &amp; Bill" sourceRef="Task_DeliverStock" targetRef="Start_ReceiveStock"/>
+    <bpmn:messageFlow id="Flow_Payment" name="Payment + Interest" sourceRef="Task_SettleBill" targetRef="Start_ReceivePayment"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="Start_Monitor" name="Monitor Inventory"/>
+    <bpmn:task id="Task_CheckThreshold" name="Check Stock Threshold"/>
+    <bpmn:task id="Task_PlaceOrder" name="Place Order with Supplier"/>
+    <bpmn:task id="Task_UpdateExpected" name="Update Expected Delivery Date"/>
+    <bpmn:intermediateCatchEvent id="Start_ReceiveStock" name="Receive Stock &amp; Bill">
+      <bpmn:messageEventDefinition id="MedDef_ReceiveStock"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Inspect" name="Inspect Quality &amp; Record"/>
+    <bpmn:task id="Task_Store" name="Place on Shelves"/>
+    <bpmn:task id="Task_SettleBill" name="Settle Bill"/>
+    <bpmn:exclusiveGateway id="Gateway_LatePayment" name="Is Payment Late?"/>
+    <bpmn:task id="Task_CalculateInterest" name="Calculate Interest &amp; EUR 40 Fee"/>
+    <bpmn:task id="Task_FinalUpdate" name="Update Inventory Levels"/>
+    <bpmn:endEvent id="End_Process" name="Restock Complete"/>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_Monitor" targetRef="Task_CheckThreshold"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="Task_CheckThreshold" targetRef="Task_PlaceOrder"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="Task_PlaceOrder" targetRef="Task_UpdateExpected"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="Task_UpdateExpected" targetRef="Start_ReceiveStock"/>
+    <bpmn:sequenceFlow id="F5" sourceRef="Start_ReceiveStock" targetRef="Task_Inspect"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="Task_Inspect" targetRef="Task_Store"/>
+    <bpmn:sequenceFlow id="F7" sourceRef="Task_Store" targetRef="Task_SettleBill"/>
+    <bpmn:sequenceFlow id="F8" sourceRef="Task_SettleBill" targetRef="Gateway_LatePayment"/>
+    <bpmn:sequenceFlow id="F9" sourceRef="Gateway_LatePayment" name="Yes" targetRef="Task_CalculateInterest"/>
+    <bpmn:sequenceFlow id="F10" sourceRef="Gateway_LatePayment" name="No" targetRef="Task_FinalUpdate"/>
+    <bpmn:sequenceFlow id="F11" sourceRef="Task_CalculateInterest" targetRef="Task_FinalUpdate"/>
+    <bpmn:sequenceFlow id="F12" sourceRef="Task_FinalUpdate" targetRef="End_Process"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Supplier" isExecutable="false">
+    <bpmn:startEvent id="Start_SupplierOrder" name="Order Received">
+      <bpmn:messageEventDefinition id="MedDef_Order"/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Prepare" name="Prepare Order"/>
+    <bpmn:task id="Task_DeliverStock" name="Deliver Stock &amp; Bill"/>
+    <bpmn:intermediateCatchEvent id="Start_ReceivePayment" name="Receive Payment">
+      <bpmn:messageEventDefinition id="MedDef_Payment"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="End_Supplier" name="Payment Received"/>
+    <bpmn:sequenceFlow id="SF1" sourceRef="Start_SupplierOrder" targetRef="Task_Prepare"/>
+    <bpmn:sequenceFlow id="SF2" sourceRef="Task_Prepare" targetRef="Task_DeliverStock"/>
+    <bpmn:sequenceFlow id="SF3" sourceRef="Task_DeliverStock" targetRef="Start_ReceivePayment"/>
+    <bpmn:sequenceFlow id="SF4" sourceRef="Start_ReceivePayment" targetRef="End_Supplier"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmn:dimension="width="1000" height="600">
+      <bpmndi:BPMNShape id="Participant_Company_DI" bpmn:dimension="width="950" height="300" bpmn:isHorizontal="true"/>
+      <bpmndi:BPMNShape id="Participant_Supplier_DI" bpmn:dimension="width="950" height="300" bpmn:isHorizontal="true"/>
+      <bpmndi:BPMNShape id="Shape_Start_Monitor" bpmn:dimension="36" height="36" x="50" y="100"/>
+      <bpmndi:BPMNShape id="Shape_Task_Check" bpmn:dimension="100" height="80" x="120" y="75"/>
+      <bpmndi:BPMNShape id="Shape_Task_Place" bpmn:dimension="100" height="80" x="250" y="75"/>
+      <bpmndi:BPMNShape id="Shape_Task_Update" bpmn:dimension="100" height="80" x="380" y="75"/>
+      <bpmndi:BPMNShape id="Shape_Catch_Stock" bpmn:dimension="36" height="36" x="510" y="100"/>
+      <bpmndi:BPMNShape id="Shape_Task_Inspect" bpmn:dimension="100" height="80" x="580" y="75"/>
+      <bpmndi:BPMNShape id="Shape_Task_Store" bpmn:dimension="100" height="80" x="710" y="75"/>
+      <bpmndi:BPMNShape id="Shape_Task_Settle" bpmn:dimension="100" height="80" x="840" y="75"/>
+      <bpmndi:BPMNShape id="Shape_Gateway_Late" bpmn:dimension="50" height="50" x="960" y="85"/>
+      <bpmndi:BPMNShape id="Shape_Task_Interest" bpmn:dimension="100" height="80" x="935" y="200"/>
+      <bpmndi:BPMNShape id="Shape_Task_Final" bpmn:dimension="100" height="80" x="1060" y="75"/>
+      <bpmndi:BPMNShape id="Shape_End_Process" bpmn:dimension="36" height="36" x="1200" y="100"/>
+      <bpmndi:BPMNShape id="Shape_Start_Supplier" bpmn:dimension="36" height="36" x="50" y="400"/>
+      <bpmndi:BPMNShape id="Shape_Task_Prep_S" bpmn:dimension="100" height="80" x="120" y="385"/>
+      <bpmndi:BPMNShape id="Shape_Task_Deliv_S" bpmn:dimension="100" height="80" x="250" y="385"/>
+      <bpmndi:BPMNShape id="Shape_Catch_Pay_S" bpmn:dimension="36" height="36" x="380" y="400"/>
+      <bpmndi:BPMNShape id="Shape_End_Supplier" bpmn:dimension="36" height="36" x="450" y="400"/>
+      <bpmndi:BPMNEdge id="Edge_F1" bpmn:targetPoint="x=86" y="118" bpmn:sourcePoint="x=50" y="118" />
+      <bpmndi:BPMNEdge id="Edge_F2" bpmn:targetPoint="x=250" y="115" bpmn:sourcePoint="x=150" y="115" />
+      <bpmndi:BPMNEdge id="Edge_F3" bpmn:targetPoint="x=380" y="115" bpmn:sourcePoint="x=250" y="115" />
+      <bpmndi:BPMNEdge id="Edge_F4" bpmn:targetPoint="x=510" y="118" bpmn:sourcePoint="x=480" y="115" />
+      <bpmndi:BPMNEdge id="Edge_F5" bpmn:targetPoint="x=580" y="115" bpmn:sourcePoint="x=546" y="118" />
+      <bpmndi:BPMNEdge id="Edge_F6" bpmn:targetPoint="x=710" y="115" bpmn:sourcePoint="x=680" y="115" />
+      <bpmndi:BPMNEdge id="Edge_F7" bpmn:targetPoint="x=840" y="115" bpmn:sourcePoint="x=810" y="115" />
+      <bpmndi:BPMNEdge id="Edge_F8" bpmn:targetPoint="x=960" y="110" bpmn:sourcePoint="x=940" y="115" />
+      <bpmndi:BPMNEdge id="Edge_F9" bpmn:targetPoint="x=985" y="200" bpmn:sourcePoint="x=985" y="135" />
+      <bpmndi:BPMNEdge id="Edge_F10" bpmn:targetPoint="x=1060" y="115" bpmn:sourcePoint="x=1010" y="110" />
+      <bpmndi:BPMNEdge id="Edge_F11" bpmn:targetPoint="x=1060" y="115" bpmn:sourcePoint="x=1035" y="240" />
+      <bpmndi:BPMNEdge id="Edge_F12" bpmn:targetPoint="x=1200" y="118" bpmn:sourcePoint="x=1160" y="115" />
+      <bpmndi:BPMNEdge id="Edge_SF1" bpmn:targetPoint="x=120" y="425" bpmn:sourcePoint="x=86" y="418" />
+      <bpmndi:BPMNEdge id="Edge_SF2" bpmn:targetPoint="x=250" y="425" bpmn:sourcePoint="x=220" y="425" />
+      <bpmndi:BPMNEdge id="Edge_SF3" bpmn:targetPoint="x=380" y="418" bpmn:sourcePoint="x=350" y="425" />
+      <bpmndi:BPMNEdge id="Edge_SF4" bpmn:targetPoint="x=450" y="418" bpmn:sourcePoint="x=416" y="418" />
+      <bpmndi:BPMNEdge id="Edge_MF1" bpmn:sourcePoint="x=300" y="155" bpmn:targetPoint="x="50" y="385" />
+      <bpmndi:BPMNEdge id="Edge_MF2" bpmn:sourcePoint="x="300" y="425" bpmn:targetPoint="x="510" y="136"/>
+      <bpmndi:BPMNEdge id="Edge_MF3" bpmn:sourcePoint="x="940" y="155" bpmn:targetPoint="x="380" y="418"/>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

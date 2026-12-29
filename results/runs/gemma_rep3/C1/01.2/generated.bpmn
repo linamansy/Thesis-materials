@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_SalesProcess">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_Company" name="Company" processRef="Process_Company"/>
+    <bpmn:messageFlow id="Flow_Inquiry" name="Inquiry" sourceRef="Task_Inquire" targetRef="Start_Inquiry"/>
+    <bpmn:messageFlow id="Flow_Quote" name="Quote Provided" sourceRef="Task_ProvideQuote" targetRef="Task_ReviewQuote"/>
+    <bpmn:messageFlow id="Flow_Approval" name="Quote Approved" sourceRef="Task_ApproveQuote" targetRef="Task_RecordOrder"/>
+    <bpmn:messageFlow id="Flow_Confirmation" name="Order Confirmation" sourceRef="Task_SendConfirmation" targetRef="Task_ReceiveConfirmation"/>
+    <bpmn:messageFlow id="Flow_Bill" name="Invoice Sent" sourceRef="Task_SendBill" targetRef="Task_ReceiveBill"/>
+    <bpmn:messageFlow id="Flow_Payment" name="Payment Sent" sourceRef="Task_PayBill" targetRef="Task_ReceivePayment"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer" name="Need Product"/>
+    <bpmn:task id="Task_Inquire" name="Inquire about Product"/>
+    <bpmn:task id="Task_SelectProduct" name="Select Product"/>
+    <bpmn:task id="Task_ReviewQuote" name="Review Quote"/>
+    <bpmn:exclusiveGateway id="Gateway_Interested" name="Interested?"/>
+    <bpmn:task id="Task_ApproveQuote" name="Approve Quote"/>
+    <bpmn:task id="Task_PlaceOrder" name="Place Order"/>
+    <bpmn:task id="Task_ReceiveConfirmation" name="Receive Confirmation"/>
+    <bpmn:task id="Task_ReceiveBill" name="Receive Bill"/>
+    <bpmn:task id="Task_PayBill" name="Pay Bill"/>
+    <bpmn:endEvent id="End_Customer" name="Process Finished"/>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_Customer" targetRef="Task_Inquire"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="Task_Inquire" targetRef="Task_SelectProduct"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="Task_SelectProduct" targetRef="Gateway_Interested"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="Gateway_Interested" targetRef="Task_ReviewQuote"/>
+    <bpmn:sequenceFlow id="F5" sourceRef="Task_ReviewQuote" targetRef="Task_ApproveQuote"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="Task_ApproveQuote" targetRef="Task_PlaceOrder"/>
+    <bpmn:sequenceFlow id="F7" sourceRef="Task_PlaceOrder" targetRef="Task_ReceiveConfirmation"/>
+    <bpmn:sequenceFlow id="F8" sourceRef="Task_ReceiveConfirmation" targetRef="Task_ReceiveBill"/>
+    <bpmn:sequenceFlow id="F9" sourceRef="Task_ReceiveBill" targetRef="Task_PayBill"/>
+    <bpmn:sequenceFlow id="F10" sourceRef="Task_PayBill" targetRef="End_Customer"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="Start_Inquiry" name="Inquiry Received">
+      <bpmn:messageEventDefinition id="Med_Inquiry"/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_CollectInfo" name="Collect Info and Address Concerns"/>
+    <bpmn:exclusiveGateway id="Gateway_InterestCheck" name="Interested?"/>
+    <bpmn:task id="Task_GuideSelection" name="Guide Product Selection"/>
+    <bpmn:task id="Task_ProvideQuote" name="Provide Quote"/>
+    <bpmn:task id="Task_RecordOrder" name="Record Order in System"/>
+    <bpmn:task id="Task_SendConfirmation" name="Send Order Confirmation"/>
+    <bpmn:task id="Task_DeliverOrder" name="Deliver Order"/>
+    <bpmn:task id="Task_SendBill" name="Send Bill"/>
+    <bpmn:intermediateCatchEvent id="Event_WaitPayment" name="Wait for Payment">
+      <bpmn:timerEventDefinition id="Timer_Def"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_PaymentCheck" name="Paid on Time?"/>
+    <bpmn:task id="Task_ReceivePayment" name="Receive Payment"/>
+    <bpmn:endEvent id="End_Company" name="Order Fulfilled"/>
+    <bpmn:sequenceFlow id="C1" sourceRef="Start_Inquiry" targetRef="Task_CollectInfo"/>
+    <bpmn:sequenceFlow id="C2" sourceRef="Task_CollectInfo" targetRef="Gateway_InterestCheck"/>
+    <bpmn:sequenceFlow id="C3" sourceRef="Gateway_InterestCheck" targetRef="Task_GuideSelection"/>
+    <bpmn:sequenceFlow id="C4" sourceRef="Task_GuideSelection" targetRef="Task_ProvideQuote"/>
+    <bpmn:sequenceFlow id="C5" sourceRef="Task_ProvideQuote" targetRef="Task_RecordOrder"/>
+    <bpmn:sequenceFlow id="C6" sourceRef="Task_RecordOrder" targetRef="Task_SendConfirmation"/>
+    <bpmn:sequenceFlow id="C7" sourceRef="Task_SendConfirmation" targetRef="Task_DeliverOrder"/>
+    <bpmn:sequenceFlow id="C8" sourceRef="Task_DeliverOrder" targetRef="Task_SendBill"/>
+    <bpmn:sequenceFlow id="C9" sourceRef="Task_SendBill" targetRef="Event_WaitPayment"/>
+    <bpmn:sequenceFlow id="C10" sourceRef="Event_WaitPayment" targetRef="Gateway_PaymentCheck"/>
+    <bpmn:sequenceFlow id="C11" sourceRef="Gateway_PaymentCheck" targetRef="Task_ReceivePayment"/>
+    <bpmn:sequenceFlow id="C12" sourceRef="Task_ReceivePayment" targetRef="End_Company"/>
+  </bpmn:process>
+</bpmn:definitions>

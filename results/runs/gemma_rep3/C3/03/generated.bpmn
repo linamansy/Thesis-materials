@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Inventory">
+    <bpmn:participant id="Participant_Warehouse" name="Warehouse/Store" processRef="Process_Warehouse"/>
+    <bpmn:participant id="Participant_Procurement" name="Procurement Team" processRef="Process_Procurement"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Warehouse" isExecutable="false">
+    <bpmn:startEvent id="Start_Monitor" name="Monitor Inventory">
+      </bpmn:startEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Threshold" name="Stock Threshold Reached">
+      <bpmn:messageEventDefinition id="MedDef_1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_ReceiveStock" name="Receive Stock">
+      </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Quality" name="Quality OK?">
+      </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Inspect" name="Inspect Quality">
+      </bpmn:task>
+    <bpmn:task id="Task_Store" name="Place on Shelves">
+      </bpmn:task>
+    <bpmn:task id="Task_UpdateSystem" name="Update Inventory System">
+      </bpmn:task>
+    <bpmn:endEvent id="End_Restock" name="Restock Complete">
+      </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Monitor" targetRef="Catch_Threshold"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Catch_Threshold" targetRef="Task_ReceiveStock"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_ReceiveStock" targetRef="Task_Inspect"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Inspect" targetRef="Gateway_Quality"/>
+    <bpmn:sequenceFlow id="Flow_Pass" name="Yes" sourceRef="Gateway_Quality" targetRef="Task_Store"/>
+    <bpmn:sequenceFlow id="Flow_Fail" name="No" sourceRef="Gateway_Quality" targetRef="Task_UpdateSystem"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_Store" targetRef="Task_UpdateSystem"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Store" targetRef="Task_UpdateSystem"/>
+    <bpmn:sequenceFlow id="Flow_End" sourceRef="Task_UpdateSystem" targetRef="End_Restock"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Procurement" isExecutable="false">
+    <bpmn:startEvent id="Start_Alert" name="Alert Received">
+      <bpmn:messageEventDefinition id="MedDef_2"/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Evaluate" name="Evaluate Suppliers">
+      </bpmn:task>
+    <bpmn:task id="Task_PlaceOrder" name="Place Order">
+      </bpmn:task>
+    <bpmn:task id="Task_UpdateExpected" name="Update Expected Delivery">
+      </bpmn:task>
+    <bpmn:endEvent id="End_Procurement" name="Order Placed">
+      </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_P1" sourceRef="Start_Alert" targetRef="Task_Evaluate"/>
+    <bpmn:sequenceFlow id="Flow_P2" sourceRef="Task_Evaluate" targetRef="Task_PlaceOrder"/>
+    <bpmn:sequenceFlow id="Flow_P3" sourceRef="Task_PlaceOrder" targetRef="Task_UpdateExpected"/>
+    <bpmn:sequenceFlow id="Flow_P4" sourceRef="Task_UpdateExpected" targetRef="End_Procurement"/>
+  </bpmn:process>
+  <bpmn:messageFlow id="MF_1" name="Reorder Signal" sourceRef="Catch_Threshold" targetRef="Start_Alert"/>
+  <bpmn:messageFlow id="MF_2" name="Order Placed" sourceRef="Task_PlaceOrder" targetRef="Task_ReceiveStock"/>
+</bpmn:definitions>

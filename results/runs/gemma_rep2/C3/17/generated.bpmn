@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OrderFulfillment">
+    <bpmn:participant id="p_customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="p_system" name="E-commerce System" processRef="Process_System"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="se_cust_start" name="Order Placed"/>
+    <bpmn:task id="t_cust_receive_notif" name="Receive Notification"/>
+    <bpmn:task id="t_cust_receive_delay" name="Receive Delay Info"/>
+    <bpmn:task id="t_cust_receive_ship" name="Receive Shipping Confirmation"/>
+    <bpmn:task id="t_cust_receive_feedback" name="Provide Feedback"/>
+    <bpmn:task id="t_cust_report_issue" name="Report Issue"/>
+    <bpmn:endEvent id="ee_cust_end" name="Process Ended"/>
+    <bpmn:sequenceFlow id="f_c1" sourceRef="se_cust_start" targetRef="t_cust_receive_notif"/>
+    <bpmn:sequenceFlow id="f_c2" sourceRef="t_cust_receive_notif" targetRef="t_cust_receive_delay"/>
+    <bpmn:sequenceFlow id="f_c3" sourceRef="t_cust_receive_delay" targetRef="t_cust_receive_ship"/>
+    <bpmn:sequenceFlow id="f_c4" sourceRef="t_cust_receive_ship" targetRef="t_cust_receive_feedback"/>
+    <bpmn:sequenceFlow id="f_c5" sourceRef="t_cust_receive_feedback" targetRef="t_cust_report_issue"/>
+    <bpmn:sequenceFlow id="f_c6" sourceRef="t_cust_report_issue" targetRef="ee_cust_end"/>
+  </bpmn:process>
+  <bpmn:process id="Process_System" isExecutable="false">
+    <bpmn:startEvent id="se_sys_start" name="Order Received"/>
+    <bpmn:task id="t_record_order" name="Record Order Details"/>
+    <bpmn:task id="t_process_payment" name="Process Payment"/>
+    <bpmn:exclusiveGateway id="gw_payment_ok" name="Payment Successful?"/>
+    <bpmn:task id="t_notify_fail" name="Notify Payment Failure"/>
+    <bpmn:endEvent id="ee_pay_fail" name="Order Cancelled"/>
+    <bpmn:task id="t_check_stock" name="Check Stock Availability"/>
+    <bpmn:exclusiveGateway id="gw_stock_ok" name="In Stock?"/>
+    <bpmn:task id="t_backorder" name="Initiate Back-order"/>
+    <bpmn:intermediateCatchEvent id="ice_backorder_ready" name="Back-order Received"/>
+    <bpmn:intermediateCatchEvent id="ice_backorder_ready_def">
+      <bpmn:timerEventDefinition id="ted1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:parallelGateway id="pg_fulfillment"/>
+    <bpmn:task id="t_pick" name="Pick Items"/>
+    <bpmn:task id="t_qc" name="Quality Control"/>
+    <bpmn:task id="t_package" name="Package Items"/>
+    <bpmn:task id="t_ship_docs" name="Prepare Shipping Docs"/>
+    <bpmn:exclusiveGateway id="gw_intl" name="International?"/>
+    <bpmn:task id="t_customs" name="Prepare Customs Docs"/>
+    <bpmn:parallelGateway id="pg_dispatch_join"/>
+    <bpmn:task id="t_dispatch" name="Dispatch Order"/>
+    <bpmn:task id="t_ship_confirm" name="Send Shipping Confirmation"/>
+    <bpmn:task id="t_update_inv" name="Update Inventory"/>
+    <bpmn:task id="t_feedback_email" name="Send Feedback Email"/>
+    <bpmn:intermediateCatchEvent id="ice_delivery_success" name="Delivery Confirmed">
+      <bpmn:messageEventDefinition id="med_delivery"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="gw_issue_reported" name="Issue Reported?"/>
+    <bpmn:subProcess id="sub_returns" name="Returns Process">
+      <bpmn:startEvent id="se_ret_start" name="Return Requested"/>
+      <bpmn:task id="t_ret_label" name="Send Return Label"/>
+      <bpmn:task id="t_ret_receive" name="Receive Items"/>
+      <bpmn:task id="t_ret_inspect" name="Inspect Items"/>
+      <bpmn:task id="t_ret_refund" name="Process Refund/Replacement"/>
+      <bpmn:endEvent id="ee_ret_end" name="Return Done"/>
+      <bpmn:sequenceFlow id="f_r1" sourceRef="se_ret_start" targetRef="t_ret_label"/>
+      <bpmn:sequenceFlow id="f_r2" sourceRef="t_ret_label" targetRef="t_ret_receive"/>
+      <bpmn:sequenceFlow id="f_r3" sourceRef="t_ret_receive" targetRef="t_ret_inspect"/>
+      <bpmn:sequenceFlow id="f_r4" sourceRef="t_ret_inspect" targetRef="t_ret_refund"/>
+      <bpmn:sequenceFlow id="f_r5" sourceRef="t_ret_refund" targetRef="ee_ret_end"/>
+    </bpmn:subProcess>
+    <bpmn:endEvent id="ee_sys_end" name="Process Finished"/>
+    
+    <bpmn:sequenceFlow id="f_s1" sourceRef="se_sys_start" targetRef="t_record_order"/>
+    <bpmn:sequenceFlow id="f_s2" sourceRef="t_record_order" targetRef="t_process_payment"/>
+    <bpmn:sequenceFlow id="f_s3" sourceRef="t_process_payment" targetRef="gw_payment_ok"/>
+    <bpmn:sequenceFlow id="f_s4" sourceRef="gw_payment_ok" name="No" targetRef="t_notify_fail"/>
+    <bpmn:sequenceFlow id="f_s5" sourceRef="t_notify_fail" targetRef="ee_pay_fail"/>
+    <bpmn:sequenceFlow id="f_s6" sourceRef="gw_payment_ok" name="Yes" targetRef="t_check_stock"/>
+    <bpmn:sequenceFlow id="f_s7" sourceRef="t_check_stock" targetRef="gw_stock_ok"/>
+    <bpmn:sequenceFlow id="f_s8" sourceRef="gw_stock_ok" name="No" targetRef="t_backorder"/>
+    <bpmn:sequenceFlow id="f_s9" sourceRef="t_backorder" targetRef="ice_backorder_ready"/>
+    <bpmn:sequenceFlow id="f_s10" sourceRef="gw_stock_ok" name="Yes" targetRef="pg_fulfillment"/>
+    <bpmn:sequenceFlow id="f_s11" sourceRef="ice_backorder_ready" targetRef="pg_fulfillment"/>
+    <bpmn:sequenceFlow id="f_s12" sourceRef="pg_fulfillment" targetRef="t_pick"/>
+    <bpmn:sequenceFlow id="f_s13" sourceRef="t_pick" targetRef="t_qc"/>
+    <bpmn:sequenceFlow id="f_s14" sourceRef="t_qc" targetRef="t_package"/>
+    <bpmn:sequenceFlow id="f_s15" sourceRef="pg_fulfillment" targetRef="t_ship_docs"/>
+    <bpmn:sequenceFlow id="f_s16" sourceRef="t_ship_docs" targetRef="gw_intl"/>
+    <bpmn:sequenceFlow id="f_s17" sourceRef="gw_intl" name="Yes" targetRef="t_customs"/>
+    <bpmn:sequenceFlow id="f_s18" sourceRef="gw_intl" name="No" targetRef="pg_dispatch_join"/>
+    <bpmn:sequenceFlow id="f_s19" sourceRef="t_customs" targetRef="pg_dispatch_join"/>
+    <bpmn:sequenceFlow id="f_s20" sourceRef="t_package" targetRef="pg_dispatch_join"/>
+    <bpmn:sequenceFlow id="f_s21" sourceRef="pg_dispatch_join" targetRef="t_dispatch"/>
+    <bpmn:sequenceFlow id="f_s22" sourceRef="t_dispatch" targetRef="t_ship_confirm"/>
+    <bpmn:sequenceFlow id="f_s23" sourceRef="t_ship_confirm" targetRef="t_update_inv"/>
+    <bpmn:sequenceFlow id="f_s24" sourceRef="t_update_inv" targetRef="t_feedback_email"/>
+    <bpmn:sequenceFlow id="f_s25" sourceRef="t_feedback_email" targetRef="ice_delivery_success"/>
+    <bpmn:sequenceFlow id="f_s26" sourceRef="ice_delivery_success" targetRef="gw_issue_reported"/>
+    <bpmn:sequenceFlow id="f_s27" sourceRef="gw_issue_reported" name="Yes" targetRef="sub_returns"/>
+    <bpmn:sequenceFlow id="f_s28" sourceRef="gw_issue_reported" name="No" targetRef="ee_sys_end"/>
+    <bpmn:sequenceFlow id="f_s29" sourceRef="sub_returns" targetRef="ee_sys_end"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_OrderFulfillment">
+      <bpmndi:BPMNShape id="Participant_Customer_Di" bpmnElement="p_customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1200" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_System_Di" bpmnElement="p_system" isHorizontal="true">
+        <dc:Bounds x="160" y="300" width="1200" height="800"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_cust_start_Di" bpmnElement="se_cust_start">
+        <dc:Bounds x="212" y="132" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_cust_receive_notif_Di" bpmnElement="t_cust_receive_notif">
+        <dc:Bounds x="280" y="112" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_cust_receive_delay_Di" bpmnElement="t_cust_receive_delay">
+        <dc:Bounds x="420" y="112" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_cust_receive_ship_Di" bpmnElement="t_cust_receive_ship">
+        <dc:Bounds x="560" y="112" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_cust_receive_feedback_Di" bpmnElement="t_cust_receive_feedback">
+        <dc:Bounds x="700" y="112" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_cust_report_issue_Di" bpmnElement="t_cust_report_issue">
+        <dc:Bounds x="840" y="112" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee_cust_end_Di" bpmnElement="ee_cust_end">
+        <dc:Bounds x="992" y="132" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_sys_start_Di" bpmnElement="se_sys_start">
+        <dc:Bounds x="212" y="352" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_record_order_Di" bpmnElement="t_record_order">
+        <dc:Bounds x="280" y="332" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_process_payment_Di" bpmnElement="t_process_payment">
+        <dc:Bounds x="420" y="332" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw_payment_ok_Di" bpmnElement="gw_payment_ok" isMarkerVisible="true">
+        <dc:Bounds x="565" y="347" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_notify_fail_Di" bpmnElement="t_notify_fail">
+        <dc:Bounds x="540" y="450" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee_pay_fail_Di" bpmnElement="ee_pay_fail">
+        <dc:Bounds x="692" y="472" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_check_stock_Di" bpmnElement="t_check_stock">
+        <dc:Bounds x="670" y="332" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw_stock_ok_Di" bpmnElement="gw_stock_ok" isMarkerVisible="true">
+        <dc:Bounds x="815" y="347" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_backorder_Di" bpmnElement="t_backorder">
+        <dc:Bounds x="800" y="450" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ice_backorder_ready_Di" bpmnElement="ice_backorder_ready">
+        <dc:Bounds x="942" y="472" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pg_fulfillment_Di" bpmnElement="pg_fulfillment">
+        <dc:Bounds x="280" y="580" width="20" height="20"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_pick_Di" bpmnElement="t_pick">
+        <dc:Bounds x="280" y="650" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_qc_Di" bpmnElement="t_qc">
+        <dc:Bounds x="420" y="650" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_package_Di" bpmnElement="t_package">
+        <dc:Bounds x="560" y="650" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_ship_docs_Di" bpmnElement="t_ship_docs">
+        <dc:Bounds x="280" y="780" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw_intl_Di" bpmnElement="gw_intl" isMarkerVisible="true">
+        <dc:Bounds x="435" y="795" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_customs_Di" bpmnElement="t_customs">
+        <dc:Bounds x="540" y="780" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pg_dispatch_join_Di" bpmnElement="pg_dispatch_join">
+        <dc:Bounds x="700" y="795" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_dispatch_Di" bpmnElement="t_dispatch">
+        <dc:Bounds x="790" y="780" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_ship_confirm_Di" bpmnElement="t_ship_confirm">
+        <dc:Bounds x="930" y="780" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_update_inv_Di" bpmnElement="t_update_inv">
+        <dc:Bounds x="1070" y="780" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_feedback_email_Di" bpmnElement="t_feedback_email">
+        <dc:Bounds x="1210" y="780" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ice_delivery_success_Di" bpmnElement="ice_delivery_success">
+        <dc:Bounds x="1218" y="922" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw_issue_reported_Di" bpmnElement="gw_issue_reported" isMarkerVisible="true">
+        <dc:Bounds x="1155" y="922" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sub_returns_Di" bpmnElement="sub_returns" isExpanded="true">
+        <dc:Bounds x="950" y="900" width="350" height="250"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee_sys_end_Di" bpmnElement="ee_sys_end">
+        <dc:Bounds x="1282" y="1002" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f_s1_edge" bpmnElement="f_s1"><di:waypoint x="248" y="370"/><di:waypoint x="280" y="370"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s2_edge" bpmnElement="f_s2"><di:waypoint x="380" y="372"/><di:waypoint x="420" y="372"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s3_edge" bpmnElement="f_s3"><di:waypoint x="520" y="372"/><di:waypoint x="565" y="372"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s4_edge" bpmnElement="f_s4"><di:waypoint x="590" y="397"/><di:waypoint x="590" y="450"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s5_edge" bpmnElement="f_s5"><di:waypoint x="590" y="530"/><di:waypoint x="590" y="514"/><di:waypoint x="728" y="514"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s6_edge" bpmnElement="f_s6"><di:waypoint x="615" y="372"/><di:waypoint x="670" y="372"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s7_edge" bpmnElement="f_s7"><di:waypoint x="770" y="372"/><di:waypoint x="815" y="372"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s8_edge" bpmnElement="f_s8"><di:waypoint x="840" y="372"/><di:waypoint x="850" y="372"/><di:waypoint x="850" y="450"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s9_edge" bpmnElement="f_s9"><di:waypoint x="900" y="490"/><di:waypoint x="942" y="490"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s10_edge" bpmnElement="f_s10"><di:waypoint x="865" y="397"/><di:waypoint x="865" y="620"/><di:waypoint x="290" y="620"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s11_edge" bpmnElement="f_s11"><di:waypoint x="982" y="490"/><di:waypoint x="290" y="490"/><di:waypoint x="290" y="650"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s12_edge" bpmnElement="f_s12"><di:waypoint x="330" y="730"/><di:waypoint x="330" y="650"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s13_edge" bpmnElement="f_s13"><di:waypoint x="420" y="690"/><di:waypoint x="420" y="690"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s14_edge" bpmnElement="f_s14"><di:waypoint x="520" y="690"/><di:waypoint x="560" y="690"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s15_edge" bpmnElement="f_s15"><di:waypoint x="330" y="780"/><di:waypoint x="330" y="730"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s16_edge" bpmnElement="f_s16"><di:waypoint x="380" y="820"/><di:waypoint x="435" y="820"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s17_edge" bpmnElement="f_s17"><di:waypoint x="485" y="820"/><di:waypoint x="540" y="820"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s18_edge" bpmnElement="f_s18"><di:waypoint x="485" y="845" /><di:waypoint x="725" y="845" /><di:waypoint x="725" y="845" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s19_edge" bpmnElement="f_s19"><di:waypoint x="640" y="820" /><di:waypoint x="700" y="820" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s20_edge" bpmnElement="f_s20"><di:waypoint x="660" y="730" /><di:waypoint x="725" y="730" /><di:waypoint x="725" y="795" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s21_edge" bpmnElement="f_s21"><di:waypoint x="750" y="820" /><di:waypoint x="790" y="820" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s22_edge" bpmnElement="f_s22"><di:waypoint x="890" y="820" /><di:waypoint x="930" y="820" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s23_edge" bpmnElement="f_s23"><di:waypoint x="1030" y="820" /><di:waypoint x="1070" y="820" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s24_edge" bpmnElement="f_s24"><di:waypoint x="1170" y="820" /><di:waypoint x="1210" y="820" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s25_edge" bpmnElement="f_s25"><di:waypoint x="1260" y="860" /><di:waypoint x="1260" y="922" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s26_edge" bpmnElement="f_s26"><di:waypoint x="1236" y="940" /><di:waypoint x="1180" y="940" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s27_edge" bpmnElement="f_s27"><di:waypoint x="1155" y="947" /><di:waypoint x="950" y="947"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s28_edge" bpmnElement="f_s28"><di:waypoint x="1205" y="947" /><di:waypoint x="1282" y="1020" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_s29_edge" bpmnElement="f_s29"><di:waypoint x="1100" y="1150" /><di:waypoint x="1282" y="1020" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

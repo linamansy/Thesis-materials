@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_OrderFulfillment"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OrderFulfillment">
+    <bpmn:participant id="Participant_Company" name="E-commerce company" processRef="Process_Company"/>
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:messageFlow id="Message_Order" name="Order" sourceRef="Customer_OrderSent" targetRef="Company_Start"/>
+    <bpmn:messageFlow id="Message_PaymentFailure" name="Payment failure notice" sourceRef="Company_PaymentFailureNotice" targetRef="Customer_PaymentFailure"/>
+    <bpmn:messageFlow id="Message_BackorderDelay" name="Back-order delay notice" sourceRef="Company_DelayNotice" targetRef="Customer_DelayNotice"/>
+    <bpmn:messageFlow id="Message_ShipConfirmation" name="Shipping confirmation" sourceRef="Company_ShippingConfirmation" targetRef="Customer_ShippingConfirmation"/>
+    <bpmn:messageFlow id="Message_DeliveryConfirmation" name="Successful delivery" sourceRef="Customer_DeliveryConfirmation" targetRef="Company_DeliveryReceived"/>
+    <bpmn:messageFlow id="Message_Feedback" name="Feedback request" sourceRef="Company_FeedbackRequest" targetRef="Customer_FeedbackRequest"/>
+    <bpmn:messageFlow id="Message_Issue" name="Issue reported" sourceRef="Customer_IssueReported" targetRef="Company_IssueReceived"/>
+    <bpmn:messageFlow id="Message_Withdrawal" name="Withdrawal within 14 days" sourceRef="Customer_WithdrawalNotice" targetRef="Company_WithdrawalReceived"/>
+    <bpmn:messageFlow id="Message_ReturnLabel" name="Return shipping label" sourceRef="Company_ReturnLabel" targetRef="Customer_ReturnLabelReceived"/>
+    <bpmn:messageFlow id="Message_ReturnShipment" name="Returned goods" sourceRef="Customer_ReturnShipment" targetRef="Company_ReturnReceived"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="Company_Start" name="Order received">
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Company_RecordOrder" name="Record order details"/>
+    <bpmn:task id="Company_ProcessPayment" name="Process payment"/>
+    <bpmn:exclusiveGateway id="Company_PaymentGateway" name="Payment successful?"/>
+    <bpmn:intermediateThrowEvent id="Company_PaymentFailureNotice" name="Notify customer of payment failure">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Company_CheckStock" name="Check stock availability"/>
+    <bpmn:exclusiveGateway id="Company_StockGateway" name="All items in stock?"/>
+    <bpmn:task id="Company_InitiateBackorder" name="Initiate back-order"/>
+    <bpmn:intermediateThrowEvent id="Company_DelayNotice" name="Inform customer of delay">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Company_BackorderReceived" name="Back-order received; all items available">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Company_StockMerge"/>
+    <bpmn:task id="Company_PickItems" name="Pick items from warehouse"/>
+    <bpmn:task id="Company_QualityControl" name="Perform quality control"/>
+    <bpmn:parallelGateway id="Company_ParallelSplit" gatewayDirection="Diverging"/>
+    <bpmn:exclusiveGateway id="Company_GiftGateway" name="Gift wrapping requested?"/>
+    <bpmn:task id="Company_Package" name="Package items"/>
+    <bpmn:task id="Company_GiftWrap" name="Package and gift wrap items"/>
+    <bpmn:exclusiveGateway id="Company_PackageMerge"/>
+    <bpmn:exclusiveGateway id="Company_InternationalGateway" name="International order?"/>
+    <bpmn:task id="Company_PrepareDocuments" name="Prepare shipping documents and labels"/>
+    <bpmn:task id="Company_CustomsDocuments" name="Prepare customs documentation and shipping labels"/>
+    <bpmn:exclusiveGateway id="Company_DocumentsMerge"/>
+    <bpmn:parallelGateway id="Company_ParallelJoin" gatewayDirection="Converging"/>
+    <bpmn:task id="Company_Dispatch" name="Dispatch order"/>
+    <bpmn:intermediateThrowEvent id="Company_ShippingConfirmation" name="Send shipping confirmation">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Company_UpdateInventory" name="Update inventory levels"/>
+    <bpmn:intermediateCatchEvent id="Company_DeliveryReceived" name="Successful delivery confirmed">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Company_FeedbackRequest" name="Send feedback email">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:eventBasedGateway id="Company_ReturnEventGateway" name="Customer response"/>
+    <bpmn:intermediateCatchEvent id="Company_IssueReceived" name="Delivery issue reported">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Company_WithdrawalReceived" name="Withdrawal notice within 14 days">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Company_ReturnMerge"/>
+    <bpmn:task id="Company_ReturnTerms" name="Determine return-cost responsibility and inform customer"/>
+    <bpmn:task id="Company_ReturnTransport" name="Arrange return transport; collect non-postable goods when required"/>
+    <bpmn:intermediateThrowEvent id="Company_ReturnLabel" name="Send return shipping label">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Company_ReturnReceived" name="Returned items received">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Company_InspectReturn" name="Inspect returned items"/>
+    <bpmn:exclusiveGateway id="Company_ReturnReasonGateway" name="Withdrawal or delivery issue?"/>
+    <bpmn:task id="Company_WithdrawalRefund" name="Reimburse all payments, including applicable delivery costs, within 14 days using the original payment method unless agreed otherwise"/>
+    <bpmn:task id="Company_IssueResolution" name="Process refund or replacement"/>
+    <bpmn:endEvent id="Company_End" name="Order process complete"/>
+
+    <bpmn:sequenceFlow id="Company_F1" sourceRef="Company_Start" targetRef="Company_RecordOrder"/>
+    <bpmn:sequenceFlow id="Company_F2" sourceRef="Company_RecordOrder" targetRef="Company_ProcessPayment"/>
+    <bpmn:sequenceFlow id="Company_F3" sourceRef="Company_ProcessPayment" targetRef="Company_PaymentGateway"/>
+    <bpmn:sequenceFlow id="Company_F4" name="No" sourceRef="Company_PaymentGateway" targetRef="Company_PaymentFailureNotice"/>
+    <bpmn:sequenceFlow id="Company_F5" sourceRef="Company_PaymentFailureNotice" targetRef="Company_End"/>
+    <bpmn:sequenceFlow id="Company_F6" name="Yes" sourceRef="Company_PaymentGateway" targetRef="Company_CheckStock"/>
+    <bpmn:sequenceFlow id="Company_F7" sourceRef="Company_CheckStock" targetRef="Company_StockGateway"/>
+    <bpmn:sequenceFlow id="Company_F8" name="Out of stock" sourceRef="Company_StockGateway" targetRef="Company_InitiateBackorder"/>
+    <bpmn:sequenceFlow id="Company_F9" sourceRef="Company_InitiateBackorder" targetRef="Company_DelayNotice"/>
+    <bpmn:sequenceFlow id="Company_F10" sourceRef="Company_DelayNotice" targetRef="Company_BackorderReceived"/>
+    <bpmn:sequenceFlow id="Company_F11" sourceRef="Company_BackorderReceived" targetRef="Company_StockMerge"/>
+    <bpmn:sequenceFlow id="Company_F12" name="In stock" sourceRef="Company_StockGateway" targetRef="Company_StockMerge"/>
+    <bpmn:sequenceFlow id="Company_F13" sourceRef="Company_StockMerge" targetRef="Company_PickItems"/>
+    <bpmn:sequenceFlow id="Company_F14" sourceRef="Company_PickItems" targetRef="Company_QualityControl"/>
+    <bpmn:sequenceFlow id="Company_F15" sourceRef="Company_QualityControl" targetRef="Company_ParallelSplit"/>
+    <bpmn:sequenceFlow id="Company_F16" sourceRef="Company_ParallelSplit" targetRef="Company_GiftGateway"/>
+    <bpmn:sequenceFlow id="Company_F17" name="No" sourceRef="Company_GiftGateway" targetRef="Company_Package"/>
+    <bpmn:sequenceFlow id="Company_F18" name="Yes" sourceRef="Company_GiftGateway" targetRef="Company_GiftWrap"/>
+    <bpmn:sequenceFlow id="Company_F19" sourceRef="Company_Package" targetRef="Company_PackageMerge"/>
+    <bpmn:sequenceFlow id="Company_F20" sourceRef="Company_GiftWrap" targetRef="Company_PackageMerge"/>
+    <bpmn:sequenceFlow id="Company_F21" sourceRef="Company_PackageMerge" targetRef="Company_ParallelJoin"/>
+    <bpmn:sequenceFlow id="Company_F22" sourceRef="Company_ParallelSplit" targetRef="Company_InternationalGateway"/>
+    <bpmn:sequenceFlow id="Company_F23" name="No" sourceRef="Company_InternationalGateway" targetRef="Company_PrepareDocuments"/>
+    <bpmn:sequenceFlow id="Company_F24" name="Yes" sourceRef="Company_InternationalGateway" targetRef="Company_CustomsDocuments"/>
+    <bpmn:sequenceFlow id="Company_F25" sourceRef="Company_PrepareDocuments" targetRef="Company_DocumentsMerge"/>
+    <bpmn:sequenceFlow id="Company_F26" sourceRef="Company_CustomsDocuments" targetRef="Company_DocumentsMerge"/>
+    <bpmn:sequenceFlow id="Company_F27" sourceRef="Company_DocumentsMerge" targetRef="Company_ParallelJoin"/>
+    <bpmn:sequenceFlow id="Company_F28" sourceRef="Company_ParallelJoin" targetRef="Company_Dispatch"/>
+    <bpmn:sequenceFlow id="Company_F29" sourceRef="Company_Dispatch" targetRef="Company_ShippingConfirmation"/>
+    <bpmn:sequenceFlow id="Company_F30" sourceRef="Company_ShippingConfirmation" targetRef="Company_UpdateInventory"/>
+    <bpmn:sequenceFlow id="Company_F31" sourceRef="Company_UpdateInventory" targetRef="Company_DeliveryReceived"/>
+    <bpmn:sequenceFlow id="Company_F32" sourceRef="Company_DeliveryReceived" targetRef="Company_FeedbackRequest"/>
+    <bpmn:sequenceFlow id="Company_F33" sourceRef="Company_FeedbackRequest" targetRef="Company_ReturnEventGateway"/>
+    <bpmn:sequenceFlow id="Company_F34" sourceRef="Company_ReturnEventGateway" targetRef="Company_IssueReceived"/>
+    <bpmn:sequenceFlow id="Company_F35" sourceRef="Company_ReturnEventGateway" targetRef="Company_WithdrawalReceived"/>
+    <bpmn:sequenceFlow id="Company_F36" sourceRef="Company_IssueReceived" targetRef="Company_ReturnMerge"/>
+    <bpmn:sequenceFlow id="Company_F37" sourceRef="Company_WithdrawalReceived" targetRef="Company_ReturnMerge"/>
+    <bpmn:sequenceFlow id="Company_F38" sourceRef="Company_ReturnMerge" targetRef="Company_ReturnTerms"/>
+    <bpmn:sequenceFlow id="Company_F39" sourceRef="Company_ReturnTerms" targetRef="Company_ReturnTransport"/>
+    <bpmn:sequenceFlow id="Company_F40" sourceRef="Company_ReturnTransport" targetRef="Company_ReturnLabel"/>
+    <bpmn:sequenceFlow id="Company_F41" sourceRef="Company_ReturnLabel" targetRef="Company_ReturnReceived"/>
+    <bpmn:sequenceFlow id="Company_F42" sourceRef="Company_ReturnReceived" targetRef="Company_InspectReturn"/>
+    <bpmn:sequenceFlow id="Company_F43" sourceRef="Company_InspectReturn" targetRef="Company_ReturnReasonGateway"/>
+    <bpmn:sequenceFlow id="Company_F44" name="Withdrawal" sourceRef="Company_ReturnReasonGateway" targetRef="Company_WithdrawalRefund"/>
+    <bpmn:sequenceFlow id="Company_F45" name="Delivery issue" sourceRef="Company_ReturnReasonGateway" targetRef="Company_IssueResolution"/>
+    <bpmn:sequenceFlow id="Company_F46" sourceRef="Company_WithdrawalRefund" targetRef="Company_End"/>
+    <bpmn:sequenceFlow id="Company_F47" sourceRef="Company_IssueResolution" targetRef="Company_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Customer_Start" name="Ready to order"/>
+    <bpmn:task id="Customer_PlaceOrder" name="Place order"/>
+    <bpmn:intermediateThrowEvent id="Customer_OrderSent" name="Submit order">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:eventBasedGateway id="Customer_OrderResponseGateway" name="Company response"/>
+    <bpmn:intermediateCatchEvent id="Customer_PaymentFailure" name="Payment failure notice">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Customer_DelayNotice" name="Back-order delay notice">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Customer_ShippingConfirmation" name="Shipping confirmation">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Customer_ReceiveDelivery" name="Receive order"/>
+    <bpmn:intermediateThrowEvent id="Customer_DeliveryConfirmation" name="Confirm successful delivery">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Customer_FeedbackRequest" name="Feedback email">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Customer_ChoiceGateway" name="Report issue, withdraw within 14 days, or neither?"/>
+    <bpmn:intermediateThrowEvent id="Customer_IssueReported" name="Report delivery issue">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="Customer_WithdrawalNotice" name="Request withdrawal within 14 days; no issue reported">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:exclusiveGateway id="Customer_ReturnMerge"/>
+    <bpmn:intermediateCatchEvent id="Customer_ReturnLabelReceived" name="Receive return shipping label">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Customer_ReturnItems" name="Pack and return items"/>
+    <bpmn:intermediateThrowEvent id="Customer_ReturnShipment" name="Send returned goods">
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Customer_End" name="Customer process complete"/>
+
+    <bpmn:sequenceFlow id="Customer_F1" sourceRef="Customer_Start" targetRef="Customer_PlaceOrder"/>
+    <bpmn:sequenceFlow id="Customer_F2" sourceRef="Customer_PlaceOrder" targetRef="Customer_OrderSent"/>
+    <bpmn:sequenceFlow id="Customer_F3" sourceRef="Customer_OrderSent" targetRef="Customer_OrderResponseGateway"/>
+    <bpmn:sequenceFlow id="Customer_F4" sourceRef="Customer_OrderResponseGateway" targetRef="Customer_PaymentFailure"/>
+    <bpmn:sequenceFlow id="Customer_F5" sourceRef="Customer_PaymentFailure" targetRef="Customer_End"/>
+    <bpmn:sequenceFlow id="Customer_F6" sourceRef="Customer_OrderResponseGateway" targetRef="Customer_DelayNotice"/>
+    <bpmn:sequenceFlow id="Customer_F7" sourceRef="Customer_DelayNotice" targetRef="Customer_ShippingConfirmation"/>
+    <bpmn:sequenceFlow id="Customer_F8" sourceRef="Customer_OrderResponseGateway" targetRef="Customer_ShippingConfirmation"/>
+    <bpmn:sequenceFlow id="Customer_F9" sourceRef="Customer_ShippingConfirmation" targetRef="Customer_ReceiveDelivery"/>
+    <bpmn:sequenceFlow id="Customer_F10" sourceRef="Customer_ReceiveDelivery" targetRef="Customer_DeliveryConfirmation"/>
+    <bpmn:sequenceFlow id="Customer_F11" sourceRef="Customer_DeliveryConfirmation" targetRef="Customer_FeedbackRequest"/>
+    <bpmn:sequenceFlow id="Customer_F12" sourceRef="Customer_FeedbackRequest" targetRef="Customer_ChoiceGateway"/>
+    <bpmn:sequenceFlow id="Customer_F13" name="Issue" sourceRef="Customer_ChoiceGateway" targetRef="Customer_IssueReported"/>
+    <bpmn:sequenceFlow id="Customer_F14" name="Withdrawal" sourceRef="Customer_ChoiceGateway" targetRef="Customer_WithdrawalNotice"/>
+    <bpmn:sequenceFlow id="Customer_F15" name="Neither" sourceRef="Customer_ChoiceGateway" targetRef="Customer_End"/>
+    <bpmn:sequenceFlow id="Customer_F16" sourceRef="Customer_IssueReported" targetRef="Customer_ReturnMerge"/>
+    <bpmn:sequenceFlow id="Customer_F17" sourceRef="Customer_WithdrawalNotice" targetRef="Customer_ReturnMerge"/>
+    <bpmn:sequenceFlow id="Customer_F18" sourceRef="Customer_ReturnMerge" targetRef="Customer_ReturnLabelReceived"/>
+    <bpmn:sequenceFlow id="Customer_F19" sourceRef="Customer_ReturnLabelReceived" targetRef="Customer_ReturnItems"/>
+    <bpmn:sequenceFlow id="Customer_F20" sourceRef="Customer_ReturnItems" targetRef="Customer_ReturnShipment"/>
+    <bpmn:sequenceFlow id="Customer_F21" sourceRef="Customer_ReturnShipment" targetRef="Customer_End"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_OrderFulfillment">
+    <bpmndi:BPMNPlane id="Plane_OrderFulfillment" bpmnElement="Collaboration_OrderFulfillment">
+      <bpmndi:BPMNShape id="Participant_Company_di" bpmnElement="Participant_Company" isHorizontal="true"><omgdc:Bounds x="80" y="80" width="3900" height="800"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true"><omgdc:Bounds x="80" y="980" width="3900" height="500"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Company_Start_di" bpmnElement="Company_Start"><omgdc:Bounds x="120" y="180" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_RecordOrder_di" bpmnElement="Company_RecordOrder"><omgdc:Bounds x="210" y="158" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ProcessPayment_di" bpmnElement="Company_ProcessPayment"><omgdc:Bounds x="360" y="158" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_PaymentGateway_di" bpmnElement="Company_PaymentGateway"><omgdc:Bounds x="510" y="173" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_PaymentFailureNotice_di" bpmnElement="Company_PaymentFailureNotice"><omgdc:Bounds x="610" y="285" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_CheckStock_di" bpmnElement="Company_CheckStock"><omgdc:Bounds x="610" y="158" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_StockGateway_di" bpmnElement="Company_StockGateway"><omgdc:Bounds x="760" y="173" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_InitiateBackorder_di" bpmnElement="Company_InitiateBackorder"><omgdc:Bounds x="850" y="285" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_DelayNotice_di" bpmnElement="Company_DelayNotice"><omgdc:Bounds x="1000" y="307" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_BackorderReceived_di" bpmnElement="Company_BackorderReceived"><omgdc:Bounds x="1100" y="307" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_StockMerge_di" bpmnElement="Company_StockMerge"><omgdc:Bounds x="1190" y="173" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_PickItems_di" bpmnElement="Company_PickItems"><omgdc:Bounds x="1280" y="158" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_QualityControl_di" bpmnElement="Company_QualityControl"><omgdc:Bounds x="1430" y="158" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ParallelSplit_di" bpmnElement="Company_ParallelSplit"><omgdc:Bounds x="1580" y="173" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_GiftGateway_di" bpmnElement="Company_GiftGateway"><omgdc:Bounds x="1680" y="125" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_Package_di" bpmnElement="Company_Package"><omgdc:Bounds x="1780" y="80" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_GiftWrap_di" bpmnElement="Company_GiftWrap"><omgdc:Bounds x="1780" y="180" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_PackageMerge_di" bpmnElement="Company_PackageMerge"><omgdc:Bounds x="1930" y="125" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_InternationalGateway_di" bpmnElement="Company_InternationalGateway"><omgdc:Bounds x="1680" y="345" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_PrepareDocuments_di" bpmnElement="Company_PrepareDocuments"><omgdc:Bounds x="1780" y="290" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_CustomsDocuments_di" bpmnElement="Company_CustomsDocuments"><omgdc:Bounds x="1780" y="400" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_DocumentsMerge_di" bpmnElement="Company_DocumentsMerge"><omgdc:Bounds x="1930" y="345" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ParallelJoin_di" bpmnElement="Company_ParallelJoin"><omgdc:Bounds x="2030" y="225" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_Dispatch_di" bpmnElement="Company_Dispatch"><omgdc:Bounds x="2120" y="210" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ShippingConfirmation_di" bpmnElement="Company_ShippingConfirmation"><omgdc:Bounds x="2270" y="232" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_UpdateInventory_di" bpmnElement="Company_UpdateInventory"><omgdc:Bounds x="2370" y="210" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_DeliveryReceived_di" bpmnElement="Company_DeliveryReceived"><omgdc:Bounds x="2520" y="232" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_FeedbackRequest_di" bpmnElement="Company_FeedbackRequest"><omgdc:Bounds x="2620" y="232" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ReturnEventGateway_di" bpmnElement="Company_ReturnEventGateway"><omgdc:Bounds x="2710" y="225" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_IssueReceived_di" bpmnElement="Company_IssueReceived"><omgdc:Bounds x="2810" y="180" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_WithdrawalReceived_di" bpmnElement="Company_WithdrawalReceived"><omgdc:Bounds x="2810" y="300" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ReturnMerge_di" bpmnElement="Company_ReturnMerge"><omgdc:Bounds x="2900" y="225" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ReturnTerms_di" bpmnElement="Company_ReturnTerms"><omgdc:Bounds x="2990" y="210" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ReturnTransport_di" bpmnElement="Company_ReturnTransport"><omgdc:Bounds x="3140" y="210" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ReturnLabel_di" bpmnElement="Company_ReturnLabel"><omgdc:Bounds x="3290" y="232" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ReturnReceived_di" bpmnElement="Company_ReturnReceived"><omgdc:Bounds x="3390" y="232" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_InspectReturn_di" bpmnElement="Company_InspectReturn"><omgdc:Bounds x="3480" y="210" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ReturnReasonGateway_di" bpmnElement="Company_ReturnReasonGateway"><omgdc:Bounds x="3630" y="225" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_WithdrawalRefund_di" bpmnElement="Company_WithdrawalRefund"><omgdc:Bounds x="3720" y="310" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_IssueResolution_di" bpmnElement="Company_IssueResolution"><omgdc:Bounds x="3720" y="150" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_End_di" bpmnElement="Company_End"><omgdc:Bounds x="3860" y="232" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Customer_Start_di" bpmnElement="Customer_Start"><omgdc:Bounds x="120" y="1120" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_PlaceOrder_di" bpmnElement="Customer_PlaceOrder"><omgdc:Bounds x="210" y="1098" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_OrderSent_di" bpmnElement="Customer_OrderSent"><omgdc:Bounds x="360" y="1120" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_OrderResponseGateway_di" bpmnElement="Customer_OrderResponseGateway"><omgdc:Bounds x="450" y="1113" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_PaymentFailure_di" bpmnElement="Customer_PaymentFailure"><omgdc:Bounds x="550" y="1010" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_DelayNotice_di" bpmnElement="Customer_DelayNotice"><omgdc:Bounds x="550" y="1110" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ShippingConfirmation_di" bpmnElement="Customer_ShippingConfirmation"><omgdc:Bounds x="680" y="1210" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ReceiveDelivery_di" bpmnElement="Customer_ReceiveDelivery"><omgdc:Bounds x="780" y="1188" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_DeliveryConfirmation_di" bpmnElement="Customer_DeliveryConfirmation"><omgdc:Bounds x="930" y="1210" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_FeedbackRequest_di" bpmnElement="Customer_FeedbackRequest"><omgdc:Bounds x="1030" y="1210" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ChoiceGateway_di" bpmnElement="Customer_ChoiceGateway"><omgdc:Bounds x="1120" y="1203" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_IssueReported_di" bpmnElement="Customer_IssueReported"><omgdc:Bounds x="1220" y="1110" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_WithdrawalNotice_di" bpmnElement="Customer_WithdrawalNotice"><omgdc:Bounds x="1220" y="1290" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ReturnMerge_di" bpmnElement="Customer_ReturnMerge"><omgdc:Bounds x="1320" y="1203" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ReturnLabelReceived_di" bpmnElement="Customer_ReturnLabelReceived"><omgdc:Bounds x="1420" y="1210" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ReturnItems_di" bpmnElement="Customer_ReturnItems"><omgdc:Bounds x="1520" y="1188" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_ReturnShipment_di" bpmnElement="Customer_ReturnShipment"><omgdc:Bounds x="1670" y="1210" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_End_di" bpmnElement="Customer_End"><omgdc:Bounds x="1800" y="1210" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Company_F1_di" bpmnElement="Company_F1"><omgdi:waypoint x="156" y="198"/><omgdi:waypoint x="210" y="198"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F2_di" bpmnElement="Company_F2"><omgdi:waypoint x="310" y="198"/><omgdi:waypoint x="360" y="198"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F3_di" bpmnElement="Company_F3"><omgdi:waypoint x="460" y="198"/><omgdi:waypoint x="510" y="198"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F4_di" bpmnElement="Company_F4"><omgdi:waypoint x="535" y="223"/><omgdi:waypoint x="535" y="303"/><omgdi:waypoint x="610" y="303"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F5_di" bpmnElement="Company_F5"><omgdi:waypoint x="646" y="303"/><omgdi:waypoint x="3880" y="303"/><omgdi:waypoint x="3880" y="268"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F6_di" bpmnElement="Company_F6"><omgdi:waypoint x="560" y="198"/><omgdi:waypoint x="610" y="198"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F7_di" bpmnElement="Company_F7"><omgdi:waypoint x="710" y="198"/><omgdi:waypoint x="760" y="198"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F8_di" bpmnElement="Company_F8"><omgdi:waypoint x="785" y="223"/><omgdi:waypoint x="785" y="325"/><omgdi:waypoint x="850" y="325"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F9_di" bpmnElement="Company_F9"><omgdi:waypoint x="950" y="325"/><omgdi:waypoint x="1000" y="325"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F10_di" bpmnElement="Company_F10"><omgdi:waypoint x="1036" y="325"/><omgdi:waypoint x="1100" y="325"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F11_di" bpmnElement="Company_F11"><omgdi:waypoint x="1136" y="325"/><omgdi:waypoint x="1215" y="325"/><omgdi:waypoint x="1215" y="223"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F12_di" bpmnElement="Company_F12"><omgdi:waypoint x="810" y="198"/><omgdi:waypoint x="1190" y="198"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F13_di" bpmnElement="Company_F13"><omgdi:waypoint x="1240" y="198"/><omgdi:waypoint x="1280" y="198"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F14_di" bpmnElement="Company_F14"><omgdi:waypoint x="1380" y="198"/><omgdi:waypoint x="1430" y="198"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F15_di" bpmnElement="Company_F15"><omgdi:waypoint x="1530" y="198"/><omgdi:waypoint x="1580" y="198"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F16_di" bpmnElement="Company_F16"><omgdi:waypoint x="1605" y="173"/><omgdi:waypoint x="1605" y="150"/><omgdi:waypoint x="1680" y="150"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F17_di" bpmnElement="Company_F17"><omgdi:waypoint x="1730" y="150"/><omgdi:waypoint x="1780" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F18_di" bpmnElement="Company_F18"><omgdi:waypoint x="1705" y="175"/><omgdi:waypoint x="1705" y="220"/><omgdi:waypoint x="1780" y="220"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F19_di" bpmnElement="Company_F19"><omgdi:waypoint x="1880" y="120"/><omgdi:waypoint x="1955" y="120"/><omgdi:waypoint x="1955" y="125"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F20_di" bpmnElement="Company_F20"><omgdi:waypoint x="1880" y="220"/><omgdi:waypoint x="1955" y="220"/><omgdi:waypoint x="1955" y="175"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F21_di" bpmnElement="Company_F21"><omgdi:waypoint x="1980" y="150"/><omgdi:waypoint x="2055" y="150"/><omgdi:waypoint x="2055" y="225"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F22_di" bpmnElement="Company_F22"><omgdi:waypoint x="1605" y="223"/><omgdi:waypoint x="1605" y="370"/><omgdi:waypoint x="1680" y="370"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F23_di" bpmnElement="Company_F23"><omgdi:waypoint x="1730" y="370"/><omgdi:waypoint x="1780" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F24_di" bpmnElement="Company_F24"><omgdi:waypoint x="1705" y="395"/><omgdi:waypoint x="1705" y="440"/><omgdi:waypoint x="1780" y="440"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F25_di" bpmnElement="Company_F25"><omgdi:waypoint x="1880" y="330"/><omgdi:waypoint x="1955" y="330"/><omgdi:waypoint x="1955" y="345"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F26_di" bpmnElement="Company_F26"><omgdi:waypoint x="1880" y="440"/><omgdi:waypoint x="1955" y="440"/><omgdi:waypoint x="1955" y="395"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F27_di" bpmnElement="Company_F27"><omgdi:waypoint x="1980" y="370"/><omgdi:waypoint x="2055" y="370"/><omgdi:waypoint x="2055" y="275"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F28_di" bpmnElement="Company_F28"><omgdi:waypoint x="2080" y="250"/><omgdi:waypoint x="2120" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F29_di" bpmnElement="Company_F29"><omgdi:waypoint x="2220" y="250"/><omgdi:waypoint x="2270" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F30_di" bpmnElement="Company_F30"><omgdi:waypoint x="2306" y="250"/><omgdi:waypoint x="2370" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F31_di" bpmnElement="Company_F31"><omgdi:waypoint x="2470" y="250"/><omgdi:waypoint x="2520" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F32_di" bpmnElement="Company_F32"><omgdi:waypoint x="2556" y="250"/><omgdi:waypoint x="2620" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F33_di" bpmnElement="Company_F33"><omgdi:waypoint x="2656" y="250"/><omgdi:waypoint x="2710" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F34_di" bpmnElement="Company_F34"><omgdi:waypoint x="2735" y="225"/><omgdi:waypoint x="2735" y="198"/><omgdi:waypoint x="2810" y="198"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F35_di" bpmnElement="Company_F35"><omgdi:waypoint x="2735" y="275"/><omgdi:waypoint x="2735" y="318"/><omgdi:waypoint x="2810" y="318"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F36_di" bpmnElement="Company_F36"><omgdi:waypoint x="2846" y="198"/><omgdi:waypoint x="2925" y="198"/><omgdi:waypoint x="2925" y="225"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F37_di" bpmnElement="Company_F37"><omgdi:waypoint x="2846" y="318"/><omgdi:waypoint x="2925" y="318"/><omgdi:waypoint x="2925" y="275"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F38_di" bpmnElement="Company_F38"><omgdi:waypoint x="2950" y="250"/><omgdi:waypoint x="2990" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F39_di" bpmnElement="Company_F39"><omgdi:waypoint x="3090" y="250"/><omgdi:waypoint x="3140" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F40_di" bpmnElement="Company_F40"><omgdi:waypoint x="3240" y="250"/><omgdi:waypoint x="3290" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F41_di" bpmnElement="Company_F41"><omgdi:waypoint x="3326" y="250"/><omgdi:waypoint x="3390" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F42_di" bpmnElement="Company_F42"><omgdi:waypoint x="3426" y="250"/><omgdi:waypoint x="3480" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F43_di" bpmnElement="Company_F43"><omgdi:waypoint x="3580" y="250"/><omgdi:waypoint x="3630" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F44_di" bpmnElement="Company_F44"><omgdi:waypoint x="3655" y="275"/><omgdi:waypoint x="3655" y="350"/><omgdi:waypoint x="3720" y="350"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F45_di" bpmnElement="Company_F45"><omgdi:waypoint x="3655" y="225"/><omgdi:waypoint x="3655" y="190"/><omgdi:waypoint x="3720" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F46_di" bpmnElement="Company_F46"><omgdi:waypoint x="3820" y="350"/><omgdi:waypoint x="3880" y="350"/><omgdi:waypoint x="3880" y="268"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_F47_di" bpmnElement="Company_F47"><omgdi:waypoint x="3820" y="190"/><omgdi:waypoint x="3880" y="190"/><omgdi:waypoint x="3880" y="232"/></bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Customer_F1_di" bpmnElement="Customer_F1"><omgdi:waypoint x="156" y="1138"/><omgdi:waypoint x="210" y="1138"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F2_di" bpmnElement="Customer_F2"><omgdi:waypoint x="310" y="1138"/><omgdi:waypoint x="360" y="1138"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F3_di" bpmnElement="Customer_F3"><omgdi:waypoint x="396" y="1138"/><omgdi:waypoint x="450" y="1138"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F4_di" bpmnElement="Customer_F4"><omgdi:waypoint x="475" y="1113"/><omgdi:waypoint x="475" y="1028"/><omgdi:waypoint x="550" y="1028"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F5_di" bpmnElement="Customer_F5"><omgdi:waypoint x="586" y="1028"/><omgdi:waypoint x="1818" y="1028"/><omgdi:waypoint x="1818" y="1210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F6_di" bpmnElement="Customer_F6"><omgdi:waypoint x="500" y="1138"/><omgdi:waypoint x="550" y="1138"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F7_di" bpmnElement="Customer_F7"><omgdi:waypoint x="586" y="1128"/><omgdi:waypoint x="640" y="1128"/><omgdi:waypoint x="640" y="1228"/><omgdi:waypoint x="680" y="1228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F8_di" bpmnElement="Customer_F8"><omgdi:waypoint x="500" y="1138"/><omgdi:waypoint x="640" y="1138"/><omgdi:waypoint x="640" y="1228"/><omgdi:waypoint x="680" y="1228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F9_di" bpmnElement="Customer_F9"><omgdi:waypoint x="716" y="1228"/><omgdi:waypoint x="780" y="1228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F10_di" bpmnElement="Customer_F10"><omgdi:waypoint x="880" y="1228"/><omgdi:waypoint x="930" y="1228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F11_di" bpmnElement="Customer_F11"><omgdi:waypoint x="966" y="1228"/><omgdi:waypoint x="1030" y="1228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F12_di" bpmnElement="Customer_F12"><omgdi:waypoint x="1066" y="1228"/><omgdi:waypoint x="1120" y="1228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F13_di" bpmnElement="Customer_F13"><omgdi:waypoint x="1145" y="1203"/><omgdi:waypoint x="1145" y="1128"/><omgdi:waypoint x="1220" y="1128"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F14_di" bpmnElement="Customer_F14"><omgdi:waypoint x="1145" y="1253"/><omgdi:waypoint x="1145" y="1308"/><omgdi:waypoint x="1220" y="1308"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F15_di" bpmnElement="Customer_F15"><omgdi:waypoint x="1170" y="1228"/><omgdi:waypoint x="1818" y="1228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F16_di" bpmnElement="Customer_F16"><omgdi:waypoint x="1256" y="1128"/><omgdi:waypoint x="1345" y="1128"/><omgdi:waypoint x="1345" y="1203"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F17_di" bpmnElement="Customer_F17"><omgdi:waypoint x="1256" y="1308"/><omgdi:waypoint x="1345" y="1308"/><omgdi:waypoint x="1345" y="1253"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F18_di" bpmnElement="Customer_F18"><omgdi:waypoint x="1370" y="1228"/><omgdi:waypoint x="1420" y="1228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F19_di" bpmnElement="Customer_F19"><omgdi:waypoint x="1456" y="1228"/><omgdi:waypoint x="1520" y="1228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F20_di" bpmnElement="Customer_F20"><omgdi:waypoint x="1620" y="1228"/><omgdi:waypoint x="1670" y="1228"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_F21_di" bpmnElement="Customer_F21"><omgdi:waypoint x="1706" y="1228"/><omgdi:waypoint x="1800" y="1228"/></bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Message_Order_di" bpmnElement="Message_Order"><omgdi:waypoint x="378" y="1120"/><omgdi:waypoint x="378" y="900"/><omgdi:waypoint x="138" y="900"/><omgdi:waypoint x="138" y="216"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_PaymentFailure_di" bpmnElement="Message_PaymentFailure"><omgdi:waypoint x="628" y="285"/><omgdi:waypoint x="628" y="920"/><omgdi:waypoint x="568" y="920"/><omgdi:waypoint x="568" y="1010"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_BackorderDelay_di" bpmnElement="Message_BackorderDelay"><omgdi:waypoint x="1018" y="343"/><omgdi:waypoint x="1018" y="940"/><omgdi:waypoint x="568" y="940"/><omgdi:waypoint x="568" y="1110"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_ShipConfirmation_di" bpmnElement="Message_ShipConfirmation"><omgdi:waypoint x="2288" y="268"/><omgdi:waypoint x="2288" y="930"/><omgdi:waypoint x="698" y="930"/><omgdi:waypoint x="698" y="1210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_DeliveryConfirmation_di" bpmnElement="Message_DeliveryConfirmation"><omgdi:waypoint x="948" y="1210"/><omgdi:waypoint x="948" y="900"/><omgdi:waypoint x="2538" y="900"/><omgdi:waypoint x="2538" y="268"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Feedback_di" bpmnElement="Message_Feedback"><omgdi:waypoint x="2638" y="268"/><omgdi:waypoint x="2638" y="940"/><omgdi:waypoint x="1048" y="940"/><omgdi:waypoint x="1048" y="1210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Issue_di" bpmnElement="Message_Issue"><omgdi:waypoint x="1238" y="1110"/><omgdi:waypoint x="1238" y="920"/><omgdi:waypoint x="2828" y="920"/><omgdi:waypoint x="2828" y="216"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Withdrawal_di" bpmnElement="Message_Withdrawal"><omgdi:waypoint x="1238" y="1290"/><omgdi:waypoint x="1238" y="950"/><omgdi:waypoint x="2828" y="950"/><omgdi:waypoint x="2828" y="336"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_ReturnLabel_di" bpmnElement="Message_ReturnLabel"><omgdi:waypoint x="3308" y="268"/><omgdi:waypoint x="3308" y="960"/><omgdi:waypoint x="1438" y="960"/><omgdi:waypoint x="1438" y="1210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_ReturnShipment_di" bpmnElement="Message_ReturnShipment"><omgdi:waypoint x="1688" y="1210"/><omgdi:waypoint x="1688" y="970"/><omgdi:waypoint x="3408" y="970"/><omgdi:waypoint x="3408" y="268"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

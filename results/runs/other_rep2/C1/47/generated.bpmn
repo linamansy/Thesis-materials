@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="USI course registration" processRef="Process_1"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_1" name="New Application for Registering for a USI Course" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Applicant" name="Applicant">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SelectCourse</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ChooseCourseDate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CheckEligibility</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RequestActivation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TwitterGateway</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TweetFriends</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TwitterMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CompleteRegistration</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System" name="USI system">
+        <bpmn:flowNodeRef>CheckSlots</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SlotsGateway</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DisplayCourses</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CheckAccount</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AccountGateway</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EligibilityGateway</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RegisterAccount</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>WaitActivation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AccountMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IssueTicket</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_1" name="Start application"/>
+    <bpmn:task id="SelectCourse" name="Select a course"/>
+    <bpmn:task id="CheckSlots" name="Check course availability"/>
+    <bpmn:exclusiveGateway id="SlotsGateway" name="Slots available?"/>
+    <bpmn:task id="DisplayCourses" name="Show available courses and dates"/>
+    <bpmn:task id="ChooseCourseDate" name="Select course and date"/>
+    <bpmn:task id="CheckAccount" name="Check for an existing account"/>
+    <bpmn:exclusiveGateway id="AccountGateway" name="Account exists?"/>
+    <bpmn:task id="CheckEligibility" name="Check eligible university registration"/>
+    <bpmn:exclusiveGateway id="EligibilityGateway" name="Eligible?"/>
+    <bpmn:task id="RegisterAccount" name="Register account"/>
+    <bpmn:task id="RequestActivation" name="Request account activation"/>
+    <bpmn:task id="WaitActivation" name="Wait for activation response"/>
+    <bpmn:exclusiveGateway id="AccountMerge"/>
+    <bpmn:task id="Login" name="Log in to account"/>
+    <bpmn:exclusiveGateway id="TwitterGateway" name="Tweet to friends?"/>
+    <bpmn:task id="TweetFriends" name="Tweet course invitation"/>
+    <bpmn:exclusiveGateway id="TwitterMerge"/>
+    <bpmn:task id="CompleteRegistration" name="Complete course registration and provide payment information"/>
+    <bpmn:task id="IssueTicket" name="Issue course ticket"/>
+    <bpmn:endEvent id="EndEvent_1" name="Application complete"/>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="SelectCourse"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="SelectCourse" targetRef="CheckSlots"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="CheckSlots" targetRef="SlotsGateway"/>
+    <bpmn:sequenceFlow id="Flow_4" name="Yes" sourceRef="SlotsGateway" targetRef="DisplayCourses"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="DisplayCourses" targetRef="ChooseCourseDate"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="ChooseCourseDate" targetRef="CheckAccount"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="CheckAccount" targetRef="AccountGateway"/>
+    <bpmn:sequenceFlow id="Flow_8" name="Yes" sourceRef="AccountGateway" targetRef="AccountMerge"/>
+    <bpmn:sequenceFlow id="Flow_9" name="No" sourceRef="AccountGateway" targetRef="CheckEligibility"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="CheckEligibility" targetRef="EligibilityGateway"/>
+    <bpmn:sequenceFlow id="Flow_11" name="Yes" sourceRef="EligibilityGateway" targetRef="RegisterAccount"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="RegisterAccount" targetRef="AccountMerge"/>
+    <bpmn:sequenceFlow id="Flow_13" name="No" sourceRef="EligibilityGateway" targetRef="RequestActivation"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="RequestActivation" targetRef="WaitActivation"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="WaitActivation" targetRef="AccountMerge"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="AccountMerge" targetRef="Login"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Login" targetRef="TwitterGateway"/>
+    <bpmn:sequenceFlow id="Flow_18" name="Yes" sourceRef="TwitterGateway" targetRef="TweetFriends"/>
+    <bpmn:sequenceFlow id="Flow_19" name="No" sourceRef="TwitterGateway" targetRef="TwitterMerge"/>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="TweetFriends" targetRef="TwitterMerge"/>
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="TwitterMerge" targetRef="CompleteRegistration"/>
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="CompleteRegistration" targetRef="IssueTicket"/>
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="IssueTicket" targetRef="EndEvent_1"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <omgdc:Bounds x="100" y="100" width="3300" height="460"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Applicant_di" bpmnElement="Lane_Applicant" isHorizontal="true">
+        <omgdc:Bounds x="130" y="100" width="3270" height="220"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true">
+        <omgdc:Bounds x="130" y="320" width="3270" height="240"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <omgdc:Bounds x="160" y="192" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SelectCourse_di" bpmnElement="SelectCourse">
+        <omgdc:Bounds x="260" y="170" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckSlots_di" bpmnElement="CheckSlots">
+        <omgdc:Bounds x="410" y="390" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SlotsGateway_di" bpmnElement="SlotsGateway" isMarkerVisible="true">
+        <omgdc:Bounds x="570" y="405" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DisplayCourses_di" bpmnElement="DisplayCourses">
+        <omgdc:Bounds x="660" y="390" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ChooseCourseDate_di" bpmnElement="ChooseCourseDate">
+        <omgdc:Bounds x="810" y="170" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckAccount_di" bpmnElement="CheckAccount">
+        <omgdc:Bounds x="960" y="390" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AccountGateway_di" bpmnElement="AccountGateway" isMarkerVisible="true">
+        <omgdc:Bounds x="1120" y="405" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckEligibility_di" bpmnElement="CheckEligibility">
+        <omgdc:Bounds x="1230" y="170" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EligibilityGateway_di" bpmnElement="EligibilityGateway" isMarkerVisible="true">
+        <omgdc:Bounds x="1380" y="405" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RegisterAccount_di" bpmnElement="RegisterAccount">
+        <omgdc:Bounds x="1500" y="390" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RequestActivation_di" bpmnElement="RequestActivation">
+        <omgdc:Bounds x="1650" y="170" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WaitActivation_di" bpmnElement="WaitActivation">
+        <omgdc:Bounds x="1800" y="390" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AccountMerge_di" bpmnElement="AccountMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="1980" y="405" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Login_di" bpmnElement="Login">
+        <omgdc:Bounds x="2100" y="170" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TwitterGateway_di" bpmnElement="TwitterGateway" isMarkerVisible="true">
+        <omgdc:Bounds x="2250" y="185" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TweetFriends_di" bpmnElement="TweetFriends">
+        <omgdc:Bounds x="2370" y="170" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TwitterMerge_di" bpmnElement="TwitterMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="2530" y="185" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CompleteRegistration_di" bpmnElement="CompleteRegistration">
+        <omgdc:Bounds x="2650" y="170" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IssueTicket_di" bpmnElement="IssueTicket">
+        <omgdc:Bounds x="2840" y="390" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <omgdc:Bounds x="3020" y="192" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="196" y="210"/>
+        <omgdi:waypoint x="260" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="360" y="210"/>
+        <omgdi:waypoint x="385" y="210"/>
+        <omgdi:waypoint x="385" y="430"/>
+        <omgdi:waypoint x="410" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="510" y="430"/>
+        <omgdi:waypoint x="570" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="620" y="430"/>
+        <omgdi:waypoint x="660" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="760" y="430"/>
+        <omgdi:waypoint x="785" y="430"/>
+        <omgdi:waypoint x="785" y="210"/>
+        <omgdi:waypoint x="810" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="910" y="210"/>
+        <omgdi:waypoint x="935" y="210"/>
+        <omgdi:waypoint x="935" y="430"/>
+        <omgdi:waypoint x="960" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="1060" y="430"/>
+        <omgdi:waypoint x="1120" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="1170" y="430"/>
+        <omgdi:waypoint x="1980" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="1170" y="430"/>
+        <omgdi:waypoint x="1200" y="430"/>
+        <omgdi:waypoint x="1200" y="210"/>
+        <omgdi:waypoint x="1230" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="1330" y="210"/>
+        <omgdi:waypoint x="1355" y="210"/>
+        <omgdi:waypoint x="1355" y="430"/>
+        <omgdi:waypoint x="1380" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="1430" y="430"/>
+        <omgdi:waypoint x="1500" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="1600" y="430"/>
+        <omgdi:waypoint x="1980" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <omgdi:waypoint x="1430" y="430"/>
+        <omgdi:waypoint x="1460" y="430"/>
+        <omgdi:waypoint x="1460" y="210"/>
+        <omgdi:waypoint x="1650" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <omgdi:waypoint x="1750" y="210"/>
+        <omgdi:waypoint x="1775" y="210"/>
+        <omgdi:waypoint x="1775" y="430"/>
+        <omgdi:waypoint x="1800" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <omgdi:waypoint x="1900" y="430"/>
+        <omgdi:waypoint x="1980" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <omgdi:waypoint x="2030" y="430"/>
+        <omgdi:waypoint x="2060" y="430"/>
+        <omgdi:waypoint x="2060" y="210"/>
+        <omgdi:waypoint x="2100" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <omgdi:waypoint x="2200" y="210"/>
+        <omgdi:waypoint x="2250" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <omgdi:waypoint x="2300" y="210"/>
+        <omgdi:waypoint x="2370" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <omgdi:waypoint x="2300" y="210"/>
+        <omgdi:waypoint x="2530" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <omgdi:waypoint x="2470" y="210"/>
+        <omgdi:waypoint x="2530" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <omgdi:waypoint x="2580" y="210"/>
+        <omgdi:waypoint x="2650" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22">
+        <omgdi:waypoint x="2780" y="210"/>
+        <omgdi:waypoint x="2810" y="210"/>
+        <omgdi:waypoint x="2810" y="430"/>
+        <omgdi:waypoint x="2840" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23">
+        <omgdi:waypoint x="2940" y="430"/>
+        <omgdi:waypoint x="2980" y="430"/>
+        <omgdi:waypoint x="2980" y="210"/>
+        <omgdi:waypoint x="3020" y="210"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

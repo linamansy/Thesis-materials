@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Shipping">
+    <bpmn:participant id="Participant_Secretary" name="Secretary" processRef="Process_Secretary"/>
+    <bpmn:participant id="Participant_LogisticsHead" name="Logistics Department Head" processRef="Process_LogisticsHead"/>
+    <bpmn:participant id="Participant_Warehouse" name="Warehousemen" processRef="Process_Warehouse"/>
+    <bpmn:participant id="Participant_LogisticsCompany" name="Logistic Company" processRef="Process_LogisticsCompany"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Secretary" isExecutable="false">
+    <bpmn:startEvent id="Start_ShippingRequired" name="Goods to be shipped"/>
+    <bpmn:task id="Task_ClarifyShipping" name="Clarify shipping method"/>
+    <bpmn:exclusiveGateway id="Gateway_Amount" name="Amount size?"/>
+    <bpmn:task id="Task_InviteCompanies" name="Invite three logistic companies"/>
+    <bpmn:task id="Task_SelectCompany" name="Select one company"/>
+    <bpmn:intermediateCatchEvent id="Event_WaitWeeks" name="5-6 weeks delay">
+      <bpmn:timerEventDefinition id="Timer_Weeks"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_WriteLabel" name="Write package label"/>
+    <bpmn:exclusiveGateway id="Gateway_Insurance" name="Insurance needed?"/>
+    <bpmn:endEvent id="End_ShippingReady" name="Shipping prepared"/>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_ShippingRequired" targetRef="Task_ClarifyShipping"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_ClarifyShipping" targetRef="Gateway_Amount"/>
+    <bpmn:sequenceFlow id="Flow_Large" name="Large" sourceRef="Gateway_Amount" targetRef="Task_InviteCompanies"/>
+    <bpmn:sequenceFlow id="Flow_Small" name="Small" sourceRef="Gateway_Amount" targetRef="Task_WriteLabel"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_InviteCompanies" targetRef="Task_SelectCompany"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_SelectCompany" targetRef="Event_WaitWeeks"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Event_WaitWeeks" targetRef="Task_WriteLabel"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_WriteLabel" targetRef="Gateway_Insurance"/>
+    <bpmn:sequenceFlow id="Flow_Ins_Yes" name="Yes" sourceRef="Gateway_Insurance" targetRef="Task_NotifyInsurance"/>
+    <bpmn:sequenceFlow id="Flow_Ins_No" name="No" sourceRef="Gateway_Insurance" targetRef="End_ShippingReady"/>
+    <bpmn:task id="Task_NotifyInsurance" name="Request insurance"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_NotifyInsurance" targetRef="End_ShippingReady"/>
+  
+    <bpmn:sequenceFlow id="auto_link_out_End_ShippingReady_to_Task_NotifyInsurance" sourceRef="End_ShippingReady" targetRef="Task_NotifyInsurance"/>
+  </bpmn:process>
+  <bpmn:process id="Process_LogisticsHead" isExecutable="false">
+    <bpmn:intermediateCatchEvent id="Catch_InsuranceReq" name="Insurance requested">
+      <bpmn:messageEventDefinition id="Med_Ins"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_TakeInsurance" name="Take parcel insurance"/>
+    <bpmn:endEvent id="End_InsuranceDone" name="Insurance taken"/>
+    <bpmn:sequenceFlow id="Flow_L1" sourceRef="Catch_InsuranceReq" targetRef="Task_TakeInsurance"/>
+    <bpmn:sequenceFlow id="Flow_L2" sourceRef="Task_TakeInsurance" targetRef="End_InsuranceDone"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Warehouse" isExecutable="false">
+    <bpmn:startEvent id="Start_Warehouse" name="Shipping process started"/>
+    <bpmn:task id="Task_PackageGoods" name="Package goods"/>
+    <bpmn:task id="Task_PreparePickup" name="Prepare for pickup"/>
+    <bpmn:endEvent id="End_Warehouse" name="Ready for pickup"/>
+    <bpmn:sequenceFlow id="Flow_W1" sourceRef="Start_Warehouse" targetRef="Task_PackageGoods"/>
+    <bpmn:sequenceFlow id="Flow_W2" sourceRef="Task_PackageGoods" targetRef="Task_PreparePickup"/>
+    <bpmn:sequenceFlow id="Flow_W3" sourceRef="Task_PreparePickup" targetRef="End_Warehouse"/>
+  </bpmn:process>
+  <bpmn:process id="Process_LogisticsCompany" isExecutable="false">
+    <bpmn:startEvent id="Start_Company" name="Offer requested"/>
+    <bpmn:task id="Task_MakeOffer" name="Make offer"/>
+    <bpmn:endEvent id="End_Company" name="Offer sent"/>
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="Start_Company" targetRef="Task_MakeOffer"/>
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_MakeOffer" targetRef="End_Company"/>
+  </bpmn:process>
+  <bpmn:messageFlow id="MF_1" name="Insurance Request" sourceRef="Task_NotifyInsurance" targetRef="Catch_InsuranceReq"/>
+  <bpmn:messageFlow id="MF_2" name="Request Offer" sourceRef="Task_InviteCompanies" targetRef="Start_Company"/>
+  <bpmn:messageFlow id="MF_3" name="Offer" sourceRef="Task_MakeOffer" targetRef="Task_SelectCompany"/>
+</bpmn:definitions>

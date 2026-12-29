@@ -1,0 +1,524 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Hiring" name="Hiring and onboarding" processRef="Process_Hiring" />
+    <bpmn:participant id="Participant_HRData" name="HR — personal data access requests" processRef="Process_HRData" />
+    <bpmn:participant id="Participant_Applicant" name="Rejected applicant" processRef="Process_Applicant" />
+    <bpmn:messageFlow id="Message_Request" name="Email: access request" sourceRef="Applicant_RequestEmail" targetRef="HR_RequestReceived" />
+    <bpmn:messageFlow id="Message_Response" name="Copy of retained personal data" sourceRef="HR_ResponseSent" targetRef="Applicant_ResponseReceived" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Hiring" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Hiring">
+      <bpmn:lane id="Lane_Department" name="Department">
+        <bpmn:flowNodeRef>Hiring_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_IdentifyNeed</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_HRRecruitment" name="HR — recruitment">
+        <bpmn:flowNodeRef>Hiring_CreateDescription</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_PostJob</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_ScreenResumes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_Qualified</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_HiringTeam" name="Hiring team">
+        <bpmn:flowNodeRef>Hiring_PhoneInterview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_InterviewPreference</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_InPersonInterview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_VirtualInterview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_InterviewMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_CandidateChosen</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_HROffer" name="HR — offer">
+        <bpmn:flowNodeRef>Hiring_ExtendOffer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_NegotiationNeeded</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_NegotiateSalary</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_NegotiationMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_OfferAccepted</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Onboarding" name="Onboarding">
+        <bpmn:flowNodeRef>Hiring_Paperwork</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_Orientation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_Training</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_Integrate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Hiring_End</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Hiring_Start" name="Need for a new hire identified">
+      <bpmn:outgoing>Hiring_Flow1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Hiring_IdentifyNeed" name="Confirm hiring need">
+      <bpmn:incoming>Hiring_Flow1</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Hiring_CreateDescription" name="Create job description">
+      <bpmn:incoming>Hiring_Flow2</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Hiring_PostJob" name="Post on job boards">
+      <bpmn:incoming>Hiring_Flow3</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Hiring_ScreenResumes" name="Collect and screen resumes">
+      <bpmn:incoming>Hiring_Flow4</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Hiring_Qualified" name="Qualified for phone interview?">
+      <bpmn:incoming>Hiring_Flow5</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow6</bpmn:outgoing>
+      <bpmn:outgoing>Hiring_Flow7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Hiring_PhoneInterview" name="Conduct initial phone interview">
+      <bpmn:incoming>Hiring_Flow6</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Hiring_InterviewPreference" name="Candidate's interview preference">
+      <bpmn:incoming>Hiring_Flow8</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow9</bpmn:outgoing>
+      <bpmn:outgoing>Hiring_Flow10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Hiring_InPersonInterview" name="Conduct in-person interview">
+      <bpmn:incoming>Hiring_Flow9</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Hiring_VirtualInterview" name="Conduct virtual interview">
+      <bpmn:incoming>Hiring_Flow10</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Hiring_InterviewMerge">
+      <bpmn:incoming>Hiring_Flow11</bpmn:incoming>
+      <bpmn:incoming>Hiring_Flow12</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Hiring_CandidateChosen" name="Candidate chosen?">
+      <bpmn:incoming>Hiring_Flow13</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow14</bpmn:outgoing>
+      <bpmn:outgoing>Hiring_Flow15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Hiring_ExtendOffer" name="Extend offer">
+      <bpmn:incoming>Hiring_Flow14</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Hiring_NegotiationNeeded" name="Salary negotiation needed?">
+      <bpmn:incoming>Hiring_Flow16</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow17</bpmn:outgoing>
+      <bpmn:outgoing>Hiring_Flow18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Hiring_NegotiateSalary" name="Negotiate salary">
+      <bpmn:incoming>Hiring_Flow18</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Hiring_NegotiationMerge">
+      <bpmn:incoming>Hiring_Flow17</bpmn:incoming>
+      <bpmn:incoming>Hiring_Flow19</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Hiring_OfferAccepted" name="Offer accepted?">
+      <bpmn:incoming>Hiring_Flow20</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow21</bpmn:outgoing>
+      <bpmn:outgoing>Hiring_Flow22</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Hiring_Paperwork" name="Complete onboarding paperwork">
+      <bpmn:incoming>Hiring_Flow21</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow23</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Hiring_Orientation" name="Complete orientation">
+      <bpmn:incoming>Hiring_Flow23</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow24</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Hiring_Training" name="Complete training">
+      <bpmn:incoming>Hiring_Flow24</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow25</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Hiring_Integrate" name="Integrate new hire into the team">
+      <bpmn:incoming>Hiring_Flow25</bpmn:incoming>
+      <bpmn:outgoing>Hiring_Flow26</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Hiring_End" name="Hiring process complete">
+      <bpmn:incoming>Hiring_Flow7</bpmn:incoming>
+      <bpmn:incoming>Hiring_Flow15</bpmn:incoming>
+      <bpmn:incoming>Hiring_Flow22</bpmn:incoming>
+      <bpmn:incoming>Hiring_Flow26</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Hiring_Flow1" sourceRef="Hiring_Start" targetRef="Hiring_IdentifyNeed" />
+    <bpmn:sequenceFlow id="Hiring_Flow2" sourceRef="Hiring_IdentifyNeed" targetRef="Hiring_CreateDescription" />
+    <bpmn:sequenceFlow id="Hiring_Flow3" sourceRef="Hiring_CreateDescription" targetRef="Hiring_PostJob" />
+    <bpmn:sequenceFlow id="Hiring_Flow4" sourceRef="Hiring_PostJob" targetRef="Hiring_ScreenResumes" />
+    <bpmn:sequenceFlow id="Hiring_Flow5" sourceRef="Hiring_ScreenResumes" targetRef="Hiring_Qualified" />
+    <bpmn:sequenceFlow id="Hiring_Flow6" name="Yes" sourceRef="Hiring_Qualified" targetRef="Hiring_PhoneInterview" />
+    <bpmn:sequenceFlow id="Hiring_Flow7" name="No — reject applicant" sourceRef="Hiring_Qualified" targetRef="Hiring_End" />
+    <bpmn:sequenceFlow id="Hiring_Flow8" sourceRef="Hiring_PhoneInterview" targetRef="Hiring_InterviewPreference" />
+    <bpmn:sequenceFlow id="Hiring_Flow9" name="In person" sourceRef="Hiring_InterviewPreference" targetRef="Hiring_InPersonInterview" />
+    <bpmn:sequenceFlow id="Hiring_Flow10" name="Virtual" sourceRef="Hiring_InterviewPreference" targetRef="Hiring_VirtualInterview" />
+    <bpmn:sequenceFlow id="Hiring_Flow11" sourceRef="Hiring_InPersonInterview" targetRef="Hiring_InterviewMerge" />
+    <bpmn:sequenceFlow id="Hiring_Flow12" sourceRef="Hiring_VirtualInterview" targetRef="Hiring_InterviewMerge" />
+    <bpmn:sequenceFlow id="Hiring_Flow13" sourceRef="Hiring_InterviewMerge" targetRef="Hiring_CandidateChosen" />
+    <bpmn:sequenceFlow id="Hiring_Flow14" name="Yes" sourceRef="Hiring_CandidateChosen" targetRef="Hiring_ExtendOffer" />
+    <bpmn:sequenceFlow id="Hiring_Flow15" name="No — reject applicant" sourceRef="Hiring_CandidateChosen" targetRef="Hiring_End" />
+    <bpmn:sequenceFlow id="Hiring_Flow16" sourceRef="Hiring_ExtendOffer" targetRef="Hiring_NegotiationNeeded" />
+    <bpmn:sequenceFlow id="Hiring_Flow17" name="No" sourceRef="Hiring_NegotiationNeeded" targetRef="Hiring_NegotiationMerge" />
+    <bpmn:sequenceFlow id="Hiring_Flow18" name="Yes" sourceRef="Hiring_NegotiationNeeded" targetRef="Hiring_NegotiateSalary" />
+    <bpmn:sequenceFlow id="Hiring_Flow19" sourceRef="Hiring_NegotiateSalary" targetRef="Hiring_NegotiationMerge" />
+    <bpmn:sequenceFlow id="Hiring_Flow20" sourceRef="Hiring_NegotiationMerge" targetRef="Hiring_OfferAccepted" />
+    <bpmn:sequenceFlow id="Hiring_Flow21" name="Yes" sourceRef="Hiring_OfferAccepted" targetRef="Hiring_Paperwork" />
+    <bpmn:sequenceFlow id="Hiring_Flow22" name="No" sourceRef="Hiring_OfferAccepted" targetRef="Hiring_End" />
+    <bpmn:sequenceFlow id="Hiring_Flow23" sourceRef="Hiring_Paperwork" targetRef="Hiring_Orientation" />
+    <bpmn:sequenceFlow id="Hiring_Flow24" sourceRef="Hiring_Orientation" targetRef="Hiring_Training" />
+    <bpmn:sequenceFlow id="Hiring_Flow25" sourceRef="Hiring_Training" targetRef="Hiring_Integrate" />
+    <bpmn:sequenceFlow id="Hiring_Flow26" sourceRef="Hiring_Integrate" targetRef="Hiring_End" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_HRData" isExecutable="false">
+    <bpmn:startEvent id="HR_RequestReceived" name="Access request received">
+      <bpmn:outgoing>HR_Flow1</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:task id="HR_PrepareData" name="Review retained application data and prepare response within one month">
+      <bpmn:incoming>HR_Flow1</bpmn:incoming>
+      <bpmn:outgoing>HR_Flow2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="HR_SendData" name="Send copy of personal data securely">
+      <bpmn:incoming>HR_Flow2</bpmn:incoming>
+      <bpmn:outgoing>HR_Flow3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="HR_ResponseSent" name="Response sent">
+      <bpmn:incoming>HR_Flow3</bpmn:incoming>
+      <bpmn:messageEventDefinition />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="HR_Flow1" sourceRef="HR_RequestReceived" targetRef="HR_PrepareData" />
+    <bpmn:sequenceFlow id="HR_Flow2" sourceRef="HR_PrepareData" targetRef="HR_SendData" />
+    <bpmn:sequenceFlow id="HR_Flow3" sourceRef="HR_SendData" targetRef="HR_ResponseSent" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_Applicant" isExecutable="false">
+    <bpmn:startEvent id="Applicant_WeeksLater" name="Weeks later">
+      <bpmn:outgoing>Applicant_Flow1</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration>PT10080H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+    <bpmn:task id="Applicant_Request" name="Email HR to request access to retained application data">
+      <bpmn:incoming>Applicant_Flow1</bpmn:incoming>
+      <bpmn:outgoing>Applicant_Flow2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Applicant_RequestEmail" name="Send access request">
+      <bpmn:incoming>Applicant_Flow2</bpmn:incoming>
+      <bpmn:outgoing>Applicant_Flow3</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Applicant_ResponseReceived" name="Receive copy of retained data">
+      <bpmn:incoming>Applicant_Flow3</bpmn:incoming>
+      <bpmn:outgoing>Applicant_Flow4</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="Applicant_End" name="Access request completed">
+      <bpmn:incoming>Applicant_Flow4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Applicant_Flow1" sourceRef="Applicant_WeeksLater" targetRef="Applicant_Request" />
+    <bpmn:sequenceFlow id="Applicant_Flow2" sourceRef="Applicant_Request" targetRef="Applicant_RequestEmail" />
+    <bpmn:sequenceFlow id="Applicant_Flow3" sourceRef="Applicant_RequestEmail" targetRef="Applicant_ResponseReceived" />
+    <bpmn:sequenceFlow id="Applicant_Flow4" sourceRef="Applicant_ResponseReceived" targetRef="Applicant_End" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Hiring_di" bpmnElement="Participant_Hiring" isHorizontal="true">
+        <omgdc:Bounds x="80" y="80" width="3000" height="620" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Department_di" bpmnElement="Lane_Department" isHorizontal="true">
+        <omgdc:Bounds x="110" y="80" width="2970" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_HRRecruitment_di" bpmnElement="Lane_HRRecruitment" isHorizontal="true">
+        <omgdc:Bounds x="110" y="180" width="2970" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_HiringTeam_di" bpmnElement="Lane_HiringTeam" isHorizontal="true">
+        <omgdc:Bounds x="110" y="300" width="2970" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_HROffer_di" bpmnElement="Lane_HROffer" isHorizontal="true">
+        <omgdc:Bounds x="110" y="500" width="2970" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Onboarding_di" bpmnElement="Lane_Onboarding" isHorizontal="true">
+        <omgdc:Bounds x="110" y="600" width="2970" height="100" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Hiring_Start_di" bpmnElement="Hiring_Start">
+        <omgdc:Bounds x="130" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_IdentifyNeed_di" bpmnElement="Hiring_IdentifyNeed">
+        <omgdc:Bounds x="200" y="90" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_CreateDescription_di" bpmnElement="Hiring_CreateDescription">
+        <omgdc:Bounds x="360" y="200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_PostJob_di" bpmnElement="Hiring_PostJob">
+        <omgdc:Bounds x="510" y="200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_ScreenResumes_di" bpmnElement="Hiring_ScreenResumes">
+        <omgdc:Bounds x="660" y="200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_Qualified_di" bpmnElement="Hiring_Qualified" isMarkerVisible="true">
+        <omgdc:Bounds x="810" y="215" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_PhoneInterview_di" bpmnElement="Hiring_PhoneInterview">
+        <omgdc:Bounds x="900" y="340" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_InterviewPreference_di" bpmnElement="Hiring_InterviewPreference" isMarkerVisible="true">
+        <omgdc:Bounds x="1040" y="355" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_InPersonInterview_di" bpmnElement="Hiring_InPersonInterview">
+        <omgdc:Bounds x="1150" y="320" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_VirtualInterview_di" bpmnElement="Hiring_VirtualInterview">
+        <omgdc:Bounds x="1150" y="410" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_InterviewMerge_di" bpmnElement="Hiring_InterviewMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="1320" y="355" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_CandidateChosen_di" bpmnElement="Hiring_CandidateChosen" isMarkerVisible="true">
+        <omgdc:Bounds x="1430" y="355" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_ExtendOffer_di" bpmnElement="Hiring_ExtendOffer">
+        <omgdc:Bounds x="1580" y="510" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_NegotiationNeeded_di" bpmnElement="Hiring_NegotiationNeeded" isMarkerVisible="true">
+        <omgdc:Bounds x="1730" y="525" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_NegotiateSalary_di" bpmnElement="Hiring_NegotiateSalary">
+        <omgdc:Bounds x="1830" y="510" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_NegotiationMerge_di" bpmnElement="Hiring_NegotiationMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="1980" y="525" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_OfferAccepted_di" bpmnElement="Hiring_OfferAccepted" isMarkerVisible="true">
+        <omgdc:Bounds x="2080" y="525" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_Paperwork_di" bpmnElement="Hiring_Paperwork">
+        <omgdc:Bounds x="2210" y="620" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_Orientation_di" bpmnElement="Hiring_Orientation">
+        <omgdc:Bounds x="2360" y="620" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_Training_di" bpmnElement="Hiring_Training">
+        <omgdc:Bounds x="2510" y="620" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_Integrate_di" bpmnElement="Hiring_Integrate">
+        <omgdc:Bounds x="2660" y="620" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hiring_End_di" bpmnElement="Hiring_End">
+        <omgdc:Bounds x="2820" y="632" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Hiring_Flow1_di" bpmnElement="Hiring_Flow1">
+        <omgdi:waypoint x="166" y="130" />
+        <omgdi:waypoint x="200" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow2_di" bpmnElement="Hiring_Flow2">
+        <omgdi:waypoint x="300" y="130" />
+        <omgdi:waypoint x="330" y="130" />
+        <omgdi:waypoint x="330" y="240" />
+        <omgdi:waypoint x="360" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow3_di" bpmnElement="Hiring_Flow3">
+        <omgdi:waypoint x="460" y="240" />
+        <omgdi:waypoint x="510" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow4_di" bpmnElement="Hiring_Flow4">
+        <omgdi:waypoint x="610" y="240" />
+        <omgdi:waypoint x="660" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow5_di" bpmnElement="Hiring_Flow5">
+        <omgdi:waypoint x="760" y="240" />
+        <omgdi:waypoint x="810" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow6_di" bpmnElement="Hiring_Flow6">
+        <omgdi:waypoint x="860" y="240" />
+        <omgdi:waypoint x="880" y="240" />
+        <omgdi:waypoint x="880" y="380" />
+        <omgdi:waypoint x="900" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow7_di" bpmnElement="Hiring_Flow7">
+        <omgdi:waypoint x="835" y="265" />
+        <omgdi:waypoint x="835" y="595" />
+        <omgdi:waypoint x="2800" y="595" />
+        <omgdi:waypoint x="2800" y="650" />
+        <omgdi:waypoint x="2820" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow8_di" bpmnElement="Hiring_Flow8">
+        <omgdi:waypoint x="1000" y="380" />
+        <omgdi:waypoint x="1040" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow9_di" bpmnElement="Hiring_Flow9">
+        <omgdi:waypoint x="1065" y="355" />
+        <omgdi:waypoint x="1065" y="330" />
+        <omgdi:waypoint x="1200" y="330" />
+        <omgdi:waypoint x="1200" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow10_di" bpmnElement="Hiring_Flow10">
+        <omgdi:waypoint x="1065" y="405" />
+        <omgdi:waypoint x="1065" y="450" />
+        <omgdi:waypoint x="1150" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow11_di" bpmnElement="Hiring_Flow11">
+        <omgdi:waypoint x="1250" y="360" />
+        <omgdi:waypoint x="1290" y="360" />
+        <omgdi:waypoint x="1290" y="380" />
+        <omgdi:waypoint x="1320" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow12_di" bpmnElement="Hiring_Flow12">
+        <omgdi:waypoint x="1250" y="450" />
+        <omgdi:waypoint x="1300" y="450" />
+        <omgdi:waypoint x="1300" y="380" />
+        <omgdi:waypoint x="1320" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow13_di" bpmnElement="Hiring_Flow13">
+        <omgdi:waypoint x="1370" y="380" />
+        <omgdi:waypoint x="1430" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow14_di" bpmnElement="Hiring_Flow14">
+        <omgdi:waypoint x="1480" y="380" />
+        <omgdi:waypoint x="1530" y="380" />
+        <omgdi:waypoint x="1530" y="550" />
+        <omgdi:waypoint x="1580" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow15_di" bpmnElement="Hiring_Flow15">
+        <omgdi:waypoint x="1455" y="405" />
+        <omgdi:waypoint x="1455" y="600" />
+        <omgdi:waypoint x="2780" y="600" />
+        <omgdi:waypoint x="2780" y="650" />
+        <omgdi:waypoint x="2820" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow16_di" bpmnElement="Hiring_Flow16">
+        <omgdi:waypoint x="1680" y="550" />
+        <omgdi:waypoint x="1730" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow17_di" bpmnElement="Hiring_Flow17">
+        <omgdi:waypoint x="1755" y="525" />
+        <omgdi:waypoint x="1755" y="490" />
+        <omgdi:waypoint x="2005" y="490" />
+        <omgdi:waypoint x="2005" y="525" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow18_di" bpmnElement="Hiring_Flow18">
+        <omgdi:waypoint x="1780" y="550" />
+        <omgdi:waypoint x="1830" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow19_di" bpmnElement="Hiring_Flow19">
+        <omgdi:waypoint x="1930" y="550" />
+        <omgdi:waypoint x="1980" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow20_di" bpmnElement="Hiring_Flow20">
+        <omgdi:waypoint x="2030" y="550" />
+        <omgdi:waypoint x="2080" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow21_di" bpmnElement="Hiring_Flow21">
+        <omgdi:waypoint x="2130" y="550" />
+        <omgdi:waypoint x="2160" y="550" />
+        <omgdi:waypoint x="2160" y="660" />
+        <omgdi:waypoint x="2210" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow22_di" bpmnElement="Hiring_Flow22">
+        <omgdi:waypoint x="2105" y="575" />
+        <omgdi:waypoint x="2105" y="605" />
+        <omgdi:waypoint x="2800" y="605" />
+        <omgdi:waypoint x="2800" y="650" />
+        <omgdi:waypoint x="2820" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow23_di" bpmnElement="Hiring_Flow23">
+        <omgdi:waypoint x="2310" y="660" />
+        <omgdi:waypoint x="2360" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow24_di" bpmnElement="Hiring_Flow24">
+        <omgdi:waypoint x="2460" y="660" />
+        <omgdi:waypoint x="2510" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow25_di" bpmnElement="Hiring_Flow25">
+        <omgdi:waypoint x="2610" y="660" />
+        <omgdi:waypoint x="2660" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Hiring_Flow26_di" bpmnElement="Hiring_Flow26">
+        <omgdi:waypoint x="2760" y="660" />
+        <omgdi:waypoint x="2820" y="660" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNShape id="Participant_HRData_di" bpmnElement="Participant_HRData" isHorizontal="true">
+        <omgdc:Bounds x="80" y="800" width="3000" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HR_RequestReceived_di" bpmnElement="HR_RequestReceived">
+        <omgdc:Bounds x="482" y="857" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HR_PrepareData_di" bpmnElement="HR_PrepareData">
+        <omgdc:Bounds x="600" y="835" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HR_SendData_di" bpmnElement="HR_SendData">
+        <omgdc:Bounds x="820" y="835" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HR_ResponseSent_di" bpmnElement="HR_ResponseSent">
+        <omgdc:Bounds x="1000" y="857" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="HR_Flow1_di" bpmnElement="HR_Flow1">
+        <omgdi:waypoint x="518" y="875" />
+        <omgdi:waypoint x="600" y="875" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="HR_Flow2_di" bpmnElement="HR_Flow2">
+        <omgdi:waypoint x="750" y="875" />
+        <omgdi:waypoint x="820" y="875" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="HR_Flow3_di" bpmnElement="HR_Flow3">
+        <omgdi:waypoint x="950" y="875" />
+        <omgdi:waypoint x="1000" y="875" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNShape id="Participant_Applicant_di" bpmnElement="Participant_Applicant" isHorizontal="true">
+        <omgdc:Bounds x="80" y="1040" width="3000" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Applicant_WeeksLater_di" bpmnElement="Applicant_WeeksLater">
+        <omgdc:Bounds x="282" y="1097" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Applicant_Request_di" bpmnElement="Applicant_Request">
+        <omgdc:Bounds x="380" y="1075" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Applicant_RequestEmail_di" bpmnElement="Applicant_RequestEmail">
+        <omgdc:Bounds x="582" y="1097" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Applicant_ResponseReceived_di" bpmnElement="Applicant_ResponseReceived">
+        <omgdc:Bounds x="782" y="1097" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Applicant_End_di" bpmnElement="Applicant_End">
+        <omgdc:Bounds x="900" y="1097" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Applicant_Flow1_di" bpmnElement="Applicant_Flow1">
+        <omgdi:waypoint x="318" y="1115" />
+        <omgdi:waypoint x="380" y="1115" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Applicant_Flow2_di" bpmnElement="Applicant_Flow2">
+        <omgdi:waypoint x="530" y="1115" />
+        <omgdi:waypoint x="582" y="1115" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Applicant_Flow3_di" bpmnElement="Applicant_Flow3">
+        <omgdi:waypoint x="618" y="1115" />
+        <omgdi:waypoint x="782" y="1115" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Applicant_Flow4_di" bpmnElement="Applicant_Flow4">
+        <omgdi:waypoint x="818" y="1115" />
+        <omgdi:waypoint x="900" y="1115" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Request_di" bpmnElement="Message_Request">
+        <omgdi:waypoint x="600" y="1097" />
+        <omgdi:waypoint x="600" y="875" />
+        <omgdi:waypoint x="500" y="875" />
+        <omgdi:waypoint x="500" y="893" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Response_di" bpmnElement="Message_Response">
+        <omgdi:waypoint x="1018" y="893" />
+        <omgdi:waypoint x="1018" y="1015" />
+        <omgdi:waypoint x="800" y="1015" />
+        <omgdi:waypoint x="800" y="1097" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

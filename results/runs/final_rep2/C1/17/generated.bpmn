@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  id="Definitions_OrderFulfillment"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OrderFulfillment">
+    <bpmn:participant id="Participant_OrderFulfillment" name="E-commerce order fulfillment" processRef="Process_OrderFulfillment"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_OrderFulfillment" name="Order fulfillment and returns" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_OrderFulfillment">
+      <bpmn:lane id="Lane_System" name="Order system and customer communications">
+        <bpmn:flowNodeRef>Start_OrderPlaced</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RecordOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ProcessPayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Payment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NotifyPaymentFailure</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CheckStock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Stock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NotifyDelay</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ConfirmShipping</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_UpdateInventory</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ConfirmDelivery</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SendFeedbackEmail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_DeliveryIssue</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_OrderComplete</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Fulfillment" name="Warehouse, shipping, and returns">
+        <bpmn:flowNodeRef>Task_InitiateBackorder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReceiveBackorder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PickItems</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_QualityControl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_GiftWrap</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GiftWrap</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_GiftMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_PreparationSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PackageOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PrepareShippingDocuments</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_International</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PrepareCustomsDocuments</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_CustomsMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_PreparationJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DispatchOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SendReturnLabel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReceiveReturnedItems</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_InspectReturnedItems</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ProcessRefundOrReplacement</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_OrderPlaced" name="Customer places order">
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_RecordOrder" name="Record order details">
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ProcessPayment" name="Process payment">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Payment" name="Payment successful?">
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_NotifyPaymentFailure" name="Notify customer of payment failure">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CheckStock" name="Check stock availability">
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_07</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Stock" name="All required items in stock?">
+      <bpmn:incoming>Flow_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_08</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_InitiateBackorder" name="Initiate back-order">
+      <bpmn:incoming>Flow_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_09</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_NotifyDelay" name="Inform customer of delay">
+      <bpmn:incoming>Flow_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReceiveBackorder" name="Receive back-order items">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_PickItems" name="Pick in-stock items">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_QualityControl" name="Perform quality control">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_GiftWrap" name="Gift wrapping requested?">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_GiftWrap" name="Gift-wrap items">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_GiftMerge">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:parallelGateway id="Gateway_PreparationSplit" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_PackageOrder" name="Package order">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_PrepareShippingDocuments" name="Prepare shipping documents and labels">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_International" name="International order?">
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_PrepareCustomsDocuments" name="Prepare customs documentation">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_CustomsMerge">
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:parallelGateway id="Gateway_PreparationJoin" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_DispatchOrder" name="Dispatch order">
+      <bpmn:incoming>Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Flow_28</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ConfirmShipping" name="Send shipping confirmation to customer">
+      <bpmn:incoming>Flow_28</bpmn:incoming>
+      <bpmn:outgoing>Flow_29</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_UpdateInventory" name="Update inventory levels">
+      <bpmn:incoming>Flow_29</bpmn:incoming>
+      <bpmn:outgoing>Flow_30</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ConfirmDelivery" name="Confirm successful delivery">
+      <bpmn:incoming>Flow_30</bpmn:incoming>
+      <bpmn:outgoing>Flow_31</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SendFeedbackEmail" name="Send follow-up feedback email">
+      <bpmn:incoming>Flow_31</bpmn:incoming>
+      <bpmn:outgoing>Flow_32</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_DeliveryIssue" name="Customer reports delivery issue?">
+      <bpmn:incoming>Flow_32</bpmn:incoming>
+      <bpmn:outgoing>Flow_33</bpmn:outgoing>
+      <bpmn:outgoing>Flow_34</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_SendReturnLabel" name="Send return shipping label">
+      <bpmn:incoming>Flow_33</bpmn:incoming>
+      <bpmn:outgoing>Flow_35</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReceiveReturnedItems" name="Receive returned items">
+      <bpmn:incoming>Flow_35</bpmn:incoming>
+      <bpmn:outgoing>Flow_36</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_InspectReturnedItems" name="Inspect returned items">
+      <bpmn:incoming>Flow_36</bpmn:incoming>
+      <bpmn:outgoing>Flow_37</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ProcessRefundOrReplacement" name="Process refund or replacement">
+      <bpmn:incoming>Flow_37</bpmn:incoming>
+      <bpmn:outgoing>Flow_38</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_OrderComplete" name="Order process complete">
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+      <bpmn:incoming>Flow_34</bpmn:incoming>
+      <bpmn:incoming>Flow_38</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="Start_OrderPlaced" targetRef="Task_RecordOrder"/>
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_RecordOrder" targetRef="Task_ProcessPayment"/>
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Task_ProcessPayment" targetRef="Gateway_Payment"/>
+    <bpmn:sequenceFlow id="Flow_04" name="No" sourceRef="Gateway_Payment" targetRef="Task_NotifyPaymentFailure"/>
+    <bpmn:sequenceFlow id="Flow_05" name="Yes" sourceRef="Gateway_Payment" targetRef="Task_CheckStock"/>
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="Task_NotifyPaymentFailure" targetRef="End_OrderComplete"/>
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="Task_CheckStock" targetRef="Gateway_Stock"/>
+    <bpmn:sequenceFlow id="Flow_08" name="No" sourceRef="Gateway_Stock" targetRef="Task_InitiateBackorder"/>
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="Task_InitiateBackorder" targetRef="Task_NotifyDelay"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_ReceiveBackorder" targetRef="Task_CheckStock"/>
+    <bpmn:sequenceFlow id="Flow_11" name="Yes" sourceRef="Gateway_Stock" targetRef="Task_PickItems"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_NotifyDelay" targetRef="Task_ReceiveBackorder"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_PickItems" targetRef="Task_QualityControl"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_QualityControl" targetRef="Gateway_GiftWrap"/>
+    <bpmn:sequenceFlow id="Flow_15" name="Yes" sourceRef="Gateway_GiftWrap" targetRef="Task_GiftWrap"/>
+    <bpmn:sequenceFlow id="Flow_16" name="No" sourceRef="Gateway_GiftWrap" targetRef="Gateway_GiftMerge"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_GiftWrap" targetRef="Gateway_GiftMerge"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Gateway_GiftMerge" targetRef="Gateway_PreparationSplit"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Gateway_PreparationSplit" targetRef="Task_PackageOrder"/>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="Gateway_PreparationSplit" targetRef="Task_PrepareShippingDocuments"/>
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Task_PackageOrder" targetRef="Gateway_PreparationJoin"/>
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="Task_PrepareShippingDocuments" targetRef="Gateway_International"/>
+    <bpmn:sequenceFlow id="Flow_23" name="Yes" sourceRef="Gateway_International" targetRef="Task_PrepareCustomsDocuments"/>
+    <bpmn:sequenceFlow id="Flow_24" name="No" sourceRef="Gateway_International" targetRef="Gateway_CustomsMerge"/>
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="Task_PrepareCustomsDocuments" targetRef="Gateway_CustomsMerge"/>
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="Gateway_CustomsMerge" targetRef="Gateway_PreparationJoin"/>
+    <bpmn:sequenceFlow id="Flow_27" sourceRef="Gateway_PreparationJoin" targetRef="Task_DispatchOrder"/>
+    <bpmn:sequenceFlow id="Flow_28" sourceRef="Task_DispatchOrder" targetRef="Task_ConfirmShipping"/>
+    <bpmn:sequenceFlow id="Flow_29" sourceRef="Task_ConfirmShipping" targetRef="Task_UpdateInventory"/>
+    <bpmn:sequenceFlow id="Flow_30" sourceRef="Task_UpdateInventory" targetRef="Task_ConfirmDelivery"/>
+    <bpmn:sequenceFlow id="Flow_31" sourceRef="Task_ConfirmDelivery" targetRef="Task_SendFeedbackEmail"/>
+    <bpmn:sequenceFlow id="Flow_32" sourceRef="Task_SendFeedbackEmail" targetRef="Gateway_DeliveryIssue"/>
+    <bpmn:sequenceFlow id="Flow_33" name="Yes" sourceRef="Gateway_DeliveryIssue" targetRef="Task_SendReturnLabel"/>
+    <bpmn:sequenceFlow id="Flow_34" name="No" sourceRef="Gateway_DeliveryIssue" targetRef="End_OrderComplete"/>
+    <bpmn:sequenceFlow id="Flow_35" sourceRef="Task_SendReturnLabel" targetRef="Task_ReceiveReturnedItems"/>
+    <bpmn:sequenceFlow id="Flow_36" sourceRef="Task_ReceiveReturnedItems" targetRef="Task_InspectReturnedItems"/>
+    <bpmn:sequenceFlow id="Flow_37" sourceRef="Task_InspectReturnedItems" targetRef="Task_ProcessRefundOrReplacement"/>
+    <bpmn:sequenceFlow id="Flow_38" sourceRef="Task_ProcessRefundOrReplacement" targetRef="End_OrderComplete"/>
+  </bpmn:process>
+</bpmn:definitions>

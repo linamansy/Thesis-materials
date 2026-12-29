@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Subscription">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_System" name="Subscription System" processRef="Process_System"/>
+    <bpmn:participant id="Participant_Support" name="Support Team" processRef="Process_Support"/>
+    <bpmn:messageFlow id="Flow_Msg_Signup" name="Signup Info" sourceRef="Task_Customer_Signup" targetRef="Start_System_Signup"/>
+    <bpmn:messageFlow id="Flow_Msg_Cancel" name="Cancellation Request" sourceRef="Task_Customer_Cancel" targetRef="Start_Support_Cancel"/>
+    <bpmn:messageFlow id="Flow_Msg_Update" name="Updates/Notifications" sourceRef="Task_System_Updates" targetRef="Event_Receive_Updates"/>
+    <bpmn:messageFlow id="Flow_Msg_Settled" name="Account Settled" sourceRef="Task_Support_Settle" targetRef="End_Customer_Done"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer" name="Wants Subscription"/>
+    <bpmn:task id="Task_Customer_Signup" name="Enter Personal and Payment Info"/>
+    <bpmn:intermediateCatchEvent id="Event_Receive_Updates" name="Receive Updates/Notifications">
+      <bpmn:messageEventDefinition id="Med_Updates"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Customer_Cancel" name="Submit Cancellation Request"/>
+    <bpmn:endEvent id="End_Customer_Done" name="Subscription Ended"/>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_Customer" targetRef="Task_Customer_Signup"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="Task_Customer_Signup" targetRef="Event_Receive_Updates"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="Event_Receive_Updates" targetRef="Task_Customer_Cancel"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="Task_Customer_Cancel" targetRef="End_Customer_Done"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_System" isExecutable="false">
+    <bpmn:startEvent id="Start_System_Signup" name="Signup Received">
+      <bpmn:messageEventDefinition id="Med_Signup"/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_System_Account" name="Generate Account and Assign Access"/>
+    <bpmn:task id="Task_System_Billing" name="Trigger Automated Billing Cycles"/>
+    <bpmn:task id="Task_System_Updates" name="Send Updates and Notifications"/>
+    <bpmn:endEvent id="End_System_Active" name="System Active"/>
+    <bpmn:sequenceFlow id="F5" sourceRef="Start_System_Signup" targetRef="Task_System_Account"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="Task_System_Account" targetRef="Task_System_Billing"/>
+    <bpmn:sequenceFlow id="F7" sourceRef="Task_System_Billing" targetRef="Task_System_Updates"/>
+    <bpmn:sequenceFlow id="F8" sourceRef="Task_System_Updates" targetRef="End_System_Active"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Support" isExecutable="false">
+    <bpmn:startEvent id="Start_Support_Cancel" name="Cancellation Request Received">
+      <bpmn:messageEventDefinition id="Med_Cancel"/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Support_Process" name="Process Cancellation Request"/>
+    <bpmn:exclusiveGateway id="Gateway_Refund" name="Refund Applicable?"/>
+    <bpmn:task id="Task_Support_Refund" name="Apply Refund/Charges"/>
+    <bpmn:task id="Task_Support_Deactivate" name="Deactivate Subscription"/>
+    <bpmn:task id="Task_Support_Settle" name="Settle Final Account Balance"/>
+    <bpmn:endEvent id="End_Support_Done" name="Support Process Complete"/>
+    <bpmn:sequenceFlow id="F9" sourceRef="Start_Support_Cancel" targetRef="Task_Support_Process"/>
+    <bpmn:sequenceFlow id="F10" sourceRef="Task_Support_Process" targetRef="Gateway_Refund"/>
+    <bpmn:sequenceFlow id="F11" sourceRef="Gateway_Refund" name="Yes" targetRef="Task_Support_Refund"/>
+    <bpmn:sequenceFlow id="F12" sourceRef="Gateway_Refund" name="No" targetRef="Task_Support_Deactivate"/>
+    <bpmn:sequenceFlow id="F13" sourceRef="Task_Support_Refund" targetRef="Task_Support_Deactivate"/>
+    <bpmn:sequenceFlow id="F14" sourceRef="Task_Support_Deactivate" targetRef="Task_Support_Settle"/>
+    <bpmn:sequenceFlow id="F15" sourceRef="Task_Support_Settle" targetRef="End_Support_Done"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_Subscription">
+      <!-- Customer Pool -->
+      <bpmndi:BPMNShape id="Shape_P1" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1000" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SE1" bpmnElement="Start_Customer">
+        <dc:Bounds x="210" y="140" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T1" bpmnElement="Task_Customer_Signup">
+        <dc:Bounds x="300" y="120" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ICE1" bpmnElement="Event_Receive_Updates">
+        <dc:Bounds x="450" y="140" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T2" bpmnElement="Task_Customer_Cancel">
+        <dc:Bounds x="550" y="120" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EE1" bpmnElement="End_Customer_Done">
+        <dc:Bounds x="750" y="140" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <!-- System Pool -->
+      <bpmndi:BPMNShape id="Shape_P2" bpmnElement="Participant_System" isHorizontal="true">
+        <dc:Bounds x="160" y="280" width="1000" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SE2" bpmnElement="Start_System_Signup">
+        <dc:Bounds x="210" y="340" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T3" bpmnElement="Task_System_Account">
+        <dc:Bounds x="300" y="320" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T4" bpmnElement="Task_System_Billing">
+        <dc:Bounds x="450" y="320" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T5" bpmnElement="Task_System_Updates">
+        <dc:Bounds x="600" y="320" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EE2" bpmnElement="End_System_Active">
+        <dc:Bounds x="750" y="340" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <!-- Support Pool -->
+      <bpmndi:BPMNShape id="Shape_P3" bpmnElement="Participant_Support" isHorizontal="true">
+        <dc:Bounds x="160" y="480" width="1000" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SE3" bpmnElement="Start_Support_Cancel">
+        <dc:Bounds x="210" y="540" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T6" bpmnElement="Task_Support_Process">
+        <dc:Bounds x="300" y="520" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_G1" bpmnElement="Gateway_Refund" isMarkerVisible="true">
+        <dc:Bounds x="450" y="535" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T7" bpmnElement="Task_Support_Refund">
+        <dc:Bounds x="550" y="480" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T8" bpmnElement="Task_Support_Deactivate">
+        <dc:Bounds x="550" y="580" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T9" bpmnElement="Task_Support_Settle">
+        <dc:Bounds x="700" y="520" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EE3" bpmnElement="End_Support_Done">
+        <dc:Bounds x="850" y="540" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <!-- Message Flows -->
+      <bpmndi:BPMNEdge id="Edge_MF1" bpmnElement="Flow_Msg_Signup">
+        <di:waypoint x="350" y="200"/>
+        <di:waypoint x="350" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF2" bpmnElement="Flow_Msg_Cancel">
+        <di:waypoint x="600" y="200"/>
+        <di:waypoint x="600" y="540"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF3" bpmnElement="Flow_Msg_Update">
+        <di:waypoint x="650" y="400"/>
+        <di:waypoint x="650" y="176"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF4" bpmnElement="Flow_Msg_Settled">
+        <di:waypoint x="800" y="560"/>
+        <di:waypoint x="800" y="200"/>
+      </bpmndi:BPMNEdge>
+
+      <!-- Sequence Flows Customer -->
+      <bpmndi:BPMNEdge id="Edge_F1" bpmnElement="F1"><di:waypoint x="246" y="158"/><di:waypoint x="300" y="158"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F2" bpmnElement="F2"><di:waypoint x="400" y="160"/><di:waypoint x="450" y="158"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F3" bpmnElement="F3"><di:waypoint x="486" y="158"/><di:waypoint x="550" y="158"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F4" bpmnElement="F4"><di:waypoint x="650" y="160"/><di:waypoint x="750" y="158"/></bpmndi:BPMNEdge>
+
+      <!-- Sequence Flows System -->
+      <bpmndi:BPMNEdge id="Edge_F5" bpmnElement="F5"><di:waypoint x="246" y="358"/><di:waypoint x="300" y="358"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F6" bpmnElement="F6"><di:waypoint x="400" y="360"/><di:waypoint x="450" y="360"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F7" bpmnElement="F7"><di:waypoint x="550" y="360"/><di:waypoint x="600" y="360"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F8" bpmnElement="F8"><di:waypoint x="700" y="360"/><di:waypoint x="750" y="358"/></bpmndi:BPMNEdge>
+
+      <!-- Sequence Flows Support -->
+      <bpmndi:BPMNEdge id="Edge_F9" bpmnElement="F9"><di:waypoint x="246" y="558"/><di:waypoint x="300" y="558"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F10" bpmnElement="F10"><di:waypoint x="400" y="560"/><di:waypoint x="450" y="560"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F11" bpmnElement="F11"><di:waypoint x="500" y="535"/><di:waypoint x="550" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F12" bpmnElement="F12"><di:waypoint x="500" y="560"/><di:waypoint x="550" y="620"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F13" bpmnElement="F13"><di:waypoint x::600" y="560"/><di:waypoint x="650" y="560"/><di:waypoint x="650" y="620"/><di:waypoint x="550" y="620"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F14" bpmnElement="F14"><di:waypoint x="650" y="620"/><di:waypoint x="700" y="560"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F15" bpmnElement="F15"><di:waypoint x="800" y="560"/><di:waypoint x="850" y="558"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OrderFulfillment">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_Company" name="E-commerce Company" processRef="Process_Company"/>
+    <bpmn:messageFlow id="Flow_Order_Placed" name="Place Order" sourceRef="Participant_Customer" targetRef="Start_Order"/>
+    <bpmn:messageFlow id="Flow_Payment_Fail" name="Payment Failed Notification" sourceRef="Task_Notify_Fail" targetRef="Participant_Customer"/>
+    <bpmn:messageFlow id="Flow_Ship_Confirm" name="Shipping Confirmation" sourceRef="Task_Send_Ship_Confirm" targetRef="Participant_Customer"/>
+    <bpmn:messageFlow id="Flow_Feedback_Email" name="Feedback Email" sourceRef="Task_Send_Feedback" targetRef="Participant_Customer"/>
+    <bpmn:messageFlow id="Flow_Issue_Reported" name="Report Issue / Withdrawal" sourceRef="Participant_Customer" targetRef="Start_Returns"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer" name="Need Item"/>
+    <bpmn:endEvent id="End_Customer" name="Order Received"/>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_Customer" targetRef="End_Customer"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="Start_Order" name="Order Received"/>
+    <bpmn:task id="Task_Record_Order" name="Record Order Details"/>
+    <bpmn:task id="Task_Process_Payment" name="Process Payment"/>
+    <bpmn:exclusiveGateway id="Gateway_Payment_Success" name="Payment Successful?"/>
+    <bpmn:task id="Task_Notify_Fail" name="Notify Payment Failure"/>
+    <bpmn:endEvent id="End_Payment_Fail" name="Process Ended"/>
+    
+    <bpmn:task id="Task_Check_Stock" name="Check Stock Availability"/>
+    <bpmn:exclusiveGateway id="Gateway_Stock_Available" name="In Stock?"/>
+    <bpmn:task id="Task_Backorder" name="Initiate Back-order and Inform Customer"/>
+    <bpmn:intermediateCatchEvent id="Event_Backorder_Received" name="Back-order Received">
+      <bpmn:timerEventDefinition id="Timer_Backorder"/>
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:parallelGateway id="Gateway_Parallel_Prep"/>
+    <bpmn:task id="Task_Pick_Items" name="Pick Items from Warehouse"/>
+    <bpmn:task id="Task_Quality_Control" name="Quality Control Check"/>
+    <bpmn:task id="Task_Package" name="Package Items (incl. Gift Wrap)"/>
+    <bpmn:task id="Task_Shipping_Docs" name="Prepare Shipping Docs &amp; Labels"/>
+    <bpmn:task id="Task_Customs" name="Prepare Customs Docs"/>
+    <bpmn:exclusiveGateway id="Gateway_International" name="International?"/>
+    <bpmn:parallelGateway id="Gateway_Join_Prep"/>
+
+    <bpmn:task id="Task_Dispatch" name="Dispatch Order"/>
+    <bpmn:task id="Task_Send_Ship_Confirm" name="Send Shipping Confirmation"/>
+    <bpmn:task id="Task_Update_Inventory" name="Update Inventory Levels"/>
+    <bpmn:task id="Task_Send_Feedback" name="Send Feedback Email"/>
+
+    <bpmn:intermediateCatchEvent id="Event_Delivery_Confirmed" name="Delivery Confirmed">
+      <bpmn:timerEventDefinition id="Timer_Delivery"/>
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:intermediateCatchEvent id="Start_Returns" name="Return/Withdrawal Request Received">
+      <bpmn:messageEventDefinition id="Msg_Return"/>
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:subProcess id="SubProcess_Returns" name="Returns Process">
+      <bpmn:startEvent id="Start_Return_Sub" name="Return Initiated"/>
+      <bpmn:task id="Task_Send_Label" name="Send Return Shipping Label"/>
+      <bpmn:task id="Task_Receive_Items" name="Receive Returned Items"/>
+      <bpmn:task id="Task_Inspect_Items" name="Inspect Returned Items"/>
+      <bpmn:task id="Task_Refund_Replace" name="Process Refund or Replacement"/>
+      <bpmn:endEvent id="End_Return_Sub" name="Return Finished"/>
+      <bpmn:sequenceFlow id="SF_R1" sourceRef="Start_Return_Sub" targetRef="Task_Send_Label"/>
+      <bpmn:sequenceFlow id="SF_R2" sourceRef="Task_Send_Label" targetRef="Task_Receive_Items"/>
+      <bpmn:sequenceFlow id="SF_R3" sourceRef="Task_Receive_Items" targetRef="Task_Inspect_Items"/>
+      <bpmn:sequenceFlow id="SF_R4" sourceRef="Task_Inspect_Items" targetRef="Task_Refund_Replace"/>
+      <bpmn:sequenceFlow id="SF_R5" sourceRef="Task_Refund_Replace" targetRef="End_Return_Sub"/>
+    </bpmn:subProcess>
+
+    <bpmn:endEvent id="End_Process_Success" name="Order Fulfilled"/>
+
+    <!-- Flows -->
+    <bpmn:sequenceFlow id="F_S1" sourceRef="Start_Order" targetRef="Task_Record_Order"/>
+    <bpmn:sequenceFlow id="F_S2" sourceRef="Task_Record_Order" targetRef="Task_Process_Payment"/>
+    <bpmn:sequenceFlow id="F_S3" sourceRef="Task_Process_Payment" targetRef="Gateway_Payment_Success"/>
+    <bpmn:sequenceFlow id="F_S4" name="No" sourceRef="Gateway_Payment_Success" targetRef="Task_Notify_Fail"/>
+    <bpmn:sequenceFlow id="F_S5" name="Yes" sourceRef="Gateway_Payment_Success" targetRef="Task_Check_Stock"/>
+    <bpmn:sequenceFlow id="F_S6" sourceRef="Task_Notify_Fail" targetRef="End_Payment_Fail"/>
+    
+    <bpmn:sequenceFlow id="F_S7" sourceRef="Task_Check_Stock" targetRef="Gateway_Stock_Available"/>
+    <bpmn:sequenceFlow id="F_S8" name="No" sourceRef="Gateway_Stock_Available" targetRef="Task_Backorder"/>
+    <bpmn:sequenceFlow id="F_S9" name="Yes" sourceRef="Gateway_Stock_Available" targetRef="Gateway_Parallel_Prep"/>
+    <bpmn:sequenceFlow id="F_S10" sourceRef="Task_Backorder" targetRef="Event_Backorder_Received"/>
+    <bpmn:sequenceFlow id="F_S11" sourceRef="Event_Backorder_Received" targetRef="Gateway_Parallel_Prep"/>
+
+    <bpmn:sequenceFlow id="F_S12" sourceRef="Gateway_Parallel_Prep" targetRef="Task_Pick_Items"/>
+    <bpmn:sequenceFlow id="F_S13" sourceRef="Gateway_Parallel_Prep" targetRef="Task_Quality_Control"/>
+    <bpmn:sequenceFlow id="F_S14" sourceRef="Gateway_Parallel_Prep" targetRef="Task_Package"/>
+    <bpmn:sequenceFlow id="F_S15" sourceRef="Gateway_Parallel_Prep" targetRef="Task_Shipping_Docs"/>
+    <bpmn:sequenceFlow id="F_S16" sourceRef="Task_Shipping_Docs" targetRef="Gateway_International"/>
+    <bpmn:sequenceFlow id="F_S17" name="Yes" sourceRef="Gateway_International" targetRef="Task_Customs"/>
+    <bpmn:sequenceFlow id="F_S18" name="No" sourceRef="Gateway_International" targetRef="Gateway_Join_Prep"/>
+    <bpmn:sequenceFlow id="F_S19" sourceRef="Task_Customs" targetRef="Gateway_Join_Prep"/>
+    <bpmn:sequenceFlow id="F_S20" sourceRef="Task_Pick_Items" targetRef="Gateway_Join_Prep"/>
+    <bpmn:sequenceFlow id="F_S21" sourceRef="Task_Quality_Control" targetRef="Gateway_Join_Prep"/>
+    <bpmn:sequenceFlow id="F_S22" sourceRef="Task_Package" targetRef="Gateway_Join_Prep"/>
+    
+    <bpmn:sequenceFlow id="F_S23" sourceRef="Gateway_Join_Prep" targetRef="Task_Dispatch"/>
+    <bpmn:sequenceFlow id="F_S24" sourceRef="Task_Dispatch" targetRef="Task_Send_Ship_Confirm"/>
+    <bpmn:sequenceFlow id="F_S25" sourceRef="Task_Send_Ship_Confirm" targetRef="Task_Update_Inventory"/>
+    <bpmn:sequenceFlow id="F_S26" sourceRef="Task_Update_Inventory" targetRef="Task_Send_Feedback"/>
+    <bpmn:sequenceFlow id="F_S27" sourceRef="Task_Send_Feedback" targetRef="Event_Delivery_Confirmed"/>
+    <bpmn:sequenceFlow id="F_S28" sourceRef="Event_Delivery_Confirmed" targetRef="End_Process_Success"/>
+    <bpmn:sequenceFlow id="F_S29" sourceRef="Event_Delivery_Confirmed" targetRef="Start_Returns"/>
+    <bpmn:sequenceFlow id="F_S30" sourceRef="Start_Returns" targetRef="SubProcess_Returns"/>
+    <bpmn:sequenceFlow id="F_S31" sourceRef="SubProcess_Returns" targetRef="End_Process_Success"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmn:DIObject id="Participant_Customer_DI" name="Customer" />
+    <bpmn:DIObject id="Participant_Company_DI" name="E-commerce Company" />
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_OrderFulfillment">
+      <bpmndi:BPMNShape id="Participant_Customer_DI_shape" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1200" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Company_DI_shape" bpmnElement="Participant_Company" isHorizontal="true">
+        <dc:Bounds x="160" y="280" width="1200" height="1200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Order_Placed_edge" bpmnElement="Flow_Order_Placed">
+        <di:waypoint x="240" y="160"/>
+        <di:waypoint x="240" y="280"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Payment_Fail_edge" bpmnElement="Flow_Payment_Fail">
+        <di:waypoint x="400" y="360"/>
+        <di:waypoint x="400" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ship_Confirm_edge" bpmnElement="Flow_Ship_Confirm">
+        <di:waypoint x="1000" y="1000"/>
+        <di:waypoint x="1000" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Feedback_Email_edge" bpmnElement="Flow_Feedback_Email">
+        <di:waypoint x="1100" y="1000"/>
+        <di:waypoint x="1100" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Issue_Reported_edge" bpmnElement="Flow_Issue_Reported">
+        <di:waypoint x="1150" y="160"/>
+        <di:waypoint x="1150" y="600"/>
+      </bpmndi:BPMNEdge>
+    </bpmn:DIPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

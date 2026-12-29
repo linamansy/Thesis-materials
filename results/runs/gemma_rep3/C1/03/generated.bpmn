@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Inventory">
+    <bpmn:participant id="Participant_Warehouse" name="Warehouse/Store" processRef="Process_Warehouse"/>
+    <bpmn:participant id="Participant_Procurement" name="Procurement Team" processRef="Process_Procurement"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Warehouse" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Monitoring Inventory"/>
+    <bpmn:task id="Task_CheckThreshold" name="Check Stock Threshold"/>
+    <bpmn:exclusiveGateway id="Gateway_LowStock" name="Low Stock?"/>
+    <bpmn:intermediateCatchEvent id="CatchEvent_ReorderSignal" name="Reorder Signal Received">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_ReceiveStock" name="Receive Stock"/>
+    <bpmn:task id="Task_InspectQuality" name="Inspect Quality"/>
+    <bpmn:exclusiveGateway id="Gateway_QualityCheck" name="Passed?"/>
+    <bpmn:task id="Task_RejectStock" name="Reject Stock"/>
+    <bpmn:task id="Task_RecordAndStore" name="Record and Place on Shelves"/>
+    <bpmn:endEvent id="EndEvent_1" name="Inventory Updated"/>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_CheckThreshold"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_CheckThreshold" targetRef="Gateway_LowStock"/>
+    <bpmn:sequenceFlow id="Flow_3" name="No" sourceRef="Gateway_LowStock" targetRef="Task_CheckThreshold"/>
+    <bpmn:sequenceFlow id="Flow_4" name="Yes" sourceRef="Gateway_LowStock" targetRef="CatchEvent_ReorderSignal"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="CatchEvent_ReorderSignal" targetRef="Task_ReceiveStock"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_ReceiveStock" targetRef="Task_InspectQuality"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_InspectQuality" targetRef="Gateway_QualityCheck"/>
+    <bpmn:sequenceFlow id="Flow_8" name="Yes" sourceRef="Gateway_QualityCheck" targetRef="Task_RecordAndStore"/>
+    <bpmn:sequenceFlow id="Flow_9" name="No" sourceRef="Gateway_QualityCheck" targetRef="Task_RejectStock"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_RejectStock" targetRef="Task_CheckThreshold"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_RecordAndStore" targetRef="EndEvent_1"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Procurement" isExecutable="false">
+    <bpmn:task id="Task_PlaceOrder" name="Place Order with Supplier"/>
+    <bpmn:task id="Task_UpdateSystem" name="Update Expected Delivery Dates"/>
+    <bpmn:endEvent id="EndEvent_Procurement" name="Order Placed"/>
+    <bpmn:sequenceFlow id="Flow_P1" sourceRef="Task_PlaceOrder" targetRef="Task_UpdateSystem"/>
+    <bpmn:sequenceFlow id="Flow_P2" sourceRef="Task_UpdateSystem" targetRef="EndEvent_Procurement"/>
+  </bpmn:process>
+  <bpmn:messageFlow id="Flow_Msg_1" name="Reorder Request" sourceRef="Gateway_LowStock" targetRef="Task_PlaceOrder"/>
+  <bpmn:messageFlow id="Flow_Msg_2" name="Order Confirmation" sourceRef="Task_UpdateSystem" targetRef="CatchEvent_ReorderSignal"/>
+</bpmn:definitions>

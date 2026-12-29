@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Company" name="Company" processRef="Process_Company"/>
+    <bpmn:participant id="Participant_Wholesaler" name="Wholesaler" processRef="Process_Wholesaler"/>
+    <bpmn:messageFlow id="MessageFlow_Order" name="Reorder request" sourceRef="Event_OrderSent" targetRef="Event_OrderReceived"/>
+    <bpmn:messageFlow id="MessageFlow_Product" name="Product delivered" sourceRef="Event_ProductSent" targetRef="Event_ProductReceived"/>
+    <bpmn:messageFlow id="MessageFlow_Invoice" name="Invoice" sourceRef="Event_InvoiceSent" targetRef="Event_InvoiceReceived"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Company" name="Storage management" isExecutable="false">
+    <bpmn:startEvent id="Event_Start" name="Start">
+      <bpmn:outgoing>Flow_Start_Read</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_ReadOrder" name="Read order from automatic order management system">
+      <bpmn:incoming>Flow_Start_Read</bpmn:incoming>
+      <bpmn:outgoing>Flow_Read_Stock</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_InStock" name="First product in stock?">
+      <bpmn:incoming>Flow_Read_Stock</bpmn:incoming>
+      <bpmn:outgoing>Flow_Stock_Withdraw</bpmn:outgoing>
+      <bpmn:outgoing>Flow_NoStock_Reorder</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Withdraw" name="Withdraw product from warehouse">
+      <bpmn:incoming>Flow_Stock_Withdraw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Withdraw_Merge</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Reorder" name="Reorder product from wholesaler">
+      <bpmn:incoming>Flow_NoStock_Reorder</bpmn:incoming>
+      <bpmn:outgoing>Flow_Reorder_OrderSent</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_OrderSent" name="Send reorder request">
+      <bpmn:incoming>Flow_Reorder_OrderSent</bpmn:incoming>
+      <bpmn:outgoing>Flow_OrderSent_ProductReceived</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Event_ProductReceived" name="Product arrives">
+      <bpmn:incoming>Flow_OrderSent_ProductReceived</bpmn:incoming>
+      <bpmn:outgoing>Flow_ProductReceived_Delay</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_Delay" name="Arrival took more than 10 days?">
+      <bpmn:incoming>Flow_ProductReceived_Delay</bpmn:incoming>
+      <bpmn:outgoing>Flow_Delay_Penalty</bpmn:outgoing>
+      <bpmn:outgoing>Flow_NoDelay_Register</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Penalty" name="Automatically demand delivery delay penalty from wholesaler">
+      <bpmn:incoming>Flow_Delay_Penalty</bpmn:incoming>
+      <bpmn:outgoing>Flow_Penalty_Register</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Register" name="Register product in stock management system">
+      <bpmn:incoming>Flow_NoDelay_Register</bpmn:incoming>
+      <bpmn:incoming>Flow_Penalty_Register</bpmn:incoming>
+      <bpmn:outgoing>Flow_Register_Merge</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Merge" name="Continue order">
+      <bpmn:incoming>Flow_Withdraw_Merge</bpmn:incoming>
+      <bpmn:incoming>Flow_Register_Merge</bpmn:incoming>
+      <bpmn:outgoing>Flow_Merge_Ready</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_OrderReady" name="Whole order ready for shipment?">
+      <bpmn:incoming>Flow_Merge_Ready</bpmn:incoming>
+      <bpmn:outgoing>Flow_NotReady_Next</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Ready_Fork</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_NextProduct" name="Select next product from order">
+      <bpmn:incoming>Flow_NotReady_Next</bpmn:incoming>
+      <bpmn:outgoing>Flow_Next_Stock</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Fork" name="Arrange shipment">
+      <bpmn:incoming>Flow_Ready_Fork</bpmn:incoming>
+      <bpmn:outgoing>Flow_Fork_Courier</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Fork_Pack</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_RequestCourier" name="Request courier">
+      <bpmn:incoming>Flow_Fork_Courier</bpmn:incoming>
+      <bpmn:outgoing>Flow_Courier_Join</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Pack" name="Pack products">
+      <bpmn:incoming>Flow_Fork_Pack</bpmn:incoming>
+      <bpmn:outgoing>Flow_Pack_Join</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join" name="Shipment ready">
+      <bpmn:incoming>Flow_Courier_Join</bpmn:incoming>
+      <bpmn:incoming>Flow_Pack_Join</bpmn:incoming>
+      <bpmn:outgoing>Flow_Join_Ship</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_Ship" name="Ship products">
+      <bpmn:incoming>Flow_Join_Ship</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ship_Invoice</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Event_InvoiceReceived" name="Receive wholesaler invoice">
+      <bpmn:incoming>Flow_Ship_Invoice</bpmn:incoming>
+      <bpmn:outgoing>Flow_Invoice_Pay</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_PayInvoice" name="Settle wholesaler invoice (sometimes after due date)">
+      <bpmn:incoming>Flow_Invoice_Pay</bpmn:incoming>
+      <bpmn:outgoing>Flow_Pay_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Event_End" name="Order complete">
+      <bpmn:incoming>Flow_Pay_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_Start_Read" sourceRef="Event_Start" targetRef="Task_ReadOrder"/>
+    <bpmn:sequenceFlow id="Flow_Read_Stock" sourceRef="Task_ReadOrder" targetRef="Gateway_InStock"/>
+    <bpmn:sequenceFlow id="Flow_Stock_Withdraw" name="Yes" sourceRef="Gateway_InStock" targetRef="Task_Withdraw"/>
+    <bpmn:sequenceFlow id="Flow_NoStock_Reorder" name="No" sourceRef="Gateway_InStock" targetRef="Task_Reorder"/>
+    <bpmn:sequenceFlow id="Flow_Withdraw_Merge" sourceRef="Task_Withdraw" targetRef="Gateway_Merge"/>
+    <bpmn:sequenceFlow id="Flow_Reorder_OrderSent" sourceRef="Task_Reorder" targetRef="Event_OrderSent"/>
+    <bpmn:sequenceFlow id="Flow_OrderSent_ProductReceived" sourceRef="Event_OrderSent" targetRef="Event_ProductReceived"/>
+    <bpmn:sequenceFlow id="Flow_ProductReceived_Delay" sourceRef="Event_ProductReceived" targetRef="Gateway_Delay"/>
+    <bpmn:sequenceFlow id="Flow_Delay_Penalty" name="Yes" sourceRef="Gateway_Delay" targetRef="Task_Penalty"/>
+    <bpmn:sequenceFlow id="Flow_NoDelay_Register" name="No" sourceRef="Gateway_Delay" targetRef="Task_Register"/>
+    <bpmn:sequenceFlow id="Flow_Penalty_Register" sourceRef="Task_Penalty" targetRef="Task_Register"/>
+    <bpmn:sequenceFlow id="Flow_Register_Merge" sourceRef="Task_Register" targetRef="Gateway_Merge"/>
+    <bpmn:sequenceFlow id="Flow_Merge_Ready" sourceRef="Gateway_Merge" targetRef="Gateway_OrderReady"/>
+    <bpmn:sequenceFlow id="Flow_NotReady_Next" name="No" sourceRef="Gateway_OrderReady" targetRef="Task_NextProduct"/>
+    <bpmn:sequenceFlow id="Flow_Next_Stock" sourceRef="Task_NextProduct" targetRef="Gateway_InStock"/>
+    <bpmn:sequenceFlow id="Flow_Ready_Fork" name="Yes" sourceRef="Gateway_OrderReady" targetRef="Gateway_Fork"/>
+    <bpmn:sequenceFlow id="Flow_Fork_Courier" sourceRef="Gateway_Fork" targetRef="Task_RequestCourier"/>
+    <bpmn:sequenceFlow id="Flow_Fork_Pack" sourceRef="Gateway_Fork" targetRef="Task_Pack"/>
+    <bpmn:sequenceFlow id="Flow_Courier_Join" sourceRef="Task_RequestCourier" targetRef="Gateway_Join"/>
+    <bpmn:sequenceFlow id="Flow_Pack_Join" sourceRef="Task_Pack" targetRef="Gateway_Join"/>
+    <bpmn:sequenceFlow id="Flow_Join_Ship" sourceRef="Gateway_Join" targetRef="Task_Ship"/>
+    <bpmn:sequenceFlow id="Flow_Ship_Invoice" sourceRef="Task_Ship" targetRef="Event_InvoiceReceived"/>
+    <bpmn:sequenceFlow id="Flow_Invoice_Pay" sourceRef="Event_InvoiceReceived" targetRef="Task_PayInvoice"/>
+    <bpmn:sequenceFlow id="Flow_Pay_End" sourceRef="Task_PayInvoice" targetRef="Event_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Wholesaler" name="Wholesaler delivery and billing" isExecutable="false">
+    <bpmn:startEvent id="Event_OrderReceived" name="Reorder request received">
+      <bpmn:outgoing>Flow_Wholesaler_Deliver</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Deliver" name="Deliver reordered product as agreed">
+      <bpmn:incoming>Flow_Wholesaler_Deliver</bpmn:incoming>
+      <bpmn:outgoing>Flow_Deliver_ProductSent</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_ProductSent" name="Send product">
+      <bpmn:incoming>Flow_Deliver_ProductSent</bpmn:incoming>
+      <bpmn:outgoing>Flow_ProductSent_Invoice</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Task_CreateInvoice" name="Bill the company">
+      <bpmn:incoming>Flow_ProductSent_Invoice</bpmn:incoming>
+      <bpmn:outgoing>Flow_InvoiceSent_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_InvoiceSent" name="Send invoice">
+      <bpmn:incoming>Flow_InvoiceSent_End</bpmn:incoming>
+      <bpmn:outgoing>Flow_InvoiceSent_EndEvent</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Event_WholesalerEnd" name="Order fulfilled">
+      <bpmn:incoming>Flow_InvoiceSent_EndEvent</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Wholesaler_Deliver" sourceRef="Event_OrderReceived" targetRef="Task_Deliver"/>
+    <bpmn:sequenceFlow id="Flow_Deliver_ProductSent" sourceRef="Task_Deliver" targetRef="Event_ProductSent"/>
+    <bpmn:sequenceFlow id="Flow_ProductSent_Invoice" sourceRef="Event_ProductSent" targetRef="Task_CreateInvoice"/>
+    <bpmn:sequenceFlow id="Flow_InvoiceSent_End" sourceRef="Task_CreateInvoice" targetRef="Event_InvoiceSent"/>
+    <bpmn:sequenceFlow id="Flow_InvoiceSent_EndEvent" sourceRef="Event_InvoiceSent" targetRef="Event_WholesalerEnd"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Company_di" bpmnElement="Participant_Company" isHorizontal="true">
+        <omgdc:Bounds x="80" y="80" width="2300" height="560"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Wholesaler_di" bpmnElement="Participant_Wholesaler" isHorizontal="true">
+        <omgdc:Bounds x="80" y="720" width="2300" height="240"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Event_Start_di" bpmnElement="Event_Start">
+        <omgdc:Bounds x="110" y="177" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReadOrder_di" bpmnElement="Task_ReadOrder">
+        <omgdc:Bounds x="180" y="155" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_InStock_di" bpmnElement="Gateway_InStock" isMarkerVisible="true">
+        <omgdc:Bounds x="330" y="170" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Withdraw_di" bpmnElement="Task_Withdraw">
+        <omgdc:Bounds x="450" y="120" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Reorder_di" bpmnElement="Task_Reorder">
+        <omgdc:Bounds x="450" y="300" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_OrderSent_di" bpmnElement="Event_OrderSent">
+        <omgdc:Bounds x="610" y="322" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ProductReceived_di" bpmnElement="Event_ProductReceived">
+        <omgdc:Bounds x="720" y="322" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Delay_di" bpmnElement="Gateway_Delay" isMarkerVisible="true">
+        <omgdc:Bounds x="810" y="315" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Penalty_di" bpmnElement="Task_Penalty">
+        <omgdc:Bounds x="900" y="390" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Register_di" bpmnElement="Task_Register">
+        <omgdc:Bounds x="900" y="270" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Merge_di" bpmnElement="Gateway_Merge" isMarkerVisible="true">
+        <omgdc:Bounds x="1080" y="180" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_OrderReady_di" bpmnElement="Gateway_OrderReady" isMarkerVisible="true">
+        <omgdc:Bounds x="1180" y="180" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NextProduct_di" bpmnElement="Task_NextProduct">
+        <omgdc:Bounds x="1090" y="440" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Fork_di" bpmnElement="Gateway_Fork" isMarkerVisible="true">
+        <omgdc:Bounds x="1300" y="180" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RequestCourier_di" bpmnElement="Task_RequestCourier">
+        <omgdc:Bounds x="1390" y="100" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Pack_di" bpmnElement="Task_Pack">
+        <omgdc:Bounds x="1390" y="260" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Join_di" bpmnElement="Gateway_Join" isMarkerVisible="true">
+        <omgdc:Bounds x="1560" y="180" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Ship_di" bpmnElement="Task_Ship">
+        <omgdc:Bounds x="1660" y="165" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_InvoiceReceived_di" bpmnElement="Event_InvoiceReceived">
+        <omgdc:Bounds x="1800" y="187" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PayInvoice_di" bpmnElement="Task_PayInvoice">
+        <omgdc:Bounds x="1880" y="165" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_End_di" bpmnElement="Event_End">
+        <omgdc:Bounds x="2080" y="187" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Event_OrderReceived_di" bpmnElement="Event_OrderReceived">
+        <omgdc:Bounds x="610" y="817" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Deliver_di" bpmnElement="Task_Deliver">
+        <omgdc:Bounds x="720" y="795" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ProductSent_di" bpmnElement="Event_ProductSent">
+        <omgdc:Bounds x="920" y="817" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CreateInvoice_di" bpmnElement="Task_CreateInvoice">
+        <omgdc:Bounds x="1020" y="795" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_InvoiceSent_di" bpmnElement="Event_InvoiceSent">
+        <omgdc:Bounds x="1200" y="817" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_WholesalerEnd_di" bpmnElement="Event_WholesalerEnd">
+        <omgdc:Bounds x="1300" y="817" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_Start_Read_di" bpmnElement="Flow_Start_Read">
+        <omgdi:waypoint x="146" y="195"/>
+        <omgdi:waypoint x="180" y="195"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Read_Stock_di" bpmnElement="Flow_Read_Stock">
+        <omgdi:waypoint x="280" y="195"/>
+        <omgdi:waypoint x="330" y="195"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Stock_Withdraw_di" bpmnElement="Flow_Stock_Withdraw">
+        <omgdi:waypoint x="355" y="170"/>
+        <omgdi:waypoint x="355" y="160"/>
+        <omgdi:waypoint x="450" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NoStock_Reorder_di" bpmnElement="Flow_NoStock_Reorder">
+        <omgdi:waypoint x="355" y="220"/>
+        <omgdi:waypoint x="355" y="340"/>
+        <omgdi:waypoint x="450" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Withdraw_Merge_di" bpmnElement="Flow_Withdraw_Merge">
+        <omgdi:waypoint x="570" y="160"/>
+        <omgdi:waypoint x="1105" y="160"/>
+        <omgdi:waypoint x="1105" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reorder_OrderSent_di" bpmnElement="Flow_Reorder_OrderSent">
+        <omgdi:waypoint x="570" y="340"/>
+        <omgdi:waypoint x="610" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OrderSent_ProductReceived_di" bpmnElement="Flow_OrderSent_ProductReceived">
+        <omgdi:waypoint x="646" y="340"/>
+        <omgdi:waypoint x="720" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ProductReceived_Delay_di" bpmnElement="Flow_ProductReceived_Delay">
+        <omgdi:waypoint x="756" y="340"/>
+        <omgdi:waypoint x="810" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Delay_Penalty_di" bpmnElement="Flow_Delay_Penalty">
+        <omgdi:waypoint x="835" y="365"/>
+        <omgdi:waypoint x="835" y="430"/>
+        <omgdi:waypoint x="900" y="430"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NoDelay_Register_di" bpmnElement="Flow_NoDelay_Register">
+        <omgdi:waypoint x="860" y="340"/>
+        <omgdi:waypoint x="900" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Penalty_Register_di" bpmnElement="Flow_Penalty_Register">
+        <omgdi:waypoint x="970" y="390"/>
+        <omgdi:waypoint x="970" y="350"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Register_Merge_di" bpmnElement="Flow_Register_Merge">
+        <omgdi:waypoint x="1040" y="310"/>
+        <omgdi:waypoint x="1105" y="310"/>
+        <omgdi:waypoint x="1105" y="230"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Merge_Ready_di" bpmnElement="Flow_Merge_Ready">
+        <omgdi:waypoint x="1130" y="205"/>
+        <omgdi:waypoint x="1180" y="205"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NotReady_Next_di" bpmnElement="Flow_NotReady_Next">
+        <omgdi:waypoint x="1205" y="230"/>
+        <omgdi:waypoint x="1205" y="480"/>
+        <omgdi:waypoint x="1230" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Next_Stock_di" bpmnElement="Flow_Next_Stock">
+        <omgdi:waypoint x="1090" y="480"/>
+        <omgdi:waypoint x="300" y="480"/>
+        <omgdi:waypoint x="300" y="195"/>
+        <omgdi:waypoint x="330" y="195"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ready_Fork_di" bpmnElement="Flow_Ready_Fork">
+        <omgdi:waypoint x="1230" y="205"/>
+        <omgdi:waypoint x="1300" y="205"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fork_Courier_di" bpmnElement="Flow_Fork_Courier">
+        <omgdi:waypoint x="1325" y="180"/>
+        <omgdi:waypoint x="1325" y="140"/>
+        <omgdi:waypoint x="1390" y="140"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fork_Pack_di" bpmnElement="Flow_Fork_Pack">
+        <omgdi:waypoint x="1325" y="230"/>
+        <omgdi:waypoint x="1325" y="300"/>
+        <omgdi:waypoint x="1390" y="300"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Courier_Join_di" bpmnElement="Flow_Courier_Join">
+        <omgdi:waypoint x="1510" y="140"/>
+        <omgdi:waypoint x="1585" y="140"/>
+        <omgdi:waypoint x="1585" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Pack_Join_di" bpmnElement="Flow_Pack_Join">
+        <omgdi:waypoint x="1510" y="300"/>
+        <omgdi:waypoint x="1585" y="300"/>
+        <omgdi:waypoint x="1585" y="230"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Join_Ship_di" bpmnElement="Flow_Join_Ship">
+        <omgdi:waypoint x="1610" y="205"/>
+        <omgdi:waypoint x="1660" y="205"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ship_Invoice_di" bpmnElement="Flow_Ship_Invoice">
+        <omgdi:waypoint x="1760" y="205"/>
+        <omgdi:waypoint x="1800" y="205"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Invoice_Pay_di" bpmnElement="Flow_Invoice_Pay">
+        <omgdi:waypoint x="1836" y="205"/>
+        <omgdi:waypoint x="1880" y="205"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Pay_End_di" bpmnElement="Flow_Pay_End">
+        <omgdi:waypoint x="2030" y="205"/>
+        <omgdi:waypoint x="2080" y="205"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Wholesaler_Deliver_di" bpmnElement="Flow_Wholesaler_Deliver">
+        <omgdi:waypoint x="646" y="835"/>
+        <omgdi:waypoint x="720" y="835"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Deliver_ProductSent_di" bpmnElement="Flow_Deliver_ProductSent">
+        <omgdi:waypoint x="860" y="835"/>
+        <omgdi:waypoint x="920" y="835"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ProductSent_Invoice_di" bpmnElement="Flow_ProductSent_Invoice">
+        <omgdi:waypoint x="956" y="835"/>
+        <omgdi:waypoint x="1020" y="835"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_InvoiceSent_End_di" bpmnElement="Flow_InvoiceSent_End">
+        <omgdi:waypoint x="1140" y="835"/>
+        <omgdi:waypoint x="1200" y="835"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_InvoiceSent_EndEvent_di" bpmnElement="Flow_InvoiceSent_EndEvent">
+        <omgdi:waypoint x="1236" y="835"/>
+        <omgdi:waypoint x="1300" y="835"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="MessageFlow_Order_di" bpmnElement="MessageFlow_Order">
+        <omgdi:waypoint x="628" y="358"/>
+        <omgdi:waypoint x="628" y="817"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Product_di" bpmnElement="MessageFlow_Product">
+        <omgdi:waypoint x="938" y="817"/>
+        <omgdi:waypoint x="938" y="650"/>
+        <omgdi:waypoint x="738" y="650"/>
+        <omgdi:waypoint x="738" y="358"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Invoice_di" bpmnElement="MessageFlow_Invoice">
+        <omgdi:waypoint x="1218" y="817"/>
+        <omgdi:waypoint x="1218" y="690"/>
+        <omgdi:waypoint x="1818" y="690"/>
+        <omgdi:waypoint x="1818" y="223"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

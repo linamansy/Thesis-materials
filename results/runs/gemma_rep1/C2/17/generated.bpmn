@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OrderFulfillment">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_Company" name="E-commerce Company" processRef="Process_Company"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Start_Customer" name="Wants to buy"/>
+    <bpmn:task id="Task_PlaceOrder" name="Place Order"/>
+    <bpmn:intermediateCatchEvent id="Catch_PaymentFailed" name="Notified of Payment Failure">
+      <bpmn:messageEventDefinition id="MedDef_Fail"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Catch_ShippingConf" name="Receive Shipping Confirmation">
+      <bpmn:messageEventDefinition id="MedDef_Ship"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Delivery" name="Receive Delivery">
+      <bpmn:messageEventDefinition id="MedDef_Deliv"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_ReportIssue" name="Report Issue"/>
+    <bpmn:endEvent id="End_Customer_Done" name="Order Received"/>
+    <bpmn:endEvent id="End_Customer_Failed" name="Order Cancelled"/>
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="Start_Customer" targetRef="Task_PlaceOrder"/>
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_PlaceOrder" targetRef="Catch_ShippingConf"/>
+    <bpmn:sequenceFlow id="Flow_C3" sourceRef="Catch_ShippingConf" targetRef="Catch_Delivery"/>
+    <bpmn:sequenceFlow id="Flow_C4" sourceRef="Catch_Delivery" targetRef="Task_ReportIssue"/>
+    <bpmn:sequenceFlow id="Flow_C5" sourceRef="Task_ReportIssue" targetRef="End_Customer_Done"/>
+    <bpmn:sequenceFlow id="Flow_C6" sourceRef="Catch_PaymentFailed" targetRef="End_Customer_Failed"/>
+  
+    <bpmn:sequenceFlow id="auto_link_out_End_Customer_Done_to_End_Customer_Failed" sourceRef="End_Customer_Done" targetRef="End_Customer_Failed"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="Start_Order" name="Order Received"/>
+    <bpmn:task id="Task_RecordOrder" name="Record Order Details"/>
+    <bpmn:task id="Task_ProcessPayment" name="Process Payment"/>
+    <bpmn:exclusiveGateway id="Gateway_Payment" name="Payment Successful?"/>
+    <bpmn:task id="Task_NotifyFailure" name="Notify Customer of Failure"/>
+    <bpmn:endEvent id="End_PaymentFailed" name="Process Terminated"/>
+    <bpmn:task id="Task_CheckStock" name="Check Stock Availability"/>
+    <bpmn:exclusiveGateway id="Gateway_Stock" name="In Stock?"/>
+    <bpmn:task id="Task_Backorder" name="Initiate Back-order and Inform Customer"/>
+    <bpmn:intermediateCatchEvent id="Catch_BackorderReady" name="Back-order Received">
+      <bpmn:messageEventDefinition id="MedDef_Backorder"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:parallelGateway id="Gateway_Parallel_Prep"/>
+    <bpmn:task id="Task_PickItems" name="Pick Items from Warehouse"/>
+    <bpmn:task id="Task_QC" name="Quality Control Check"/>
+    <bpmn:task id="Task_Package" name="Package Items (incl. Gift Wrap)"/>
+    <bpmn:task id="Task_ShipDocs" name="Prepare Shipping Documents"/>
+    <bpmn:exclusiveGateway id="Gateway_International" name="International?"/>
+    <bpmn:task id="Task_Customs" name="Prepare Customs Documentation"/>
+    <bpmn:parallelGateway id="Gateway_Join_Prep"/>
+    <bpmn:task id="Task_Dispatch" name="Dispatch Order"/>
+    <bpmn:task id="Task_SendShipConf" name="Send Shipping Confirmation"/>
+    <bpmn:task id="Task_UpdateInventory" name="Update Inventory Levels"/>
+    <bpmn:task id="Task_FeedbackEmail" name="Send Feedback Email"/>
+    <bpmn:intermediateCatchEvent id="Catch_DeliveryConfirmed" name="Delivery Confirmed">
+      <bpmn:messageEventDefinition id="MedDef_DelivConf"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_IssueReported" name="Issue Reported?"/>
+    <bpmn:subProcess id="SubProcess_Returns" name="Returns Process">
+      <bpmn:startEvent id="Start_Return" name="Return Initiated"/>
+      <bpmn:task id="Task_SendLabel" name="Send Return Label"/>
+      <bpmn:task id="Task_ReceiveItems" name="Receive Returned Items"/>
+      <bpmn:task id="Task_Inspect" name="Inspect Items"/>
+      <bpmn:task id="Task_Refund" name="Process Refund/Replacement"/>
+      <bpmn:endEvent id="End_Return" name="Return Complete"/>
+      <bpmn:sequenceFlow id="F_R1" sourceRef="Start_Return" targetRef="Task_SendLabel"/>
+      <bpmn:sequenceFlow id="F_R2" sourceRef="Task_SendLabel" targetRef="Task_ReceiveItems"/>
+      <bpmn:sequenceFlow id="F_R3" sourceRef="Task_ReceiveItems" targetRef="Task_Inspect"/>
+      <bpmn:sequenceFlow id="F_R4" sourceRef="Task_Inspect" targetRef="Task_Refund"/>
+      <bpmn:sequenceFlow id="F_R5" sourceRef="Task_Refund" targetRef="End_Return"/>
+    </bpmn:subProcess>
+    <bpmn:endEvent id="End_Process_Success" name="Order Fulfilled"/>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_Order" targetRef="Task_RecordOrder"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="Task_RecordOrder" targetRef="Task_ProcessPayment"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="Task_ProcessPayment" targetRef="Gateway_Payment"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="Gateway_Payment" name="No" targetRef="Task_NotifyFailure"/>
+    <bpmn:sequenceFlow id="F5" sourceRef="Task_NotifyFailure" targetRef="End_PaymentFailed"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="Gateway_Payment" name="Yes" targetRef="Task_CheckStock"/>
+    <bpmn:sequenceFlow id="F7" sourceRef="Task_CheckStock" targetRef="Gateway_Stock"/>
+    <bpmn:sequenceFlow id="F8" sourceRef="Gateway_Stock" name="No" targetRef="Task_Backorder"/>
+    <bpmn:sequenceFlow id="F9" sourceRef="Task_Backorder" targetRef="Catch_BackorderReady"/>
+    <bpmn:sequenceFlow id="F10" sourceRef="Catch_BackorderReady" targetRef="Task_PickItems"/>
+    <bpmn:sequenceFlow id="F11" sourceRef="Gateway_Stock" name="Yes" targetRef="Task_PickItems"/>
+    <bpmn:sequenceFlow id="F12" sourceRef="Task_PickItems" targetRef="Task_QC"/>
+    <bpmn:sequenceFlow id="F13" sourceRef="Task_QC" targetRef="Task_Package"/>
+    <bpmn:sequenceFlow id="F14" sourceRef="Task_Package" targetRef="Gateway_Parallel_Prep"/>
+    <bpmn:sequenceFlow id="F15" sourceRef="Task_ShipDocs" targetRef="Gateway_Parallel_Prep"/>
+    <bpmn:sequenceFlow id="F16" sourceRef="Gateway_Parallel_Prep" targetRef="Gateway_International"/>
+    <bpmn:sequenceFlow id="F17" sourceRef="Gateway_International" name="Yes" targetRef="Task_Customs"/>
+    <bpmn:sequenceFlow id="F18" sourceRef="Task_Customs" targetRef="Gateway_Join_Prep"/>
+    <bpmn:sequenceFlow id="F19" sourceRef="Gateway_International" name="No" targetRef="Gateway_Join_Prep"/>
+    <bpmn:sequenceFlow id="F20" sourceRef="Task_Package" targetRef="Gateway_Join_Prep"/>
+    <bpmn:sequenceFlow id="F21" sourceRef="Gateway_Join_Prep" targetRef="Task_Dispatch"/>
+    <bpmn:sequenceFlow id="F22" sourceRef="Task_Dispatch" targetRef="Task_SendShipConf"/>
+    <bpmn:sequenceFlow id="F23" sourceRef="Task_SendShipConf" targetRef="Task_UpdateInventory"/>
+    <bpmn:sequenceFlow id="F24" sourceRef="Task_UpdateInventory" targetRef="Catch_DeliveryConfirmed"/>
+    <bpmn:sequenceFlow id="F25" sourceRef="Catch_DeliveryConfirmed" targetRef="Task_FeedbackEmail"/>
+    <bpmn:sequenceFlow id="F26" sourceRef="Task_FeedbackEmail" targetRef="Gateway_IssueReported"/>
+    <bpmn:sequenceFlow id="F27" sourceRef="Gateway_IssueReported" name="Yes" targetRef="SubProcess_Returns"/>
+    <bpmn:sequenceFlow id="F28" sourceRef="Gateway_IssueReported" name="No" targetRef="End_Process_Success"/>
+    <bpmn:sequenceFlow id="F29" sourceRef="SubProcess_Returns" targetRef="End_Process_Success"/>
+  </bpmn:process>
+  <bpmn:messageFlow id="MF1" name="Order" sourceRef="Task_PlaceOrder" targetRef="Start_Order"/>
+  <bpmn:messageFlow id="MF2" name="Payment Failed" sourceRef="Task_NotifyFailure" targetRef="Catch_PaymentFailed"/>
+  <bpmn:messageFlow id="MF3" name="Shipping Confirmation" sourceRef="Task_SendShipConf" targetRef="Catch_ShippingConf"/>
+  <bpmn:messageFlow id="MF4" name="Delivery" sourceRef="Task_Dispatch" targetRef="Catch_Delivery"/>
+  <bpmn:messageFlow id="MF5" name="Issue Reported" sourceRef="Task_ReportIssue" targetRef="Gateway_IssueReported"/>
+</bpmn:definitions>

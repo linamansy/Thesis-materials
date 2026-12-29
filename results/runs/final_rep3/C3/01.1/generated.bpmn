@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_1" name="Customer inquiry to confirmed order" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Customer" name="Customer">
+        <bpmn:flowNodeRef>Start_Inquiry</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Inquire</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ProvideDetails</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Select</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Confirmed</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Company" name="Sales and customer support">
+        <bpmn:flowNodeRef>Task_PrivacyNotice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AssessBasis</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Basis</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Consent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RecordDetails</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AddressConcerns</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Interested</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Quote</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PlaceOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RecordOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ConfirmOrder</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_Inquiry" name="Inquiry begins">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Inquire" name="Inquire about product or service">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_PrivacyNotice" name="Explain company identity and contact details; purposes and lawful basis; legitimate interests; recipients; any third-country transfers and safeguards; retention; customer rights and complaint option; withdrawal of consent where applicable; and whether details are required and consequences of not providing them">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ProvideDetails" name="Provide name, phone number and email address">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_AssessBasis" name="Assess applicable lawful basis for processing">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Basis" name="Lawful basis applies?" default="Flow_7">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Consent" name="Request consent as a lawful basis">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_RecordDetails" name="Record customer details in the system; process only on company instructions">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_AddressConcerns" name="Collect relevant information and answer questions or concerns">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Interested" name="Customer interested?">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Select" name="Select appropriate product or service">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Quote" name="Provide quote">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Approve" name="Customer approves quote?" default="Flow_15">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_PlaceOrder" name="Place order">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_RecordOrder" name="Record order in the system">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ConfirmOrder" name="Send order confirmation to customer">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Confirmed" name="Order placed and confirmed">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Inquiry" targetRef="Task_Inquire"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Inquire" targetRef="Task_PrivacyNotice"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_PrivacyNotice" targetRef="Task_ProvideDetails"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_ProvideDetails" targetRef="Task_AssessBasis"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_AssessBasis" targetRef="Gateway_Basis"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Consent" targetRef="Task_AssessBasis"/>
+    <bpmn:sequenceFlow id="Flow_7" name="No" sourceRef="Gateway_Basis" targetRef="Task_Consent"/>
+    <bpmn:sequenceFlow id="Flow_8" name="Yes" sourceRef="Gateway_Basis" targetRef="Task_RecordDetails"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_RecordDetails" targetRef="Task_AddressConcerns"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_AddressConcerns" targetRef="Gateway_Interested"/>
+    <bpmn:sequenceFlow id="Flow_11" name="No; continue discussion" sourceRef="Gateway_Interested" targetRef="Task_AddressConcerns"/>
+    <bpmn:sequenceFlow id="Flow_12" name="Yes" sourceRef="Gateway_Interested" targetRef="Task_Select"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_Select" targetRef="Task_Quote"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_Quote" targetRef="Gateway_Approve"/>
+    <bpmn:sequenceFlow id="Flow_15" name="No; revise quote" sourceRef="Gateway_Approve" targetRef="Task_Quote"/>
+    <bpmn:sequenceFlow id="Flow_16" name="Yes" sourceRef="Gateway_Approve" targetRef="Task_PlaceOrder"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_PlaceOrder" targetRef="Task_RecordOrder"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_RecordOrder" targetRef="Task_ConfirmOrder"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Task_ConfirmOrder" targetRef="End_Confirmed"/>
+  </bpmn:process>
+
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="Company and customer" processRef="Process_1"/>
+  </bpmn:collaboration>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <omgdc:Bounds x="80" y="80" width="2600" height="800"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Customer_di" bpmnElement="Lane_Customer" isHorizontal="true">
+        <omgdc:Bounds x="110" y="80" width="2570" height="320"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Company_di" bpmnElement="Lane_Company" isHorizontal="true">
+        <omgdc:Bounds x="110" y="400" width="2570" height="480"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_Inquiry_di" bpmnElement="Start_Inquiry">
+        <omgdc:Bounds x="150" y="222" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Inquire_di" bpmnElement="Task_Inquire">
+        <omgdc:Bounds x="250" y="200" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrivacyNotice_di" bpmnElement="Task_PrivacyNotice">
+        <omgdc:Bounds x="430" y="500" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProvideDetails_di" bpmnElement="Task_ProvideDetails">
+        <omgdc:Bounds x="610" y="200" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AssessBasis_di" bpmnElement="Task_AssessBasis">
+        <omgdc:Bounds x="790" y="500" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Basis_di" bpmnElement="Gateway_Basis" isMarkerVisible="true">
+        <omgdc:Bounds x="960" y="515" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Consent_di" bpmnElement="Task_Consent">
+        <omgdc:Bounds x="930" y="680" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordDetails_di" bpmnElement="Task_RecordDetails">
+        <omgdc:Bounds x="1080" y="500" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AddressConcerns_di" bpmnElement="Task_AddressConcerns">
+        <omgdc:Bounds x="1270" y="500" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Interested_di" bpmnElement="Gateway_Interested" isMarkerVisible="true">
+        <omgdc:Bounds x="1460" y="515" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Select_di" bpmnElement="Task_Select">
+        <omgdc:Bounds x="1580" y="200" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Quote_di" bpmnElement="Task_Quote">
+        <omgdc:Bounds x="1780" y="500" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Approve_di" bpmnElement="Gateway_Approve" isMarkerVisible="true">
+        <omgdc:Bounds x="1940" y="215" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PlaceOrder_di" bpmnElement="Task_PlaceOrder">
+        <omgdc:Bounds x="2020" y="500" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordOrder_di" bpmnElement="Task_RecordOrder">
+        <omgdc:Bounds x="2160" y="500" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ConfirmOrder_di" bpmnElement="Task_ConfirmOrder">
+        <omgdc:Bounds x="2320" y="500" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Confirmed_di" bpmnElement="End_Confirmed">
+        <omgdc:Bounds x="2530" y="222" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="186" y="240"/>
+        <omgdi:waypoint x="250" y="240"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="350" y="240"/>
+        <omgdi:waypoint x="390" y="240"/>
+        <omgdi:waypoint x="390" y="540"/>
+        <omgdi:waypoint x="430" y="540"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="490" y="500"/>
+        <omgdi:waypoint x="490" y="300"/>
+        <omgdi:waypoint x="670" y="300"/>
+        <omgdi:waypoint x="670" y="280"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="670" y="280"/>
+        <omgdi:waypoint x="670" y="450"/>
+        <omgdi:waypoint x="850" y="450"/>
+        <omgdi:waypoint x="850" y="500"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="910" y="540"/>
+        <omgdi:waypoint x="960" y="540"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="930" y="720"/>
+        <omgdi:waypoint x="870" y="720"/>
+        <omgdi:waypoint x="870" y="580"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="985" y="565"/>
+        <omgdi:waypoint x="985" y="680"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="1010" y="540"/>
+        <omgdi:waypoint x="1080" y="540"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="1200" y="540"/>
+        <omgdi:waypoint x="1270" y="540"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="1400" y="540"/>
+        <omgdi:waypoint x="1460" y="540"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="1485" y="565"/>
+        <omgdi:waypoint x="1485" y="620"/>
+        <omgdi:waypoint x="1335" y="620"/>
+        <omgdi:waypoint x="1335" y="580"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="1485" y="515"/>
+        <omgdi:waypoint x="1485" y="300"/>
+        <omgdi:waypoint x="1640" y="300"/>
+        <omgdi:waypoint x="1640" y="280"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <omgdi:waypoint x="1640" y="280"/>
+        <omgdi:waypoint x="1640" y="450"/>
+        <omgdi:waypoint x="1830" y="450"/>
+        <omgdi:waypoint x="1830" y="500"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <omgdi:waypoint x="1880" y="540"/>
+        <omgdi:waypoint x="1910" y="540"/>
+        <omgdi:waypoint x="1910" y="240"/>
+        <omgdi:waypoint x="1940" y="240"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <omgdi:waypoint x="1940" y="240"/>
+        <omgdi:waypoint x="1870" y="240"/>
+        <omgdi:waypoint x="1870" y="460"/>
+        <omgdi:waypoint x="1830" y="460"/>
+        <omgdi:waypoint x="1830" y="500"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <omgdi:waypoint x="1965" y="265"/>
+        <omgdi:waypoint x="1965" y="450"/>
+        <omgdi:waypoint x="2070" y="450"/>
+        <omgdi:waypoint x="2070" y="500"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <omgdi:waypoint x="2120" y="540"/>
+        <omgdi:waypoint x="2160" y="540"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <omgdi:waypoint x="2270" y="540"/>
+        <omgdi:waypoint x="2320" y="540"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <omgdi:waypoint x="2380" y="500"/>
+        <omgdi:waypoint x="2380" y="300"/>
+        <omgdi:waypoint x="2548" y="300"/>
+        <omgdi:waypoint x="2548" y="258"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

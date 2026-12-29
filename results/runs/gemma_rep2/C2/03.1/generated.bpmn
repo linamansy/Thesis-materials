@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Inventory">
+    <bpmn:participant id="p1" name="Company (Procurement/Warehouse)" processRef="Process_Company"/>
+    <bpmn:participant id="p2" name="Supplier" processRef="Process_Supplier"/>
+    <bpmn:messageFlow id="mf1" name="Purchase Order" sourceRef="t_place_order" targetRef="se_order_received"/>
+    <bpmn:messageFlow id="mf2" name="Delivery &amp; Invoice" sourceRef="t_ship_goods" targetRef="se_stock_arrived"/>
+    <bpmn:messageFlow id="mf3" name="Payment" sourceRef="t_settle_bill" targetRef="se_payment_received"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="se_monitor" name="Monitor Inventory"/>
+    <bpmn:task id="t_check_threshold" name="Check Stock Threshold"/>
+    <bpmn:exclusiveGateway id="gw_needs_reorder" name="Reorder Needed?"/>
+    <bpmn:task id="t_place_order" name="Place Order with Supplier"/>
+    <bpmn:task id="t_update_expected" name="Update Expected Delivery Date"/>
+    <bpmn:intermediateCatchEvent id="se_stock_arrived" name="Stock Arrived">
+      <bpmn:messageEventDefinition id="med1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="t_inspect_quality" name="Inspect Quality"/>
+    <bpmn:exclusiveGateway id="gw_quality_ok" name="Quality OK?"/>
+    <bpmn:task id="t_record_system" name="Record in System &amp; Store"/>
+    <bpmn:task id="t_update_final" name="Update Final Inventory Levels"/>
+    <bpmn:endEvent id="ee_restock_complete" name="Restock Complete"/>
+    <bpmn:task id="t_wait_for_bill" name="Wait for Bill/Due Date"/>
+    <bpmn:intermediateCatchEvent id="ice_due_date" name="Payment Due Date Reached">
+      <bpmn:timerEventDefinition id="ted1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="gw_paid_on_time" name="Paid on Time?"/>
+    <bpmn:task id="t_settle_bill" name="Settle Bill"/>
+    <bpmn:endEvent id="ee_payment_done" name="Payment Processed"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="se_monitor" targetRef="t_check_threshold"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="t_check_threshold" targetRef="gw_needs_reorder"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="gw_needs_reorder" name="Yes" targetRef="t_place_order"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="gw_needs_reorder" name="No" targetRef="se_monitor"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="t_place_order" targetRef="t_update_expected"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="t_update_expected" targetRef="se_stock_arrived"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="se_stock_arrived" targetRef="t_inspect_quality"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="t_inspect_quality" targetRef="gw_quality_ok"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="gw_quality_ok" name="Yes" targetRef="t_record_system"/>
+    <bpmn:sequenceFlow id="f10" sourceRef="gw_quality_ok" name="No" targetRef="t_place_order"/>
+    <bpmn:sequenceFlow id="f11" sourceRef="t_record_system" targetRef="t_update_final"/>
+    <bpmn:sequenceFlow id="f12" sourceRef="t_update_final" targetRef="ee_restock_complete"/>
+    <bpmn:sequenceFlow id="f13" sourceRef="ee_restock_complete" targetRef="t_wait_for_bill"/>
+    <bpmn:sequenceFlow id="f14" sourceRef="t_wait_for_bill" targetRef="ice_due_date"/>
+    <bpmn:sequenceFlow id="f15" sourceRef="ice_due_date" targetRef="gw_paid_on_time"/>
+    <bpmn:sequenceFlow id="f16" sourceRef="gw_paid_on_time" name="Yes" targetRef="t_settle_bill"/>
+    <bpmn:sequenceFlow id="f17" sourceRef="gw_paid_on_time" name="No (Late)" targetRef="t_settle_bill"/>
+    <bpmn:sequenceFlow id="f18" sourceRef="t_settle_bill" targetRef="ee_payment_done"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Supplier" isExecutable="false">
+    <bpmn:startEvent id="se_order_received" name="Order Received">
+      <bpmn:messageEventDefinition id="med2"/>
+    </bpmn:startEvent>
+    <bpmn:task id="t_prepare_order" name="Prepare Goods"/>
+    <bpmn:task id="t_ship_goods" name="Ship Goods &amp; Send Bill"/>
+    <bpmn:intermediateCatchEvent id="se_payment_received" name="Payment Received">
+      <bpmn:messageEventDefinition id="med3"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="ee_supplier_done" name="Order Fulfilled"/>
+    <bpmn:sequenceFlow id="sf1" sourceRef="se_order_received" targetRef="t_prepare_order"/>
+    <bpmn:sequenceFlow id="sf2" sourceRef="t_prepare_order" targetRef="t_ship_goods"/>
+    <bpmn:sequenceFlow id="sf3" sourceRef="t_ship_goods" targetRef="se_payment_received"/>
+    <bpmn:sequenceFlow id="sf4" sourceRef="se_payment_received" targetRef="ee_supplier_done"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_Inventory">
+      <bpmndi:BPMNShape id="Participant_Company_DI" bpmnElement="p1" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1200" height="400"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Supplier_DI" bpmnElement="p2" isHorizontal="true">
+        <dc:Bounds x="160" y="550" width="1200" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_se_monitor_DI" bpmnElement="se_monitor">
+        <dc:Bounds x="210" y="150" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_check_threshold_DI" bpmnElement="t_check_threshold">
+        <dc:Bounds x="300" y="128" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_needs_reorder_DI" bpmnElement="gw_needs_reorder" isMarkerVisible="true">
+        <dc:Bounds x="450" y="143" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_place_order_DI" bpmnElement="t_place_order">
+        <dc:Bounds x="550" y="128" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_update_expected_DI" bpmnElement="t_update_expected">
+        <dc:Bounds x="700" y="128" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_se_stock_arrived_DI" bpmnElement="se_stock_arrived">
+        <dc:Bounds x="850" y="150" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_inspect_quality_DI" bpmnElement="t_inspect_quality">
+        <dc:Bounds x="940" y="128" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_quality_ok_DI" bpmnElement="gw_quality_ok" isMarkerVisible="true">
+        <dc:Bounds x="1090" y="143" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_record_system_DI" bpmnElement="t_record_system">
+        <dc:Bounds x="1180" y="128" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_update_final_DI" bpmnElement="t_update_final">
+        <dc:Bounds x="1180" y="250" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ee_restock_complete_DI" bpmnElement="ee_restock_complete">
+        <dc:Bounds x="1330" y="270" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_wait_for_bill_DI" bpmnElement="t_wait_for_bill">
+        <dc:Bounds x="1300" y="350" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ice_due_date_DI" bpmnElement="ice_due_date">
+        <dc:Bounds x="1450" y="367" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_paid_on_time_DI" bpmnElement="gw_paid_on_time" isMarkerVisible="true">
+        <dc:Bounds x="1520" y="355" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_settle_bill_DI" bpmnElement="t_settle_bill">
+        <dc:Bounds x="1620" y="350" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ee_payment_done_DI" bpmnElement="ee_payment_done">
+        <dc:Bounds x="1760" y="370" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_se_order_received_DI" bpmnElement="se_order_received">
+        <dc:Bounds x="600" y="620" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_prepare_order_DI" bpmnElement="t_prepare_order">
+        <dc:Bounds x="680" y="600" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_ship_goods_DI" bpmnElement="t_ship_goods">
+        <dc:Bounds x="830" y="600" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_se_payment_received_DI" bpmnElement="se_payment_received">
+        <dc:Bounds x="1000" y="620" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ee_supplier_done_DI" bpmnElement="ee_supplier_done">
+        <dc:Bounds x="1100" y="620" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_f1_DI" bpmnElement="f1">
+        <di:waypoint x="246" y="168"/>
+        <di:waypoint x="300" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f2_DI" bpmnElement="f2">
+        <di:waypoint x="400" y="168"/>
+        <di:waypoint x="450" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f3_DI" bpmnElement="f3">
+        <di:waypoint x="500" y="168"/>
+        <di:waypoint x="550" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f4_DI" bpmnElement="f4">
+        <di:waypoint x="475" y="143"/>
+        <di:waypoint x="475" y="100"/>
+        <di:waypoint x="228" y="100"/>
+        <di:waypoint x="228" y="150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f5_DI" bpmnElement="f5">
+        <di:waypoint x="650" y="168"/>
+        <di:waypoint x="700" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f6_DI" bpmnElement="f6">
+        <di:waypoint x="800" y="168"/>
+        <di:waypoint x="850" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f7_DI" bpmnElement="f7">
+        <di:waypoint x="886" y="168"/>
+        <di:waypoint x="940" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f8_DI" bpmnElement="f8">
+        <di:waypoint x="1040" y="168"/>
+        <di:waypoint x="1090" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f9_DI" bpmnElement="f9">
+        <di:waypoint x="1140" y="168"/>
+        <di:waypoint x="1180" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f10_DI" bpmnElement="f10">
+        <di:waypoint x="1115" y="143"/>
+        <di:waypoint x="1115" y="100"/>
+        <di:waypoint x="600" y="100"/>
+        <di:waypoint x="600" y="128"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f11_DI" bpmnElement="f11">
+        <di:waypoint x="1230" y="208"/>
+        <di:waypoint x="1230" y="250"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f12_DI" bpmnElement="f12">
+        <di:waypoint x="1280" y="290"/>
+        <di:waypoint x="1330" y="288"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f13_DI" bpmnElement="f13">
+        <di:waypoint x="1348" y="306"/>
+        <di:waypoint x="1348" y="350"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f14_DI" bpmnElement="f14">
+        <di:waypoint x="1400" y="390"/>
+        <di:waypoint x="1450" y="385"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f15_DI" bpmnElement="f15">
+        <di:waypoint x="1486" y="385"/>
+        <di:waypoint x="1520" y="380"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f16_DI" bpmnElement="f16">
+        <di:waypoint x="1570" y="380"/>
+        <di:waypoint x="1620" y="390"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f17_DI" bpmnElement="f17">
+        <di:waypoint x="1570" y="360"/>
+        <di:waypoint x="1670" y="360"/>
+        <di:waypoint x="1670" y="350"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_f18_DI" bpmnElement="f18">
+        <di:waypoint x="1720" y="390"/>
+        <di:waypoint x="1760" y="388"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_sf1_DI" bpmnElement="sf1">
+        <di:waypoint x="636" y="638"/>
+        <di:waypoint x="680" y="640"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_sf2_DI" bpmnElement="sf2">
+        <di:waypoint x="780" y="640"/>
+        <di:waypoint x="830" y="640"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_sf3_DI" bpmnElement="sf3">
+        <di:waypoint x="930" y="640"/>
+        <di:waypoint x="1000" y="638"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_sf4_DI" bpmnElement="sf4">
+        <di:waypoint x="1036" y="638"/>
+        <di:waypoint x="1100" y="638"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_mf1_DI" bpmnElement="mf1">
+        <di:waypoint x="600" y="208"/>
+        <di:waypoint x="600" y="620"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_mf2_DI" bpmnElement="mf2">
+        <di:waypoint x="880" y="600"/>
+        <di:waypoint x="880" y="186"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_mf3_DI" bpmnElement="mf3">
+        <di:waypoint x="1670" y="430"/>
+        <di:waypoint x="1670" y="620"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

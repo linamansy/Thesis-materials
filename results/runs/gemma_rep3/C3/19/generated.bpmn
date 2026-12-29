@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_User" name="User" processRef="Process_User" />
+    <bpmn:participant id="Participant_Shop" name="Online Shop" processRef="Process_Shop" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_User" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Need Items">
+      </bpmn:startEvent>
+    <bpmn:task id="Task_Login" name="Log In to Account">
+      </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Parallel_1">
+      </bpmn:parallelGateway>
+    <bpmn:task id="Task_SelectItems" name="Select Items">
+      </bpmn:task>
+    <bpmn:task id="Task_SetPayment" name="Set Payment Method">
+      </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_PaymentType" name="Payment Type?">
+      </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Pay" name="Pay Full Amount">
+      </bpmn:task>
+    <bpmn:task id="Task_Installment" name="Complete Installment Agreement">
+      </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_Join_Payment">
+      </bpmn:parallelGateway>
+    <bpmn:task id="Task_ChooseReward" name="Choose Free Reward">
+      </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Catch_Delivery" name="Items Delivered">
+      <bpmn:messageEventDefinition id="MessageEventDef_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_Return" name="Return Items?">
+      </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_Finished" name="Order Finished">
+      </bpmn:endEvent>
+    <bpmn:task id="Task_Return" name="Return Items for Exchange">
+      </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_Login" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Login" targetRef="Gateway_Parallel_1" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Gateway_Parallel_1" targetRef="Task_SelectItems" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Gateway_Parallel_1" targetRef="Task_SetPayment" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_SelectItems" targetRef="Gateway_PaymentType" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_SetPayment" targetRef="Gateway_PaymentType" />
+    <bpmn:sequenceFlow id="Flow_Pay" name="Pay" sourceRef="Gateway_PaymentType" targetRef="Task_Pay" />
+    <bpmn:sequenceFlow id="Flow_Installment" name="Installment" sourceRef="Gateway_PaymentType" targetRef="Task_Installment" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Pay" targetRef="Gateway_Join_Payment" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_Installment" targetRef="Gateway_Join_Payment" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Gateway_Join_Payment" targetRef="Task_ChooseReward" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_ChooseReward" targetRef="Catch_Delivery" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Catch_Delivery" targetRef="Gateway_Return" />
+    <bpmn:sequenceFlow id="Flow_NoReturn" name="No" sourceRef="Gateway_Return" targetRef="EndEvent_Finished" />
+    <bpmn:sequenceFlow id="Flow_Return" name="Yes" sourceRef="Gateway_Return" targetRef="Task_Return" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_Return" targetRef="Task_Login" />
+  
+    <bpmn:sequenceFlow id="auto_link_out_EndEvent_Finished_to_Task_Return" sourceRef="EndEvent_Finished" targetRef="Task_Return"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Shop" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Shop" name="Order Received">
+      </bpmn:startEvent>
+    <bpmn:task id="Task_Deliver" name="Deliver Items">
+      </bpmn:task>
+    <bpmn:endEvent id="EndEvent_Shop" name="Delivery Done">
+      </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_S1" sourceRef="StartEvent_Shop" targetRef="Task_Deliver" />
+    <bpmn:sequenceFlow id="Flow_S2" sourceRef="Task_Deliver" targetRef="EndEvent_Shop" />
+  </bpmn:process>
+  <bpmn:messageFlow id="MF_Deliver" name="Delivery Notification" sourceRef="Task_Deliver" targetRef="Catch_Delivery" />
+  <bpmn:messageFlow id="MF_Order" name="Order Details" sourceRef="Gateway_Join_Payment" targetRef="StartEvent_Shop" />
+</bpmn:definitions>

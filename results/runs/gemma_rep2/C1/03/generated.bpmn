@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Inventory">
+    <bpmn:participant id="Participant_Warehouse" name="Warehouse/Store" processRef="Process_Warehouse"/>
+    <bpmn:participant id="Participant_Procurement" name="Procurement Team" processRef="Process_Procurement"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Warehouse" isExecutable="false">
+    <bpmn:startEvent id="Start_Monitor" name="Monitoring Inventory"/>
+    <bpmn:task id="Task_CheckThreshold" name="Check Stock Threshold"/>
+    <bpmn:exclusiveGateway id="Gateway_LowStock" name="Low Stock?"/>
+    <bpmn:intermediateCatchEvent id="Event_Alert" name="Reorder Alert">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_ReceiveStock" name="Receive Stock"/>
+    <bpmn:task id="Task_InspectQuality" name="Inspect Quality"/>
+    <bpmn:exclusiveGateway id="Gateway_Quality" name="Passed?"/>
+    <bpmn:task id="Task_RejectStock" name="Reject/Return Stock"/>
+    <bpmn:task id="Task_RecordAndStore" name="Record and Place on Shelves"/>
+    <bpmn:endEvent id="End_RestockComplete" name="Inventory Updated"/>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Monitor" targetRef="Task_CheckThreshold"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_CheckThreshold" targetRef="Gateway_LowStock"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Gateway_LowStock" targetRef="Event_Alert">
+      <bpmn:conditionExpression id="Condition_Yes">true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Gateway_LowStock" targetRef="Task_CheckThreshold">
+      <bpmn:conditionExpression id="Condition_No">false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Event_Alert" targetRef="Task_ReceiveStock"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_ReceiveStock" targetRef="Task_InspectQuality"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_InspectQuality" targetRef="Gateway_Quality"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Gateway_Quality" targetRef="Task_RejectStock">
+      <bpmn:conditionExpression id="Condition_No_Qual">false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Gateway_Quality" targetRef="Task_RecordAndStore">
+      <bpmn:conditionExpression id="Condition_Yes_Qual">true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_RecordAndStore" targetRef="End_RestockComplete"/>
+  
+    <bpmn:sequenceFlow id="auto_link_out_Gateway_Quality_to_Task_RejectStock" sourceRef="Gateway_Quality" targetRef="Task_RejectStock"/>
+    <bpmn:sequenceFlow id="auto_link_out_Task_RejectStock_to_Task_RecordAndStore" sourceRef="Task_RejectStock" targetRef="Task_RecordAndStore"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Procurement" isExecutable="false">
+    <bpmn:startEvent id="Start_AlertReceived" name="Alert Received">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_2"/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_EvaluateSuppliers" name="Evaluate Suppliers (Cost, Time, Reliability)"/>
+    <bpmn:task id="Task_PlaceOrder" name="Place Order"/>
+    <bpmn:task id="Task_UpdateSystem" name="Update Inventory System (Expected Date)"/>
+    <bpmn:endEvent id="End_OrderPlaced" name="Order Placed"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Start_AlertReceived" targetRef="Task_EvaluateSuppliers"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_EvaluateSuppliers" targetRef="Task_PlaceOrder"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_PlaceOrder" targetRef="Task_UpdateSystem"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_UpdateSystem" targetRef="End_OrderPlaced"/>
+  </bpmn:process>
+  <bpmn:messageFlow id="Flow_MF1" name="Reorder Signal" sourceRef="Event_Alert" targetRef="Start_AlertReceived"/>
+  <bpmn:messageFlow id="Flow_MF2" name="Order Confirmation" sourceRef="Task_UpdateSystem" targetRef="Event_Alert"/>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_Inventory">
+      <bpmndi:BPMNShape id="Participant_Warehouse_Di" bpmnElement="Participant_Warehouse" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1000" height="250"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Monitor_Di" bpmnElement="Start_Monitor">
+        <dc:Bounds x="210" y="160" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckThreshold_Di" bpmnElement="Task_CheckThreshold">
+        <dc:Bounds x="290" y="140" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_LowStock_Di" bpmnElement="Gateway_LowStock" isMarkerVisible="true">
+        <dc:Bounds x="440" y="155" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Alert_Di" bpmnElement="Event_Alert">
+        <dc:Bounds x="540" y="160" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReceiveStock_Di" bpmnElement="Task_ReceiveStock">
+        <dc:Bounds x="630" y="140" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_InspectQuality_Di" bpmnElement="Task_InspectQuality">
+        <dc:Bounds x="760" y="140" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Quality_Di" bpmnElement="Gateway_Quality" isMarkerVisible="true">
+        <dc:Bounds x="890" y="155" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RejectStock_Di" bpmnElement="Task_RejectStock">
+        <dc:Bounds x="865" y="240" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordAndStore_Di" bpmnElement="Task_RecordAndStore">
+        <dc:Bounds x="1000" y="140" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_RestockComplete_Di" bpmnElement="End_RestockComplete">
+        <dc:Bounds x="1150" y="160" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_Di" bpmnElement="Flow_1">
+        <di:waypoint x="246" y="178"/>
+        <di:waypoint x="290" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_Di" bpmnElement="Flow_2">
+        <di:waypoint x="390" y="180"/>
+        <di:waypoint x="440" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_Di" bpmnElement="Flow_3">
+        <di:waypoint x="490" y="180"/>
+        <di:waypoint x="540" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_Di" bpmnElement="Flow_4">
+        <di:waypoint x="465" y="155"/>
+        <di:waypoint x="465" y="120"/>
+        <di:waypoint x="340" y="120"/>
+        <di:waypoint x="340" y="140"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_Di" bpmnElement="Flow_5">
+        <di:waypoint x="576" y="178"/>
+        <di:waypoint x="630" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_Di" bpmnElement="Flow_6">
+        <di:waypoint x="730" y="180"/>
+        <di:waypoint x="760" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_Di" bpmnElement="Flow_7">
+        <di:waypoint x="860" y="180"/>
+        <di:waypoint x="890" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_Di" bpmnElement="Flow_8">
+        <di:waypoint x="915" y="205"/>
+        <di:waypoint x="915" y="240"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_Di" bpmnElement="Flow_9">
+        <di:waypoint x="940" y="180"/>
+        <di:waypoint x="1000" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_Di" bpmnElement="Flow_10">
+        <di:waypoint x="1100" y="180"/>
+        <di:waypoint x="1150" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Procurement_Di" bpmnElement="Participant_Procurement" isHorizontal="true">
+        <dc:Bounds x="160" y="400" width="1000" height="250"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_AlertReceived_Di" bpmnElement="Start_AlertReceived">
+        <dc:Bounds x="210" y="480" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EvaluateSuppliers_Di" bpmnElement="Task_EvaluateSuppliers">
+        <dc:Bounds x="290" y="460" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PlaceOrder_Di" bpmnElement="Task_PlaceOrder">
+        <dc:Bounds x="430" y="460" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_UpdateSystem_Di" bpmnElement="Task_UpdateSystem">
+        <dc:Bounds x="570" y="460" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_OrderPlaced_Di" bpmnElement="End_OrderPlaced">
+        <dc:Bounds x="710" y="480" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_11_Di" bpmnElement="Flow_11">
+        <di:waypoint x="246" y="498"/>
+        <di:waypoint x="290" y="498"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_Di" bpmnElement="Flow_12">
+        <di:waypoint x="390" y="500"/>
+        <di:waypoint x="430" y="500"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_Di" bpmnElement="Flow_13">
+        <di:waypoint x="530" y="500"/>
+        <di:waypoint x="570" y="500"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_Di" bpmnElement="Flow_14">
+        <di:waypoint x="670" y="500"/>
+        <di:waypoint x="710" y="498"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_MF1_Di" bpmnElement="Flow_MF1">
+        <di:waypoint x="558" y="196"/>
+        <di:waypoint x="558" y="480"/>
+        <di:waypoint x="246" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_MF2_Di" bpmnElement="Flow_MF2">
+        <di:waypoint x="620" y="460"/>
+        <di:waypoint x="620" y="250"/>
+        <di:waypoint x="576" y="250"/>
+        <di:waypoint x="576" y="196"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

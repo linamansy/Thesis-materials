@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="OrderFulfillment" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_System" name="Order and inventory systems">
+        <bpmn:flowNodeRef>Start_Order</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Record_Order</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Process_Payment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Payment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Notify_Payment_Failure</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Check_Stock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Stock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Initiate_Backorder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Receive_Backorder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Update_Inventory</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Warehouse" name="Warehouse and packaging">
+        <bpmn:flowNodeRef>Pick_Items</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Quality_Control</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Package_Order</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Gift_Wrap</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gift_Wrap</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Merge_Gift_Wrap</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Split_Packaging_Shipping</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Shipping" name="Shipping">
+        <bpmn:flowNodeRef>Prepare_Documents</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_International</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Prepare_Customs</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Merge_Customs</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Join_Packaging_Shipping</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Dispatch_Order</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Send_Shipping_Confirmation</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Customer_Service" name="Customer service and returns">
+        <bpmn:flowNodeRef>Notify_Backorder_Delay</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Confirm_Delivery</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Send_Feedback_Email</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Return_Request</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Send_Return_Label</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Receive_Issue_Return</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Inspect_Issue_Return</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Resolve_Issue</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Receive_Withdrawal_Return</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Inspect_Withdrawal_Return</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Refund_Withdrawal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Merge_Return_Outcomes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Process</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_Order" name="Customer places order">
+      <bpmn:outgoing>F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Record_Order" name="Record order details">
+      <bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Process_Payment" name="Process payment">
+      <bpmn:incoming>F2</bpmn:incoming><bpmn:outgoing>F3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Payment" name="Payment successful?">
+      <bpmn:incoming>F3</bpmn:incoming><bpmn:outgoing>F4</bpmn:outgoing><bpmn:outgoing>F5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Notify_Payment_Failure" name="Notify customer of payment failure">
+      <bpmn:incoming>F4</bpmn:incoming><bpmn:outgoing>F6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Check_Stock" name="Check stock availability">
+      <bpmn:incoming>F5</bpmn:incoming><bpmn:outgoing>F7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Stock" name="All items in stock?">
+      <bpmn:incoming>F7</bpmn:incoming><bpmn:outgoing>F8</bpmn:outgoing><bpmn:outgoing>F9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Initiate_Backorder" name="Initiate back-order">
+      <bpmn:incoming>F9</bpmn:incoming><bpmn:outgoing>F10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Notify_Backorder_Delay" name="Inform customer of delay">
+      <bpmn:incoming>F10</bpmn:incoming><bpmn:outgoing>F11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Receive_Backorder" name="Receive back-order and verify all items in stock">
+      <bpmn:incoming>F11</bpmn:incoming><bpmn:outgoing>F12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Pick_Items" name="Pick in-stock items">
+      <bpmn:incoming>F8</bpmn:incoming><bpmn:incoming>F12</bpmn:incoming><bpmn:outgoing>F13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Quality_Control" name="Perform quality control">
+      <bpmn:incoming>F13</bpmn:incoming><bpmn:outgoing>F14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Package_Order" name="Package order">
+      <bpmn:incoming>F14</bpmn:incoming><bpmn:outgoing>F15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Gift_Wrap" name="Gift wrapping requested?">
+      <bpmn:incoming>F15</bpmn:incoming><bpmn:outgoing>F16</bpmn:outgoing><bpmn:outgoing>F17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Gift_Wrap" name="Gift wrap order">
+      <bpmn:incoming>F16</bpmn:incoming><bpmn:outgoing>F18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Merge_Gift_Wrap">
+      <bpmn:incoming>F17</bpmn:incoming><bpmn:incoming>F18</bpmn:incoming><bpmn:outgoing>F19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:parallelGateway id="Split_Packaging_Shipping" name="Packaging ready">
+      <bpmn:incoming>F19</bpmn:incoming><bpmn:outgoing>F20</bpmn:outgoing><bpmn:outgoing>F21</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Prepare_Documents" name="Prepare shipping documents and labels">
+      <bpmn:incoming>F21</bpmn:incoming><bpmn:outgoing>F22</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_International" name="International order?">
+      <bpmn:incoming>F22</bpmn:incoming><bpmn:outgoing>F23</bpmn:outgoing><bpmn:outgoing>F24</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Prepare_Customs" name="Prepare customs documentation">
+      <bpmn:incoming>F24</bpmn:incoming><bpmn:outgoing>F25</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Merge_Customs">
+      <bpmn:incoming>F23</bpmn:incoming><bpmn:incoming>F25</bpmn:incoming><bpmn:outgoing>F26</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:parallelGateway id="Join_Packaging_Shipping" name="Packaging and documents ready">
+      <bpmn:incoming>F20</bpmn:incoming><bpmn:incoming>F26</bpmn:incoming><bpmn:outgoing>F27</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Dispatch_Order" name="Dispatch order">
+      <bpmn:incoming>F27</bpmn:incoming><bpmn:outgoing>F28</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Send_Shipping_Confirmation" name="Send shipping confirmation">
+      <bpmn:incoming>F28</bpmn:incoming><bpmn:outgoing>F29</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Update_Inventory" name="Update inventory levels">
+      <bpmn:incoming>F29</bpmn:incoming><bpmn:outgoing>F30</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Confirm_Delivery" name="Confirm successful delivery">
+      <bpmn:incoming>F30</bpmn:incoming><bpmn:outgoing>F31</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Send_Feedback_Email" name="Send feedback email">
+      <bpmn:incoming>F31</bpmn:incoming><bpmn:outgoing>F32</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Return_Request" name="Customer response">
+      <bpmn:incoming>F32</bpmn:incoming><bpmn:outgoing>F33</bpmn:outgoing><bpmn:outgoing>F34</bpmn:outgoing><bpmn:outgoing>F35</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Send_Return_Label" name="Issue return label for reported issue">
+      <bpmn:incoming>F33</bpmn:incoming><bpmn:outgoing>F36</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Receive_Issue_Return" name="Receive returned items">
+      <bpmn:incoming>F36</bpmn:incoming><bpmn:outgoing>F37</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Inspect_Issue_Return" name="Inspect returned items">
+      <bpmn:incoming>F37</bpmn:incoming><bpmn:outgoing>F38</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Resolve_Issue" name="Process refund or replacement">
+      <bpmn:incoming>F38</bpmn:incoming><bpmn:outgoing>F39</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Receive_Withdrawal_Return" name="Receive withdrawal notice and advise return costs and deadline">
+      <bpmn:incoming>F34</bpmn:incoming><bpmn:outgoing>F40</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Inspect_Withdrawal_Return" name="Receive and inspect returned goods; return sent within 14 days of withdrawal">
+      <bpmn:incoming>F40</bpmn:incoming><bpmn:outgoing>F41</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Refund_Withdrawal" name="Reimburse via original payment method within 14 days of notice; may await goods or proof of dispatch">
+      <bpmn:incoming>F41</bpmn:incoming><bpmn:outgoing>F42</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Merge_Return_Outcomes">
+      <bpmn:incoming>F35</bpmn:incoming><bpmn:incoming>F39</bpmn:incoming><bpmn:incoming>F42</bpmn:incoming><bpmn:outgoing>F43</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Process" name="Order process complete">
+      <bpmn:incoming>F6</bpmn:incoming><bpmn:incoming>F43</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_Order" targetRef="Record_Order"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="Record_Order" targetRef="Process_Payment"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="Process_Payment" targetRef="Gateway_Payment"/>
+    <bpmn:sequenceFlow id="F4" name="No" sourceRef="Gateway_Payment" targetRef="Notify_Payment_Failure"/>
+    <bpmn:sequenceFlow id="F5" name="Yes" sourceRef="Gateway_Payment" targetRef="Check_Stock"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="Notify_Payment_Failure" targetRef="End_Process"/>
+    <bpmn:sequenceFlow id="F7" sourceRef="Check_Stock" targetRef="Gateway_Stock"/>
+    <bpmn:sequenceFlow id="F8" name="Yes" sourceRef="Gateway_Stock" targetRef="Pick_Items"/>
+    <bpmn:sequenceFlow id="F9" name="No" sourceRef="Gateway_Stock" targetRef="Initiate_Backorder"/>
+    <bpmn:sequenceFlow id="F10" sourceRef="Initiate_Backorder" targetRef="Notify_Backorder_Delay"/>
+    <bpmn:sequenceFlow id="F11" sourceRef="Notify_Backorder_Delay" targetRef="Receive_Backorder"/>
+    <bpmn:sequenceFlow id="F12" sourceRef="Receive_Backorder" targetRef="Pick_Items"/>
+    <bpmn:sequenceFlow id="F13" sourceRef="Pick_Items" targetRef="Quality_Control"/>
+    <bpmn:sequenceFlow id="F14" sourceRef="Quality_Control" targetRef="Package_Order"/>
+    <bpmn:sequenceFlow id="F15" sourceRef="Package_Order" targetRef="Gateway_Gift_Wrap"/>
+    <bpmn:sequenceFlow id="F16" name="Yes" sourceRef="Gateway_Gift_Wrap" targetRef="Gift_Wrap"/>
+    <bpmn:sequenceFlow id="F17" name="No" sourceRef="Gateway_Gift_Wrap" targetRef="Merge_Gift_Wrap"/>
+    <bpmn:sequenceFlow id="F18" sourceRef="Gift_Wrap" targetRef="Merge_Gift_Wrap"/>
+    <bpmn:sequenceFlow id="F19" sourceRef="Merge_Gift_Wrap" targetRef="Split_Packaging_Shipping"/>
+    <bpmn:sequenceFlow id="F20" sourceRef="Split_Packaging_Shipping" targetRef="Join_Packaging_Shipping"/>
+    <bpmn:sequenceFlow id="F21" sourceRef="Split_Packaging_Shipping" targetRef="Prepare_Documents"/>
+    <bpmn:sequenceFlow id="F22" sourceRef="Prepare_Documents" targetRef="Gateway_International"/>
+    <bpmn:sequenceFlow id="F23" name="No" sourceRef="Gateway_International" targetRef="Merge_Customs"/>
+    <bpmn:sequenceFlow id="F24" name="Yes" sourceRef="Gateway_International" targetRef="Prepare_Customs"/>
+    <bpmn:sequenceFlow id="F25" sourceRef="Prepare_Customs" targetRef="Merge_Customs"/>
+    <bpmn:sequenceFlow id="F26" sourceRef="Merge_Customs" targetRef="Join_Packaging_Shipping"/>
+    <bpmn:sequenceFlow id="F27" sourceRef="Join_Packaging_Shipping" targetRef="Dispatch_Order"/>
+    <bpmn:sequenceFlow id="F28" sourceRef="Dispatch_Order" targetRef="Send_Shipping_Confirmation"/>
+    <bpmn:sequenceFlow id="F29" sourceRef="Send_Shipping_Confirmation" targetRef="Update_Inventory"/>
+    <bpmn:sequenceFlow id="F30" sourceRef="Update_Inventory" targetRef="Confirm_Delivery"/>
+    <bpmn:sequenceFlow id="F31" sourceRef="Confirm_Delivery" targetRef="Send_Feedback_Email"/>
+    <bpmn:sequenceFlow id="F32" sourceRef="Send_Feedback_Email" targetRef="Gateway_Return_Request"/>
+    <bpmn:sequenceFlow id="F33" name="Issue reported" sourceRef="Gateway_Return_Request" targetRef="Send_Return_Label"/>
+    <bpmn:sequenceFlow id="F34" name="Withdrawal within 14 days; no issue reported" sourceRef="Gateway_Return_Request" targetRef="Receive_Withdrawal_Return"/>
+    <bpmn:sequenceFlow id="F35" name="No return request" sourceRef="Gateway_Return_Request" targetRef="Merge_Return_Outcomes"/>
+    <bpmn:sequenceFlow id="F36" sourceRef="Send_Return_Label" targetRef="Receive_Issue_Return"/>
+    <bpmn:sequenceFlow id="F37" sourceRef="Receive_Issue_Return" targetRef="Inspect_Issue_Return"/>
+    <bpmn:sequenceFlow id="F38" sourceRef="Inspect_Issue_Return" targetRef="Resolve_Issue"/>
+    <bpmn:sequenceFlow id="F39" sourceRef="Resolve_Issue" targetRef="Merge_Return_Outcomes"/>
+    <bpmn:sequenceFlow id="F40" sourceRef="Receive_Withdrawal_Return" targetRef="Inspect_Withdrawal_Return"/>
+    <bpmn:sequenceFlow id="F41" sourceRef="Inspect_Withdrawal_Return" targetRef="Refund_Withdrawal"/>
+    <bpmn:sequenceFlow id="F42" sourceRef="Refund_Withdrawal" targetRef="Merge_Return_Outcomes"/>
+    <bpmn:sequenceFlow id="F43" sourceRef="Merge_Return_Outcomes" targetRef="End_Process"/>
+  </bpmn:process>
+
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="E-commerce order fulfillment" processRef="OrderFulfillment"/>
+  </bpmn:collaboration>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="4400" height="1160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><omgdc:Bounds x="130" y="80" width="4370" height="260"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Warehouse_di" bpmnElement="Lane_Warehouse" isHorizontal="true"><omgdc:Bounds x="130" y="340" width="4370" height="300"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Shipping_di" bpmnElement="Lane_Shipping" isHorizontal="true"><omgdc:Bounds x="130" y="640" width="4370" height="300"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Customer_Service_di" bpmnElement="Lane_Customer_Service" isHorizontal="true"><omgdc:Bounds x="130" y="940" width="4370" height="300"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Start_Order_di" bpmnElement="Start_Order"><omgdc:Bounds x="160" y="192" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Record_Order_di" bpmnElement="Record_Order"><omgdc:Bounds x="240" y="170" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Process_Payment_di" bpmnElement="Process_Payment"><omgdc:Bounds x="390" y="170" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Payment_di" bpmnElement="Gateway_Payment" isMarkerVisible="true"><omgdc:Bounds x="540" y="185" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Notify_Payment_Failure_di" bpmnElement="Notify_Payment_Failure"><omgdc:Bounds x="650" y="170" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_Stock_di" bpmnElement="Check_Stock"><omgdc:Bounds x="650" y="370" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Stock_di" bpmnElement="Gateway_Stock" isMarkerVisible="true"><omgdc:Bounds x="820" y="385" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Initiate_Backorder_di" bpmnElement="Initiate_Backorder"><omgdc:Bounds x="930" y="370" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Notify_Backorder_Delay_di" bpmnElement="Notify_Backorder_Delay"><omgdc:Bounds x="1050" y="970" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Receive_Backorder_di" bpmnElement="Receive_Backorder"><omgdc:Bounds x="1190" y="370" width="150" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pick_Items_di" bpmnElement="Pick_Items"><omgdc:Bounds x="1250" y="500" width="110" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Quality_Control_di" bpmnElement="Quality_Control"><omgdc:Bounds x="1390" y="500" width="110" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Package_Order_di" bpmnElement="Package_Order"><omgdc:Bounds x="1530" y="500" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Gift_Wrap_di" bpmnElement="Gateway_Gift_Wrap" isMarkerVisible="true"><omgdc:Bounds x="1670" y="515" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gift_Wrap_di" bpmnElement="Gift_Wrap"><omgdc:Bounds x="1770" y="500" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_Gift_Wrap_di" bpmnElement="Merge_Gift_Wrap" isMarkerVisible="true"><omgdc:Bounds x="1910" y="515" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_Packaging_Shipping_di" bpmnElement="Split_Packaging_Shipping" isMarkerVisible="true"><omgdc:Bounds x="2020" y="515" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Prepare_Documents_di" bpmnElement="Prepare_Documents"><omgdc:Bounds x="2070" y="740" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_International_di" bpmnElement="Gateway_International" isMarkerVisible="true"><omgdc:Bounds x="2240" y="755" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Prepare_Customs_di" bpmnElement="Prepare_Customs"><omgdc:Bounds x="2330" y="740" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_Customs_di" bpmnElement="Merge_Customs" isMarkerVisible="true"><omgdc:Bounds x="2490" y="755" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_Packaging_Shipping_di" bpmnElement="Join_Packaging_Shipping" isMarkerVisible="true"><omgdc:Bounds x="2570" y="515" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Dispatch_Order_di" bpmnElement="Dispatch_Order"><omgdc:Bounds x="2670" y="500" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Send_Shipping_Confirmation_di" bpmnElement="Send_Shipping_Confirmation"><omgdc:Bounds x="2810" y="500" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Update_Inventory_di" bpmnElement="Update_Inventory"><omgdc:Bounds x="2980" y="170" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirm_Delivery_di" bpmnElement="Confirm_Delivery"><omgdc:Bounds x="2980" y="970" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Send_Feedback_Email_di" bpmnElement="Send_Feedback_Email"><omgdc:Bounds x="3150" y="970" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Return_Request_di" bpmnElement="Gateway_Return_Request" isMarkerVisible="true"><omgdc:Bounds x="3320" y="985" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Send_Return_Label_di" bpmnElement="Send_Return_Label"><omgdc:Bounds x="3410" y="955" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Receive_Issue_Return_di" bpmnElement="Receive_Issue_Return"><omgdc:Bounds x="3570" y="955" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Inspect_Issue_Return_di" bpmnElement="Inspect_Issue_Return"><omgdc:Bounds x="3720" y="955" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Resolve_Issue_di" bpmnElement="Resolve_Issue"><omgdc:Bounds x="3870" y="955" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Receive_Withdrawal_Return_di" bpmnElement="Receive_Withdrawal_Return"><omgdc:Bounds x="3410" y="1070" width="150" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Inspect_Withdrawal_Return_di" bpmnElement="Inspect_Withdrawal_Return"><omgdc:Bounds x="3590" y="1070" width="160" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Refund_Withdrawal_di" bpmnElement="Refund_Withdrawal"><omgdc:Bounds x="3780" y="1070" width="170" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_Return_Outcomes_di" bpmnElement="Merge_Return_Outcomes" isMarkerVisible="true"><omgdc:Bounds x="4050" y="985" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Process_di" bpmnElement="End_Process"><omgdc:Bounds x="4210" y="992" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1"><omgdi:waypoint x="196" y="210"/><omgdi:waypoint x="240" y="210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2"><omgdi:waypoint x="340" y="210"/><omgdi:waypoint x="390" y="210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_di" bpmnElement="F3"><omgdi:waypoint x="490" y="210"/><omgdi:waypoint x="540" y="210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4"><omgdi:waypoint x="565" y="185"/><omgdi:waypoint x="565" y="150"/><omgdi:waypoint x="710" y="150"/><omgdi:waypoint x="710" y="170"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5"><omgdi:waypoint x="565" y="235"/><omgdi:waypoint x="565" y="410"/><omgdi:waypoint x="650" y="410"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_di" bpmnElement="F6"><omgdi:waypoint x="770" y="210"/><omgdi:waypoint x="800" y="210"/><omgdi:waypoint x="800" y="1180"/><omgdi:waypoint x="4228" y="1180"/><omgdi:waypoint x="4228" y="1028"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7"><omgdi:waypoint x="770" y="410"/><omgdi:waypoint x="820" y="410"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_di" bpmnElement="F8"><omgdi:waypoint x="845" y="435"/><omgdi:waypoint x="845" y="540"/><omgdi:waypoint x="1250" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_di" bpmnElement="F9"><omgdi:waypoint x="870" y="410"/><omgdi:waypoint x="930" y="410"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10"><omgdi:waypoint x="1050" y="410"/><omgdi:waypoint x="1090" y="410"/><omgdi:waypoint x="1090" y="970"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11"><omgdi:waypoint x="1180" y="1010"/><omgdi:waypoint x="1265" y="1010"/><omgdi:waypoint x="1265" y="450"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12"><omgdi:waypoint x="1265" y="450"/><omgdi:waypoint x="1265" y="500"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13"><omgdi:waypoint x="1360" y="540"/><omgdi:waypoint x="1390" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14"><omgdi:waypoint x="1500" y="540"/><omgdi:waypoint x="1530" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15"><omgdi:waypoint x="1630" y="540"/><omgdi:waypoint x="1670" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16"><omgdi:waypoint x="1720" y="540"/><omgdi:waypoint x="1770" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17"><omgdi:waypoint x="1695" y="565"/><omgdi:waypoint x="1695" y="600"/><omgdi:waypoint x="1935" y="600"/><omgdi:waypoint x="1935" y="565"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18"><omgdi:waypoint x="1870" y="540"/><omgdi:waypoint x="1910" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19"><omgdi:waypoint x="1960" y="540"/><omgdi:waypoint x="2020" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20"><omgdi:waypoint x="2070" y="540"/><omgdi:waypoint x="2595" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F21_di" bpmnElement="F21"><omgdi:waypoint x="2045" y="565"/><omgdi:waypoint x="2045" y="780"/><omgdi:waypoint x="2070" y="780"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F22_di" bpmnElement="F22"><omgdi:waypoint x="2200" y="780"/><omgdi:waypoint x="2240" y="780"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F23_di" bpmnElement="F23"><omgdi:waypoint x="2265" y="755"/><omgdi:waypoint x="2265" y="710"/><omgdi:waypoint x="2515" y="710"/><omgdi:waypoint x="2515" y="755"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F24_di" bpmnElement="F24"><omgdi:waypoint x="2290" y="780"/><omgdi:waypoint x="2330" y="780"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F25_di" bpmnElement="F25"><omgdi:waypoint x="2450" y="780"/><omgdi:waypoint x="2490" y="780"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F26_di" bpmnElement="F26"><omgdi:waypoint x="2515" y="805"/><omgdi:waypoint x="2515" y="540"/><omgdi:waypoint x="2570" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F27_di" bpmnElement="F27"><omgdi:waypoint x="2620" y="540"/><omgdi:waypoint x="2670" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F28_di" bpmnElement="F28"><omgdi:waypoint x="2770" y="540"/><omgdi:waypoint x="2810" y="540"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F29_di" bpmnElement="F29"><omgdi:waypoint x="2940" y="540"/><omgdi:waypoint x="3040" y="540"/><omgdi:waypoint x="3040" y="170"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F30_di" bpmnElement="F30"><omgdi:waypoint x="3040" y="250"/><omgdi:waypoint x="3040" y="970"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F31_di" bpmnElement="F31"><omgdi:waypoint x="3110" y="1010"/><omgdi:waypoint x="3150" y="1010"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F32_di" bpmnElement="F32"><omgdi:waypoint x="3270" y="1010"/><omgdi:waypoint x="3320" y="1010"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F33_di" bpmnElement="F33"><omgdi:waypoint x="3370" y="1010"/><omgdi:waypoint x="3410" y="995"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F34_di" bpmnElement="F34"><omgdi:waypoint x="3345" y="1035"/><omgdi:waypoint x="3345" y="1110"/><omgdi:waypoint x="3410" y="1110"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F35_di" bpmnElement="F35"><omgdi:waypoint x="3345" y="985"/><omgdi:waypoint x="3345" y="950"/><omgdi:waypoint x="4075" y="950"/><omgdi:waypoint x="4075" y="985"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F36_di" bpmnElement="F36"><omgdi:waypoint x="3540" y="995"/><omgdi:waypoint x="3570" y="995"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F37_di" bpmnElement="F37"><omgdi:waypoint x="3690" y="995"/><omgdi:waypoint x="3720" y="995"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F38_di" bpmnElement="F38"><omgdi:waypoint x="3840" y="995"/><omgdi:waypoint x="3870" y="995"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F39_di" bpmnElement="F39"><omgdi:waypoint x="4000" y="995"/><omgdi:waypoint x="4050" y="1010"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F40_di" bpmnElement="F40"><omgdi:waypoint x="3560" y="1110"/><omgdi:waypoint x="3590" y="1110"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F41_di" bpmnElement="F41"><omgdi:waypoint x="3750" y="1110"/><omgdi:waypoint x="3780" y="1110"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F42_di" bpmnElement="F42"><omgdi:waypoint x="3950" y="1110"/><omgdi:waypoint x="4075" y="1110"/><omgdi:waypoint x="4075" y="1035"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F43_di" bpmnElement="F43"><omgdi:waypoint x="4100" y="1010"/><omgdi:waypoint x="4210" y="1010"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_IT_Request">
+    <bpmn:participant id="Participant_Requester" name="Employee or Department" processRef="Process_Requester"/>
+    <bpmn:participant id="Participant_IT" name="IT Department" processRef="Process_IT"/>
+    <bpmn:participant id="Participant_Provider" name="Outside Service Provider" processRef="Process_Provider"/>
+    <bpmn:messageFlow id="Flow_Msg_Request" name="Submit Request" sourceRef="Task_SubmitRequest" targetRef="StartEvent_IT_Request"/>
+    <bpmn:messageFlow id="Flow_Msg_Data" name="Data Sync (Names, Emails, Hours)" sourceRef="Task_ManageData" targetRef="Task_StoreData"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Requester" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Requester" name="Need IT Solution"/>
+    <bpmn:task id="Task_SubmitRequest" name="Submit Request"/>
+    <bpmn:intermediateCatchEvent id="Catch_SolutionReady" name="Solution Rolled Out">
+      <bpmn:messageEventDefinition id="MedDef_1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Training" name="Attend Training"/>
+    <bpmn:endEvent id="EndEvent_Requester" name="Solution in Use"/>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_Requester" targetRef="Task_SubmitRequest"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_SubmitRequest" targetRef="Catch_SolutionReady"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Catch_SolutionReady" targetRef="Task_Training"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Training" targetRef="EndEvent_Requester"/>
+  </bpmn:process>
+  <bpmn:process id="Process_IT" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_IT_Request" name="Request Received">
+      <bpmn:messageEventDefinition id="MedDef_2"/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Assess" name="Assess Compatibility and Cost"/>
+    <bpmn:exclusiveGateway id="Gateway_Approved" name="Approved?"/>
+    <bpmn:task id="Task_Procure" name="Procure Tools/Licenses"/>
+    <bpmn:task id="Task_Install" name="Install Solution"/>
+    <bpmn:task id="Task_Test" name="Test in Controlled Environment"/>
+    <bpmn:exclusiveGateway id="Gateway_TestSuccess" name="Test Successful?"/>
+    <bpmn:task id="Task_Rollout" name="Rollout to Department"/>
+    <bpmn:task id="Task_Support" name="Provide IT Support"/>
+    <bpmn:endEvent id="EndEvent_IT" name="Process Finished"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="StartEvent_IT_Request" targetRef="Task_Assess"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Assess" targetRef="Gateway_Approved"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Gateway_Approved" name="Yes" targetRef="Task_Procure"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Gateway_Approved" name="No" targetRef="EndEvent_IT"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_Procure" targetRef="Task_Install"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_Install" targetRef="Task_Test"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_Test" targetRef="Gateway_TestSuccess"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Gateway_TestSuccess" name="Yes" targetRef="Task_Rollout"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Gateway_TestSuccess" name="No" targetRef="Task_Install"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_Rollout" targetRef="Task_Support"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_Support" targetRef="EndEvent_IT"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Provider" isExecutable="false">
+    <bpmn:task id="Task_ManageData" name="Manage Staff Data (Names, Emails, Hours)"/>
+    <bpmn:task id="Task_StoreData" name="Store Data on Provider Servers"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_ManageData" targetRef="Task_StoreData"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_IT_Request">
+      <bpmndi:BPMNShape id="Participant_Requester_DI" bpmnElement="Participant_Requester" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1000" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_IT_DI" bpmnElement="Participant_IT" isHorizontal="true">
+        <dc:Bounds x="160" y="280" width="1000" height="400"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Provider_DI" bpmnElement="Participant_Provider" isHorizontal="true">
+        <dc:Bounds x="160" y="720" width="1000" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Requester_DI" bpmnElement="StartEvent_Requester">
+        <dc:Bounds x="210" y="130" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SubmitRequest_DI" bpmnElement="Task_SubmitRequest">
+        <dc:Bounds x="300" y="110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_SolutionReady_DI" bpmnElement="Catch_SolutionReady">
+        <dc:Bounds x="500" y="130" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Training_DI" bpmnElement="Task_Training">
+        <dc:Bounds x="600" y="110" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Requester_DI" bpmnElement="EndEvent_Requester">
+        <dc:Bounds x="750" y="130" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_IT_Request_DI" bpmnElement="StartEvent_IT_Request">
+        <dc:Bounds x="210" y="350" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Assess_DI" bpmnElement="Task_Assess">
+        <dc:Bounds x="300" y="330" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Approved_DI" bpmnElement="Gateway_Approved" isMarkerVisible="true">
+        <dc:Bounds x="450" y="345" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Procure_DI" bpmnElement="Task_Procure">
+        <dc:Bounds x="550" y="330" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Install_DI" bpmnElement="Task_Install">
+        <dc:Bounds x="680" y="330" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Test_DI" bpmnElement="Task_Test">
+        <dc:Bounds x="810" y="330" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TestSuccess_DI" bpmnElement="Gateway_TestSuccess" isMarkerVisible="true">
+        <dc:Bounds x="950" y="345" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Rollout_DI" bpmnElement="Task_Rollout">
+        <dc:Bounds x="1040" y="330" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Support_DI" bpmnElement="Task_Support">
+        <dc:Bounds x="1040" y="450" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_IT_DI" bpmnElement="EndEvent_IT">
+        <dc:Bounds x="1062" y="570" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ManageData_DI" bpmnElement="Task_ManageData">
+        <dc:Bounds x="300" y="750" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_StoreData_DI" bpmnElement="Task_StoreData">
+        <dc:Bounds x="500" y="750" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_DI" bpmnElement="Flow_1">
+        <di:waypoint x="246" y="148"/>
+        <di:waypoint x="300" y="148"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_DI" bpmnElement="Flow_2">
+        <di:waypoint x="400" y="150"/>
+        <di:waypoint x="500" y="150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_DI" bpmnElement="Flow_3">
+        <di:waypoint x="536" y="148"/>
+        <di:waypoint x="600" y="148"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_DI" bpmnElement="Flow_4">
+        <di:waypoint x="700" y="150"/>
+        <di:waypoint x="750" y="150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_DI" bpmnElement="Flow_5">
+        <di:waypoint x="246" y="368"/>
+        <di:waypoint x="300" y="368"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_DI" bpmnElement="Flow_6">
+        <di:waypoint x="400" y="370"/>
+        <di:waypoint x="450" y="370"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_DI" bpmnElement="Flow_7">
+        <di:waypoint x="500" y="370"/>
+        <di:waypoint x="550" y="370"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_DI" bpmnElement="Flow_8">
+        <di:waypoint x="475" y="395"/>
+        <di:waypoint x="475" y="588"/>
+        <di:waypoint x="1062" y="588"/>
+        <di:waypoint x="1062" y="606"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_DI" bpmnElement="Flow_9">
+        <di:waypoint x="650" y="370"/>
+        <di:waypoint x="680" y="370"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_DI" bpmnElement="Flow_10">
+        <di:waypoint x="780" y="370"/>
+        <di:waypoint x="810" y="370"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_DI" bpmnElement="Flow_11">
+        <di:waypoint x="910" y="370"/>
+        <di:waypoint x="950" y="370"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_DI" bpmnElement="Flow_12">
+        <di:waypoint x="1000" y="370"/>
+        <di:waypoint x="1040" y="370"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_DI" bpmnElement="Flow_13">
+        <di:waypoint x="975" y="345"/>
+        <di:waypoint x="975" y="310"/>
+        <di:waypoint x="730" y="310"/>
+        <di:waypoint x="730" y="330"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_DI" bpmnElement="Flow_14">
+        <di:waypoint x="1090" y="410"/>
+        <di:waypoint x="1090" y="450"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_DI" bpmnElement="Flow_15">
+        <di:waypoint x="1090" y="530"/>
+        <di:waypoint x="1090" y="570"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_DI" bpmnElement="Flow_16">
+        <di:waypoint x="400" y="790"/>
+        <di:waypoint x="500" y="790"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Msg_1_DI" bpmnElement="Flow_Msg_Request">
+        <di:waypoint x="350" y="190"/>
+        <di:waypoint x="350" y="350"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Msg_2_DI" bpmnElement="Flow_Msg_Data">
+        <di:waypoint x="350" y="750"/>
+        <di:waypoint x="350" y="410"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

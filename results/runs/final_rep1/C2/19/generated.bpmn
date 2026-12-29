@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="Online shop purchase" processRef="Process_1"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_User" name="User">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParallelSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SelectItems</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_RewardChoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RewardA</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RewardB</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RewardC</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_RewardMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SetPayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_PaymentChoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PayNow</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Installment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_PaymentMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParallelJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Return</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReturnItems</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Shop" name="Online shop">
+        <bpmn:flowNodeRef>Task_PrepareOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Deliver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ProcessExchange</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Redeliver</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Login" name="Log in to account">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_ParallelSplit" name="Begin order setup">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:parallelGateway>
+
+    <bpmn:task id="Task_SelectItems" name="Select items">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_RewardChoice" name="Choose a free reward">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_RewardA" name="Choose reward A">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_RewardB" name="Choose reward B">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_RewardC" name="Choose reward C">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_RewardMerge">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_SetPayment" name="Set payment method">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_PaymentChoice" name="Payment option">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_PayNow" name="Pay">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Installment" name="Complete installment agreement">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_PaymentMerge">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:parallelGateway id="Gateway_ParallelJoin">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_PrepareOrder" name="Prepare order">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Deliver" name="Deliver items">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Return" name="Return items for exchange?">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_1" name="Order complete">
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_ReturnItems" name="Return items for exchange">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ProcessExchange" name="Process exchange">
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Redeliver" name="Deliver replacement items">
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_Login"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Login" targetRef="Gateway_ParallelSplit"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Gateway_ParallelSplit" targetRef="Task_SelectItems"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Gateway_ParallelSplit" targetRef="Task_SetPayment"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_SelectItems" targetRef="Gateway_RewardChoice"/>
+    <bpmn:sequenceFlow id="Flow_6" name="Option A" sourceRef="Gateway_RewardChoice" targetRef="Task_RewardA"/>
+    <bpmn:sequenceFlow id="Flow_7" name="Option B" sourceRef="Gateway_RewardChoice" targetRef="Task_RewardB"/>
+    <bpmn:sequenceFlow id="Flow_8" name="Option C" sourceRef="Gateway_RewardChoice" targetRef="Task_RewardC"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_RewardA" targetRef="Gateway_RewardMerge"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_RewardB" targetRef="Gateway_RewardMerge"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_RewardC" targetRef="Gateway_RewardMerge"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Gateway_RewardMerge" targetRef="Gateway_ParallelJoin"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_SetPayment" targetRef="Gateway_PaymentChoice"/>
+    <bpmn:sequenceFlow id="Flow_14" name="Pay" sourceRef="Gateway_PaymentChoice" targetRef="Task_PayNow"/>
+    <bpmn:sequenceFlow id="Flow_15" name="Installments" sourceRef="Gateway_PaymentChoice" targetRef="Task_Installment"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_PayNow" targetRef="Gateway_PaymentMerge"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_Installment" targetRef="Gateway_PaymentMerge"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Gateway_PaymentMerge" targetRef="Gateway_ParallelJoin"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Gateway_ParallelJoin" targetRef="Task_PrepareOrder"/>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="Task_PrepareOrder" targetRef="Task_Deliver"/>
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Task_Deliver" targetRef="Gateway_Return"/>
+    <bpmn:sequenceFlow id="Flow_22" name="No" sourceRef="Gateway_Return" targetRef="EndEvent_1"/>
+    <bpmn:sequenceFlow id="Flow_23" name="Yes" sourceRef="Gateway_Return" targetRef="Task_ReturnItems"/>
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="Task_ReturnItems" targetRef="Task_ProcessExchange"/>
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="Task_ProcessExchange" targetRef="Task_Redeliver"/>
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="Task_Redeliver" targetRef="Gateway_Return"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <omgdc:Bounds x="100" y="100" width="2200" height="650"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_User_di" bpmnElement="Lane_User" isHorizontal="true">
+        <omgdc:Bounds x="130" y="100" width="2170" height="350"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Shop_di" bpmnElement="Lane_Shop" isHorizontal="true">
+        <omgdc:Bounds x="130" y="450" width="2170" height="300"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <omgdc:Bounds x="150" y="257" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Login_di" bpmnElement="Task_Login">
+        <omgdc:Bounds x="230" y="235" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelSplit_di" bpmnElement="Gateway_ParallelSplit" isMarkerVisible="true">
+        <omgdc:Bounds x="380" y="250" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SelectItems_di" bpmnElement="Task_SelectItems">
+        <omgdc:Bounds x="480" y="140" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RewardChoice_di" bpmnElement="Gateway_RewardChoice" isMarkerVisible="true">
+        <omgdc:Bounds x="640" y="155" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RewardA_di" bpmnElement="Task_RewardA">
+        <omgdc:Bounds x="760" y="105" width="110" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RewardB_di" bpmnElement="Task_RewardB">
+        <omgdc:Bounds x="760" y="175" width="110" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RewardC_di" bpmnElement="Task_RewardC">
+        <omgdc:Bounds x="760" y="245" width="110" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RewardMerge_di" bpmnElement="Gateway_RewardMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="930" y="155" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SetPayment_di" bpmnElement="Task_SetPayment">
+        <omgdc:Bounds x="480" y="330" width="110" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_PaymentChoice_di" bpmnElement="Gateway_PaymentChoice" isMarkerVisible="true">
+        <omgdc:Bounds x="640" y="335" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PayNow_di" bpmnElement="Task_PayNow">
+        <omgdc:Bounds x="760" y="310" width="110" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Installment_di" bpmnElement="Task_Installment">
+        <omgdc:Bounds x="760" y="380" width="110" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_PaymentMerge_di" bpmnElement="Gateway_PaymentMerge" isMarkerVisible="true">
+        <omgdc:Bounds x="930" y="335" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelJoin_di" bpmnElement="Gateway_ParallelJoin" isMarkerVisible="true">
+        <omgdc:Bounds x="1080" y="250" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrepareOrder_di" bpmnElement="Task_PrepareOrder">
+        <omgdc:Bounds x="1200" y="540" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Deliver_di" bpmnElement="Task_Deliver">
+        <omgdc:Bounds x="1380" y="540" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Return_di" bpmnElement="Gateway_Return" isMarkerVisible="true">
+        <omgdc:Bounds x="1540" y="250" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReturnItems_di" bpmnElement="Task_ReturnItems">
+        <omgdc:Bounds x="1650" y="235" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProcessExchange_di" bpmnElement="Task_ProcessExchange">
+        <omgdc:Bounds x="1780" y="540" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Redeliver_di" bpmnElement="Task_Redeliver">
+        <omgdc:Bounds x="1960" y="540" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <omgdc:Bounds x="2200" y="257" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="186" y="275"/>
+        <omgdi:waypoint x="230" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="330" y="275"/>
+        <omgdi:waypoint x="380" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="430" y="275"/>
+        <omgdi:waypoint x="450" y="275"/>
+        <omgdi:waypoint x="450" y="180"/>
+        <omgdi:waypoint x="480" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="430" y="275"/>
+        <omgdi:waypoint x="450" y="275"/>
+        <omgdi:waypoint x="450" y="360"/>
+        <omgdi:waypoint x="480" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="590" y="180"/>
+        <omgdi:waypoint x="640" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="690" y="180"/>
+        <omgdi:waypoint x="720" y="180"/>
+        <omgdi:waypoint x="720" y="135"/>
+        <omgdi:waypoint x="760" y="135"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="690" y="180"/>
+        <omgdi:waypoint x="760" y="180"/>
+        <omgdi:waypoint x="760" y="205"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="690" y="180"/>
+        <omgdi:waypoint x="720" y="180"/>
+        <omgdi:waypoint x="720" y="275"/>
+        <omgdi:waypoint x="760" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="870" y="135"/>
+        <omgdi:waypoint x="900" y="135"/>
+        <omgdi:waypoint x="900" y="180"/>
+        <omgdi:waypoint x="930" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="870" y="205"/>
+        <omgdi:waypoint x="900" y="205"/>
+        <omgdi:waypoint x="900" y="180"/>
+        <omgdi:waypoint x="930" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="870" y="275"/>
+        <omgdi:waypoint x="900" y="275"/>
+        <omgdi:waypoint x="900" y="180"/>
+        <omgdi:waypoint x="930" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="980" y="180"/>
+        <omgdi:waypoint x="1030" y="180"/>
+        <omgdi:waypoint x="1030" y="275"/>
+        <omgdi:waypoint x="1080" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <omgdi:waypoint x="590" y="360"/>
+        <omgdi:waypoint x="640" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <omgdi:waypoint x="690" y="360"/>
+        <omgdi:waypoint x="720" y="360"/>
+        <omgdi:waypoint x="720" y="340"/>
+        <omgdi:waypoint x="760" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <omgdi:waypoint x="690" y="360"/>
+        <omgdi:waypoint x="720" y="360"/>
+        <omgdi:waypoint x="720" y="410"/>
+        <omgdi:waypoint x="760" y="410"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <omgdi:waypoint x="870" y="340"/>
+        <omgdi:waypoint x="900" y="340"/>
+        <omgdi:waypoint x="900" y="360"/>
+        <omgdi:waypoint x="930" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <omgdi:waypoint x="870" y="410"/>
+        <omgdi:waypoint x="900" y="410"/>
+        <omgdi:waypoint x="900" y="360"/>
+        <omgdi:waypoint x="930" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <omgdi:waypoint x="980" y="360"/>
+        <omgdi:waypoint x="1030" y="360"/>
+        <omgdi:waypoint x="1030" y="275"/>
+        <omgdi:waypoint x="1080" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <omgdi:waypoint x="1130" y="275"/>
+        <omgdi:waypoint x="1160" y="275"/>
+        <omgdi:waypoint x="1160" y="580"/>
+        <omgdi:waypoint x="1200" y="580"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <omgdi:waypoint x="1310" y="580"/>
+        <omgdi:waypoint x="1380" y="580"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <omgdi:waypoint x="1490" y="580"/>
+        <omgdi:waypoint x="1520" y="580"/>
+        <omgdi:waypoint x="1520" y="275"/>
+        <omgdi:waypoint x="1540" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22">
+        <omgdi:waypoint x="1590" y="275"/>
+        <omgdi:waypoint x="2200" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23">
+        <omgdi:waypoint x="1590" y="275"/>
+        <omgdi:waypoint x="1650" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24">
+        <omgdi:waypoint x="1750" y="275"/>
+        <omgdi:waypoint x="1770" y="275"/>
+        <omgdi:waypoint x="1770" y="580"/>
+        <omgdi:waypoint x="1780" y="580"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25">
+        <omgdi:waypoint x="1890" y="580"/>
+        <omgdi:waypoint x="1960" y="580"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26">
+        <omgdi:waypoint x="2070" y="580"/>
+        <omgdi:waypoint x="2110" y="580"/>
+        <omgdi:waypoint x="2110" y="700"/>
+        <omgdi:waypoint x="1565" y="700"/>
+        <omgdi:waypoint x="1565" y="300"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

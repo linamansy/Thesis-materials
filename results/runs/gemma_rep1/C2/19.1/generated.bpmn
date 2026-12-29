@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_OnlineShop">
+    <bpmn:participant id="p1" name="Private Person (User)" processRef="UserProcess"/>
+    <bpmn:participant id="p2" name="Online Shop (Company)" processRef="ShopProcess"/>
+    <bpmn:messageFlow id="mf1" name="Order Details" sourceRef="t_pay" targetRef="t_process_order"/>
+    <bpmn:messageFlow id="mf2" name="Delivery" sourceRef="t_deliver" targetRef="ice_received"/>
+    <bpmn:messageFlow id="mf3" name="Return Request" sourceRef="t_return" targetRef="t_process_return"/>
+  </bpmn:collaboration>
+  <bpmn:process id="UserProcess" isExecutable="false">
+    <bpmn:startEvent id="se1" name="Start Order"/>
+    <bpmn:task id="t_login" name="Log In to Account"/>
+    <bpmn:parallelGateway id="pg1" name="Parallel Activities"/>
+    <bpmn:task id="t_select" name="Select Items"/>
+    <bpmn:task id="t_payment_method" name="Set Payment Method"/>
+    <bpmn:exclusiveGateway id="eg1" name="Payment Type?"/>
+    <bpmn:task id="t_pay" name="Pay Immediately"/>
+    <bpmn:task id="t_installment" name="Complete Installment Agreement"/>
+    <bpmn:task id="t_reward" name="Choose Free Reward"/>
+    <bpmn:parallelGateway id="pg2" name="Merge Activities"/>
+    <bpmn:intermediateCatchEvent id="ice_received" name="Items Received">
+      <bpmn:messageEventDefinition id="med1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="eg2" name="Return Items?"/>
+    <bpmn:task id="t_return" name="Return Items for Exchange"/>
+    <bpmn:endEvent id="ee1" name="Order Finished"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="se1" targetRef="t_login"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="t_login" targetRef="pg1"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="pg1" targetRef="t_select"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="pg1" targetRef="t_payment_method"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="t_select" targetRef="t_reward"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="t_payment_method" targetRef="eg1"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="eg1" targetRef="t_pay"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="eg1" targetRef="t_installment"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="t_pay" targetRef="pg2"/>
+    <bpmn:sequenceFlow id="f10" sourceRef="t_installment" targetRef="pg2"/>
+    <bpmn:sequenceFlow id="f11" sourceRef="t_reward" targetRef="pg2"/>
+    <bpmn:sequenceFlow id="f12" sourceRef="pg2" targetRef="ice_received"/>
+    <bpmn:sequenceFlow id="f13" sourceRef="ice_received" targetRef="eg2"/>
+    <bpmn:sequenceFlow id="f14" sourceRef="eg2" targetRef="t_return"/>
+    <bpmn:sequenceFlow id="f15" sourceRef="eg2" targetRef="ee1"/>
+    <bpmn:sequenceFlow id="f16" sourceRef="t_return" targetRef="ee1"/>
+  </bpmn:process>
+  <bpmn:process id="ShopProcess" isExecutable="false">
+    <bpmn:startEvent id="se_shop" name="Order Received">
+      <bpmn:messageEventDefinition id="med2"/>
+    </bpmn:startEvent>
+    <bpmn:task id="t_process_order" name="Process Order"/>
+    <bpmn:task id="t_deliver" name="Deliver Items"/>
+    <bpmn:task id="t_process_return" name="Process Return and Re-deliver"/>
+    <bpmn:endEvent id="ee_shop" name="Shop Task Done"/>
+    <bpmn:sequenceFlow id="fs1" sourceRef="se_shop" targetRef="t_process_order"/>
+    <bpmn:sequenceFlow id="fs2" sourceRef="t_process_order" targetRef="t_deliver"/>
+    <bpmn:sequenceFlow id="fs3" sourceRef="t_deliver" targetRef="ee_shop"/>
+    <bpmn:sequenceFlow id="fs4" sourceRef="t_process_return" targetRef="ee_shop"/>
+    <bpmn:sequenceFlow id="fs5" sourceRef="t_process_order" targetRef="t_process_return"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_OnlineShop">
+      <bpmndi:BPMNShape id="Participant_User_di" bpmnElement="p1" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1100" height="350"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Shop_di" bpmnElement="p2" isHorizontal="true">
+        <dc:Bounds x="160" y="480" width="1100" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se1_di" bpmnElement="se1">
+        <dc:Bounds x="210" y="150" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_login_di" bpmnElement="t_login">
+        <dc:Bounds x="280" y="128" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pg1_di" bpmnElement="pg1">
+        <dc:Bounds x="420" y="143" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_select_di" bpmnElement="t_select">
+        <dc:Bounds x="510" y="128" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_payment_method_di" bpmnElement="t_payment_method">
+        <dc:Bounds x="510" y="240" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="eg1_di" bpmnElement="eg1" isMarkerVisible="true">
+        <dc:Bounds x="650" y="255" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_pay_di" bpmnElement="t_pay">
+        <dc:Bounds x="740" y="230" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_installment_di" bpmnElement="t_installment">
+        <dc:Bounds x="740" y="320" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_reward_di" bpmnElement="t_reward">
+        <dc:Bounds x="650" y="128" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pg2_di" bpmnElement="pg2">
+        <dc:Bounds x="880" y="143" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ice_received_di" bpmnElement="ice_received">
+        <dc:Bounds x="980" y="150" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="eg2_di" bpmnElement="eg2" isMarkerVisible="true">
+        <dc:Bounds x="1050" y="143" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_return_di" bpmnElement="t_return">
+        <dc:Bounds x="1130" y="128" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee1_di" bpmnElement="ee1">
+        <dc:Bounds x="1260" y="150" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="se_shop_di" bpmnElement="se_shop">
+        <dc:Bounds x="210" y="540" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_process_order_di" bpmnElement="t_process_order">
+        <dc:Bounds x="300" y="520" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_deliver_di" bpmnElement="t_deliver">
+        <dc:Bounds x="450" y="520" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_process_return_di" bpmnElement="t_process_return">
+        <dc:Bounds x="300" y="600" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee_shop_di" bpmnElement="ee_shop">
+        <dc:Bounds x="450" y="540" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="246" y="168"/>
+        <di:waypoint x="280" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="380" y="168"/>
+        <di:waypoint x="420" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="470" y="168"/>
+        <di:waypoint x="510" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="470" y="168"/>
+        <di:waypoint x="470" y="280"/>
+        <di:waypoint x="510" y="280"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="610" y="168"/>
+        <di:waypoint x="650" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="610" y="280"/>
+        <di:waypoint x="650" y="280"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="700" y="280"/>
+        <di:waypoint x="740" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8">
+        <di:waypoint x="700" y="280"/>
+        <di:waypoint x="740" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9">
+        <di:waypoint x="840" y="270"/>
+        <di:waypoint x="880" y="180"/>
+        <di:waypoint x="880" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="840" y="360"/>
+        <di:waypoint x="880" y="180"/>
+        <di:waypoint x="880" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11">
+        <di:waypoint x="750" y="168"/>
+        <di:waypoint x="880" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12">
+        <di:waypoint x="930" y="168"/>
+        <di:waypoint x="980" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13">
+        <di:waypoint x="1016" y="168"/>
+        <di:waypoint x="1050" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14">
+        <di:waypoint x="1100" y="168"/>
+        <di:waypoint x="1130" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15">
+        <di:waypoint x="1100" y="168"/>
+        <di:waypoint x="1260" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16">
+        <di:waypoint x="1230" y="168"/>
+        <di:waypoint x="1260" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf1_di" bpmnElement="mf1">
+        <di:waypoint x="790" y="310"/>
+        <di:waypoint x="790" y="520"/>
+        <di:waypoint x="350" y="520"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf2_di" bpmnElement="mf2">
+        <di:waypoint x="500" y="520"/>
+        <di:waypoint x="500" y="188"/>
+        <di:waypoint x="980" y="188"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="mf3_di" bpmnElement="mf3">
+        <di:waypoint x="1180" y="208"/>
+        <di:waypoint x="1180" y="600"/>
+        <di:waypoint x="400" y="600"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fs1_di" bpmnElement="fs1">
+        <di:waypoint x="246" y="558"/>
+        <di:waypoint x="300" y="558"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fs2_di" bpmnElement="fs2">
+        <di:waypoint x="400" y="560"/>
+        <di:waypoint x="450" y="560"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fs3_di" bpmnElement="fs3">
+        <di:waypoint x="550" y="520"/>
+        <di:waypoint x="550" y="500"/>
+        <di:waypoint x="468" y="500"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fs4_di" bpmnElement="fs4">
+        <di:waypoint x="350" y="680"/>
+        <di:waypoint x="350" y="720"/>
+        <di:waypoint x="468" y="720"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fs5_di" bpmnElement="fs5">
+        <di:waypoint x="350" y="520"/>
+        <di:waypoint x="350" y="600"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

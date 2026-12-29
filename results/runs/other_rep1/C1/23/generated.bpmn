@@ -1,0 +1,505 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Clerk" name="Sales clerk and frontend" processRef="Process_Clerk"/>
+    <bpmn:participant id="Participant_Bank" name="Banking system" processRef="Process_Bank"/>
+    <bpmn:participant id="Participant_Agency" name="Credit-scoring agency" processRef="Process_Agency"/>
+    <bpmn:messageFlow id="MessageFlow_Request" name="Scoring request" sourceRef="Clerk_SendRequest" targetRef="Bank_Start"/>
+    <bpmn:messageFlow id="MessageFlow_AgencyRequest" name="Scoring request" sourceRef="Bank_SendRequest" targetRef="Agency_Start"/>
+    <bpmn:messageFlow id="MessageFlow_QuickResult" name="Immediate result" sourceRef="Agency_SendQuickResult" targetRef="Bank_CatchQuickResult"/>
+    <bpmn:messageFlow id="MessageFlow_Delay" name="Delay notice" sourceRef="Agency_SendDelay" targetRef="Bank_CatchDelay"/>
+    <bpmn:messageFlow id="MessageFlow_FinalResult" name="Scoring result" sourceRef="Agency_SendFinalResult" targetRef="Bank_CatchFinalResult"/>
+    <bpmn:messageFlow id="MessageFlow_ClerkDelay" name="Check again later" sourceRef="Bank_SendDelay" targetRef="Clerk_CatchDelay"/>
+    <bpmn:messageFlow id="MessageFlow_ClerkQuickResult" name="Scoring result" sourceRef="Bank_SendQuickResult" targetRef="Clerk_CatchQuickResult"/>
+    <bpmn:messageFlow id="MessageFlow_ClerkFinalResult" name="Scoring result" sourceRef="Bank_SendFinalResult" targetRef="Clerk_CatchFinalResult"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Clerk" isExecutable="false">
+    <bpmn:startEvent id="Clerk_Start" name="Begin request">
+      <bpmn:outgoing>Clerk_Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Clerk_Request" name="Request customer credit score">
+      <bpmn:incoming>Clerk_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Clerk_Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Clerk_SendRequest" name="Submit scoring request">
+      <bpmn:incoming>Clerk_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Clerk_Flow_3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:eventBasedGateway id="Clerk_Wait" name="Await agency update" gatewayDirection="Diverging">
+      <bpmn:incoming>Clerk_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Clerk_Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Clerk_Flow_5</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Clerk_CatchDelay" name="Delay notice">
+      <bpmn:incoming>Clerk_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Clerk_Flow_6</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Clerk_ShowDelay" name="Tell clerk to check again later">
+      <bpmn:incoming>Clerk_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Clerk_Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Clerk_CatchFinalResult" name="Result received">
+      <bpmn:incoming>Clerk_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Clerk_Flow_8</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Clerk_CatchQuickResult" name="Immediate result received">
+      <bpmn:incoming>Clerk_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Clerk_Flow_9</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Clerk_Merge" gatewayDirection="Converging">
+      <bpmn:incoming>Clerk_Flow_8</bpmn:incoming>
+      <bpmn:incoming>Clerk_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Clerk_Flow_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Clerk_DisplayResult" name="View score at frontend">
+      <bpmn:incoming>Clerk_Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Clerk_Flow_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Clerk_End" name="Scoring complete">
+      <bpmn:incoming>Clerk_Flow_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Clerk_Flow_1" sourceRef="Clerk_Start" targetRef="Clerk_Request"/>
+    <bpmn:sequenceFlow id="Clerk_Flow_2" sourceRef="Clerk_Request" targetRef="Clerk_SendRequest"/>
+    <bpmn:sequenceFlow id="Clerk_Flow_3" sourceRef="Clerk_SendRequest" targetRef="Clerk_Wait"/>
+    <bpmn:sequenceFlow id="Clerk_Flow_4" sourceRef="Clerk_Wait" targetRef="Clerk_CatchDelay"/>
+    <bpmn:sequenceFlow id="Clerk_Flow_5" sourceRef="Clerk_Wait" targetRef="Clerk_CatchQuickResult"/>
+    <bpmn:sequenceFlow id="Clerk_Flow_6" sourceRef="Clerk_CatchDelay" targetRef="Clerk_ShowDelay"/>
+    <bpmn:sequenceFlow id="Clerk_Flow_7" sourceRef="Clerk_ShowDelay" targetRef="Clerk_CatchFinalResult"/>
+    <bpmn:sequenceFlow id="Clerk_Flow_8" sourceRef="Clerk_CatchFinalResult" targetRef="Clerk_Merge"/>
+    <bpmn:sequenceFlow id="Clerk_Flow_9" sourceRef="Clerk_CatchQuickResult" targetRef="Clerk_Merge"/>
+    <bpmn:sequenceFlow id="Clerk_Flow_10" sourceRef="Clerk_Merge" targetRef="Clerk_DisplayResult"/>
+    <bpmn:sequenceFlow id="Clerk_Flow_11" sourceRef="Clerk_DisplayResult" targetRef="Clerk_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Bank" isExecutable="false">
+    <bpmn:startEvent id="Bank_Start" name="Request received">
+      <bpmn:outgoing>Bank_Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:intermediateThrowEvent id="Bank_SendRequest" name="Send scoring request">
+      <bpmn:incoming>Bank_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Bank_Flow_2</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:eventBasedGateway id="Bank_Wait" name="Await agency response" gatewayDirection="Diverging">
+      <bpmn:incoming>Bank_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Bank_Flow_3</bpmn:outgoing>
+      <bpmn:outgoing>Bank_Flow_4</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Bank_CatchQuickResult" name="Immediate result">
+      <bpmn:incoming>Bank_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Bank_Flow_5</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Bank_SendQuickResult" name="Return result">
+      <bpmn:incoming>Bank_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Bank_Flow_6</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Bank_CatchDelay" name="Delay notice received">
+      <bpmn:incoming>Bank_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Bank_Flow_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Bank_SendDelay" name="Notify clerk to check later">
+      <bpmn:incoming>Bank_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Bank_Flow_8</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Bank_CatchFinalResult" name="Final result received">
+      <bpmn:incoming>Bank_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Bank_Flow_9</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Bank_SendFinalResult" name="Return final result">
+      <bpmn:incoming>Bank_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Bank_Flow_10</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:exclusiveGateway id="Bank_Merge" gatewayDirection="Converging">
+      <bpmn:incoming>Bank_Flow_6</bpmn:incoming>
+      <bpmn:incoming>Bank_Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Bank_Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Bank_End" name="Response delivered">
+      <bpmn:incoming>Bank_Flow_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Bank_Flow_1" sourceRef="Bank_Start" targetRef="Bank_SendRequest"/>
+    <bpmn:sequenceFlow id="Bank_Flow_2" sourceRef="Bank_SendRequest" targetRef="Bank_Wait"/>
+    <bpmn:sequenceFlow id="Bank_Flow_3" sourceRef="Bank_Wait" targetRef="Bank_CatchQuickResult"/>
+    <bpmn:sequenceFlow id="Bank_Flow_4" sourceRef="Bank_Wait" targetRef="Bank_CatchDelay"/>
+    <bpmn:sequenceFlow id="Bank_Flow_5" sourceRef="Bank_CatchQuickResult" targetRef="Bank_SendQuickResult"/>
+    <bpmn:sequenceFlow id="Bank_Flow_6" sourceRef="Bank_SendQuickResult" targetRef="Bank_Merge"/>
+    <bpmn:sequenceFlow id="Bank_Flow_7" sourceRef="Bank_CatchDelay" targetRef="Bank_SendDelay"/>
+    <bpmn:sequenceFlow id="Bank_Flow_8" sourceRef="Bank_SendDelay" targetRef="Bank_CatchFinalResult"/>
+    <bpmn:sequenceFlow id="Bank_Flow_9" sourceRef="Bank_CatchFinalResult" targetRef="Bank_SendFinalResult"/>
+    <bpmn:sequenceFlow id="Bank_Flow_10" sourceRef="Bank_SendFinalResult" targetRef="Bank_Merge"/>
+    <bpmn:sequenceFlow id="Bank_Flow_11" sourceRef="Bank_Merge" targetRef="Bank_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Agency" isExecutable="false">
+    <bpmn:startEvent id="Agency_Start" name="Request received">
+      <bpmn:outgoing>Agency_Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="Agency_Level1" name="Perform quick level 1 scoring">
+      <bpmn:incoming>Agency_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Agency_Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Agency_Decision" name="Result available immediately?" gatewayDirection="Diverging">
+      <bpmn:incoming>Agency_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Agency_Flow_3</bpmn:outgoing>
+      <bpmn:outgoing>Agency_Flow_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="Agency_SendQuickResult" name="Send immediate result">
+      <bpmn:incoming>Agency_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Agency_Flow_5</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="Agency_SendDelay" name="Inform bank of delay">
+      <bpmn:incoming>Agency_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Agency_Flow_6</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Agency_Level2" name="Perform level 2 scoring">
+      <bpmn:incoming>Agency_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Agency_Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Agency_SendFinalResult" name="Send scoring result">
+      <bpmn:incoming>Agency_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Agency_Flow_8</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:exclusiveGateway id="Agency_Merge" gatewayDirection="Converging">
+      <bpmn:incoming>Agency_Flow_5</bpmn:incoming>
+      <bpmn:incoming>Agency_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Agency_Flow_9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Agency_End" name="Scoring complete">
+      <bpmn:incoming>Agency_Flow_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Agency_Flow_1" sourceRef="Agency_Start" targetRef="Agency_Level1"/>
+    <bpmn:sequenceFlow id="Agency_Flow_2" sourceRef="Agency_Level1" targetRef="Agency_Decision"/>
+    <bpmn:sequenceFlow id="Agency_Flow_3" name="Immediate" sourceRef="Agency_Decision" targetRef="Agency_SendQuickResult"/>
+    <bpmn:sequenceFlow id="Agency_Flow_4" name="Delayed" sourceRef="Agency_Decision" targetRef="Agency_SendDelay"/>
+    <bpmn:sequenceFlow id="Agency_Flow_5" sourceRef="Agency_SendQuickResult" targetRef="Agency_Merge"/>
+    <bpmn:sequenceFlow id="Agency_Flow_6" sourceRef="Agency_SendDelay" targetRef="Agency_Level2"/>
+    <bpmn:sequenceFlow id="Agency_Flow_7" sourceRef="Agency_Level2" targetRef="Agency_SendFinalResult"/>
+    <bpmn:sequenceFlow id="Agency_Flow_8" sourceRef="Agency_SendFinalResult" targetRef="Agency_Merge"/>
+    <bpmn:sequenceFlow id="Agency_Flow_9" sourceRef="Agency_Merge" targetRef="Agency_End"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Clerk_di" bpmnElement="Participant_Clerk" isHorizontal="true">
+        <omgdc:Bounds x="50" y="70" width="1200" height="230"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Bank_di" bpmnElement="Participant_Bank" isHorizontal="true">
+        <omgdc:Bounds x="50" y="370" width="1200" height="230"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Agency_di" bpmnElement="Participant_Agency" isHorizontal="true">
+        <omgdc:Bounds x="50" y="670" width="1200" height="230"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Clerk_Start_di" bpmnElement="Clerk_Start">
+        <omgdc:Bounds x="90" y="167" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clerk_Request_di" bpmnElement="Clerk_Request">
+        <omgdc:Bounds x="150" y="145" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clerk_SendRequest_di" bpmnElement="Clerk_SendRequest">
+        <omgdc:Bounds x="300" y="167" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clerk_Wait_di" bpmnElement="Clerk_Wait">
+        <omgdc:Bounds x="380" y="160" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clerk_CatchDelay_di" bpmnElement="Clerk_CatchDelay">
+        <omgdc:Bounds x="480" y="105" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clerk_ShowDelay_di" bpmnElement="Clerk_ShowDelay">
+        <omgdc:Bounds x="550" y="83" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clerk_CatchFinalResult_di" bpmnElement="Clerk_CatchFinalResult">
+        <omgdc:Bounds x="690" y="105" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clerk_CatchQuickResult_di" bpmnElement="Clerk_CatchQuickResult">
+        <omgdc:Bounds x="480" y="220" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clerk_Merge_di" bpmnElement="Clerk_Merge">
+        <omgdc:Bounds x="790" y="160" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clerk_DisplayResult_di" bpmnElement="Clerk_DisplayResult">
+        <omgdc:Bounds x="880" y="145" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clerk_End_di" bpmnElement="Clerk_End">
+        <omgdc:Bounds x="1040" y="167" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Bank_Start_di" bpmnElement="Bank_Start">
+        <omgdc:Bounds x="90" y="467" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_SendRequest_di" bpmnElement="Bank_SendRequest">
+        <omgdc:Bounds x="240" y="467" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_Wait_di" bpmnElement="Bank_Wait">
+        <omgdc:Bounds x="340" y="460" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_CatchQuickResult_di" bpmnElement="Bank_CatchQuickResult">
+        <omgdc:Bounds x="450" y="402" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_SendQuickResult_di" bpmnElement="Bank_SendQuickResult">
+        <omgdc:Bounds x="570" y="402" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_CatchDelay_di" bpmnElement="Bank_CatchDelay">
+        <omgdc:Bounds x="450" y="520" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_SendDelay_di" bpmnElement="Bank_SendDelay">
+        <omgdc:Bounds x="570" y="520" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_CatchFinalResult_di" bpmnElement="Bank_CatchFinalResult">
+        <omgdc:Bounds x="720" y="520" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_SendFinalResult_di" bpmnElement="Bank_SendFinalResult">
+        <omgdc:Bounds x="860" y="520" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_Merge_di" bpmnElement="Bank_Merge">
+        <omgdc:Bounds x="980" y="460" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_End_di" bpmnElement="Bank_End">
+        <omgdc:Bounds x="1080" y="467" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Agency_Start_di" bpmnElement="Agency_Start">
+        <omgdc:Bounds x="90" y="767" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Agency_Level1_di" bpmnElement="Agency_Level1">
+        <omgdc:Bounds x="170" y="745" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Agency_Decision_di" bpmnElement="Agency_Decision" isMarkerVisible="true">
+        <omgdc:Bounds x="300" y="760" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Agency_SendQuickResult_di" bpmnElement="Agency_SendQuickResult">
+        <omgdc:Bounds x="440" y="707" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Agency_SendDelay_di" bpmnElement="Agency_SendDelay">
+        <omgdc:Bounds x="440" y="820" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Agency_Level2_di" bpmnElement="Agency_Level2">
+        <omgdc:Bounds x="540" y="798" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Agency_SendFinalResult_di" bpmnElement="Agency_SendFinalResult">
+        <omgdc:Bounds x="690" y="820" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Agency_Merge_di" bpmnElement="Agency_Merge">
+        <omgdc:Bounds x="850" y="760" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Agency_End_di" bpmnElement="Agency_End">
+        <omgdc:Bounds x="970" y="767" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Clerk_Flow_1_di" bpmnElement="Clerk_Flow_1">
+        <omgdi:waypoint x="126" y="185"/>
+        <omgdi:waypoint x="150" y="185"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Clerk_Flow_2_di" bpmnElement="Clerk_Flow_2">
+        <omgdi:waypoint x="250" y="185"/>
+        <omgdi:waypoint x="300" y="185"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Clerk_Flow_3_di" bpmnElement="Clerk_Flow_3">
+        <omgdi:waypoint x="336" y="185"/>
+        <omgdi:waypoint x="380" y="185"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Clerk_Flow_4_di" bpmnElement="Clerk_Flow_4">
+        <omgdi:waypoint x="405" y="160"/>
+        <omgdi:waypoint x="405" y="123"/>
+        <omgdi:waypoint x="480" y="123"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Clerk_Flow_5_di" bpmnElement="Clerk_Flow_5">
+        <omgdi:waypoint x="405" y="210"/>
+        <omgdi:waypoint x="405" y="238"/>
+        <omgdi:waypoint x="480" y="238"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Clerk_Flow_6_di" bpmnElement="Clerk_Flow_6">
+        <omgdi:waypoint x="516" y="123"/>
+        <omgdi:waypoint x="550" y="123"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Clerk_Flow_7_di" bpmnElement="Clerk_Flow_7">
+        <omgdi:waypoint x="650" y="123"/>
+        <omgdi:waypoint x="690" y="123"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Clerk_Flow_8_di" bpmnElement="Clerk_Flow_8">
+        <omgdi:waypoint x="726" y="123"/>
+        <omgdi:waypoint x="760" y="123"/>
+        <omgdi:waypoint x="760" y="185"/>
+        <omgdi:waypoint x="790" y="185"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Clerk_Flow_9_di" bpmnElement="Clerk_Flow_9">
+        <omgdi:waypoint x="516" y="238"/>
+        <omgdi:waypoint x="760" y="238"/>
+        <omgdi:waypoint x="760" y="185"/>
+        <omgdi:waypoint x="790" y="185"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Clerk_Flow_10_di" bpmnElement="Clerk_Flow_10">
+        <omgdi:waypoint x="840" y="185"/>
+        <omgdi:waypoint x="880" y="185"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Clerk_Flow_11_di" bpmnElement="Clerk_Flow_11">
+        <omgdi:waypoint x="980" y="185"/>
+        <omgdi:waypoint x="1040" y="185"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Bank_Flow_1_di" bpmnElement="Bank_Flow_1">
+        <omgdi:waypoint x="126" y="485"/>
+        <omgdi:waypoint x="240" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_Flow_2_di" bpmnElement="Bank_Flow_2">
+        <omgdi:waypoint x="276" y="485"/>
+        <omgdi:waypoint x="340" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_Flow_3_di" bpmnElement="Bank_Flow_3">
+        <omgdi:waypoint x="365" y="460"/>
+        <omgdi:waypoint x="365" y="420"/>
+        <omgdi:waypoint x="450" y="420"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_Flow_4_di" bpmnElement="Bank_Flow_4">
+        <omgdi:waypoint x="365" y="510"/>
+        <omgdi:waypoint x="365" y="538"/>
+        <omgdi:waypoint x="450" y="538"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_Flow_5_di" bpmnElement="Bank_Flow_5">
+        <omgdi:waypoint x="486" y="420"/>
+        <omgdi:waypoint x="570" y="420"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_Flow_6_di" bpmnElement="Bank_Flow_6">
+        <omgdi:waypoint x="606" y="420"/>
+        <omgdi:waypoint x="930" y="420"/>
+        <omgdi:waypoint x="930" y="485"/>
+        <omgdi:waypoint x="980" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_Flow_7_di" bpmnElement="Bank_Flow_7">
+        <omgdi:waypoint x="486" y="538"/>
+        <omgdi:waypoint x="570" y="538"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_Flow_8_di" bpmnElement="Bank_Flow_8">
+        <omgdi:waypoint x="606" y="538"/>
+        <omgdi:waypoint x="720" y="538"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_Flow_9_di" bpmnElement="Bank_Flow_9">
+        <omgdi:waypoint x="756" y="538"/>
+        <omgdi:waypoint x="860" y="538"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_Flow_10_di" bpmnElement="Bank_Flow_10">
+        <omgdi:waypoint x="896" y="538"/>
+        <omgdi:waypoint x="930" y="538"/>
+        <omgdi:waypoint x="930" y="485"/>
+        <omgdi:waypoint x="980" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Bank_Flow_11_di" bpmnElement="Bank_Flow_11">
+        <omgdi:waypoint x="1030" y="485"/>
+        <omgdi:waypoint x="1080" y="485"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Agency_Flow_1_di" bpmnElement="Agency_Flow_1">
+        <omgdi:waypoint x="126" y="785"/>
+        <omgdi:waypoint x="170" y="785"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Agency_Flow_2_di" bpmnElement="Agency_Flow_2">
+        <omgdi:waypoint x="270" y="785"/>
+        <omgdi:waypoint x="300" y="785"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Agency_Flow_3_di" bpmnElement="Agency_Flow_3">
+        <omgdi:waypoint x="325" y="760"/>
+        <omgdi:waypoint x="325" y="725"/>
+        <omgdi:waypoint x="440" y="725"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Agency_Flow_4_di" bpmnElement="Agency_Flow_4">
+        <omgdi:waypoint x="325" y="810"/>
+        <omgdi:waypoint x="325" y="838"/>
+        <omgdi:waypoint x="440" y="838"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Agency_Flow_5_di" bpmnElement="Agency_Flow_5">
+        <omgdi:waypoint x="476" y="725"/>
+        <omgdi:waypoint x="820" y="725"/>
+        <omgdi:waypoint x="820" y="785"/>
+        <omgdi:waypoint x="850" y="785"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Agency_Flow_6_di" bpmnElement="Agency_Flow_6">
+        <omgdi:waypoint x="476" y="838"/>
+        <omgdi:waypoint x="540" y="838"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Agency_Flow_7_di" bpmnElement="Agency_Flow_7">
+        <omgdi:waypoint x="640" y="838"/>
+        <omgdi:waypoint x="690" y="838"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Agency_Flow_8_di" bpmnElement="Agency_Flow_8">
+        <omgdi:waypoint x="726" y="838"/>
+        <omgdi:waypoint x="820" y="838"/>
+        <omgdi:waypoint x="820" y="785"/>
+        <omgdi:waypoint x="850" y="785"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Agency_Flow_9_di" bpmnElement="Agency_Flow_9">
+        <omgdi:waypoint x="900" y="785"/>
+        <omgdi:waypoint x="970" y="785"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="MessageFlow_Request_di" bpmnElement="MessageFlow_Request">
+        <omgdi:waypoint x="318" y="185"/>
+        <omgdi:waypoint x="318" y="330"/>
+        <omgdi:waypoint x="108" y="330"/>
+        <omgdi:waypoint x="108" y="467"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_AgencyRequest_di" bpmnElement="MessageFlow_AgencyRequest">
+        <omgdi:waypoint x="258" y="503"/>
+        <omgdi:waypoint x="258" y="635"/>
+        <omgdi:waypoint x="108" y="635"/>
+        <omgdi:waypoint x="108" y="767"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_QuickResult_di" bpmnElement="MessageFlow_QuickResult">
+        <omgdi:waypoint x="458" y="707"/>
+        <omgdi:waypoint x="458" y="635"/>
+        <omgdi:waypoint x="468" y="635"/>
+        <omgdi:waypoint x="468" y="438"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Delay_di" bpmnElement="MessageFlow_Delay">
+        <omgdi:waypoint x="458" y="820"/>
+        <omgdi:waypoint x="458" y="635"/>
+        <omgdi:waypoint x="468" y="635"/>
+        <omgdi:waypoint x="468" y="556"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_FinalResult_di" bpmnElement="MessageFlow_FinalResult">
+        <omgdi:waypoint x="708" y="820"/>
+        <omgdi:waypoint x="708" y="635"/>
+        <omgdi:waypoint x="738" y="635"/>
+        <omgdi:waypoint x="738" y="556"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_ClerkDelay_di" bpmnElement="MessageFlow_ClerkDelay">
+        <omgdi:waypoint x="588" y="520"/>
+        <omgdi:waypoint x="588" y="330"/>
+        <omgdi:waypoint x="498" y="330"/>
+        <omgdi:waypoint x="498" y="141"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_ClerkQuickResult_di" bpmnElement="MessageFlow_ClerkQuickResult">
+        <omgdi:waypoint x="588" y="402"/>
+        <omgdi:waypoint x="588" y="330"/>
+        <omgdi:waypoint x="498" y="330"/>
+        <omgdi:waypoint x="498" y="220"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_ClerkFinalResult_di" bpmnElement="MessageFlow_ClerkFinalResult">
+        <omgdi:waypoint x="878" y="520"/>
+        <omgdi:waypoint x="878" y="330"/>
+        <omgdi:waypoint x="708" y="330"/>
+        <omgdi:waypoint x="708" y="141"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_1"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Company" name="Company" processRef="Process_Company" />
+    <bpmn:participant id="Participant_Supplier" name="Supplier" processRef="Process_Supplier" />
+    <bpmn:messageFlow id="MessageFlow_Contract" name="Signed contract" sourceRef="Event_ContractSent" targetRef="Event_ContractReceived" />
+    <bpmn:messageFlow id="MessageFlow_Bill" name="Supplier bill" sourceRef="Event_BillSent" targetRef="Event_BillReceived" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Company">
+      <bpmn:lane id="Lane_Procurement" name="Procurement">
+        <bpmn:flowNodeRef>Event_NeedIdentified</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IssueRFP</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReceiveProposals</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EvaluateProposals</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SelectSupplier</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Negotiate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_ContractSent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OnboardSupplier</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ExecuteContract</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Finance" name="Finance">
+        <bpmn:flowNodeRef>Event_BillReceived</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_DueDate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PayBill</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_LatePayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RecordLatePayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_CompanyEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Event_NeedIdentified" name="Need for new supplier identified">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_IssueRFP" name="Issue request for proposals">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ReceiveProposals" name="Receive supplier proposals">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_EvaluateProposals" name="Evaluate cost, quality, and delivery time">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SelectSupplier" name="Select supplier">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Negotiate" name="Negotiate terms until both parties agree">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_ContractSent" name="Sign and send contract">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Task_OnboardSupplier" name="Officially onboard supplier">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ExecuteContract" name="Execute contract">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Event_BillReceived" name="Receive supplier bill">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_DueDate" name="Contractual payment due date">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">contractual due date</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_PayBill" name="Pay supplier bill">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_LatePayment" name="Paid after due date?">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_RecordLatePayment" name="Record late payment">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Event_CompanyEnd" name="Supplier bill processed">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Event_NeedIdentified" targetRef="Task_IssueRFP" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_IssueRFP" targetRef="Task_ReceiveProposals" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_ReceiveProposals" targetRef="Task_EvaluateProposals" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_EvaluateProposals" targetRef="Task_SelectSupplier" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_SelectSupplier" targetRef="Task_Negotiate" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Negotiate" targetRef="Event_ContractSent" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Event_ContractSent" targetRef="Task_OnboardSupplier" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_OnboardSupplier" targetRef="Task_ExecuteContract" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_ExecuteContract" targetRef="Event_BillReceived" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Event_BillReceived" targetRef="Event_DueDate" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Event_DueDate" targetRef="Task_PayBill" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_PayBill" targetRef="Gateway_LatePayment" />
+    <bpmn:sequenceFlow id="Flow_13" name="No" sourceRef="Gateway_LatePayment" targetRef="Event_CompanyEnd" />
+    <bpmn:sequenceFlow id="Flow_14" name="Yes" sourceRef="Gateway_LatePayment" targetRef="Task_RecordLatePayment" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_RecordLatePayment" targetRef="Event_CompanyEnd" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_Supplier" isExecutable="false">
+    <bpmn:startEvent id="Event_ContractReceived" name="Contract received">
+      <bpmn:outgoing>Flow_S1</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Deliver" name="Deliver goods or services as agreed">
+      <bpmn:incoming>Flow_S1</bpmn:incoming>
+      <bpmn:outgoing>Flow_S2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_PrepareBill" name="Prepare supplier bill">
+      <bpmn:incoming>Flow_S2</bpmn:incoming>
+      <bpmn:outgoing>Flow_S3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Event_BillSent" name="Send supplier bill">
+      <bpmn:incoming>Flow_S3</bpmn:incoming>
+      <bpmn:outgoing>Flow_S4</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Event_SupplierEnd" name="Bill sent">
+      <bpmn:incoming>Flow_S4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_S1" sourceRef="Event_ContractReceived" targetRef="Task_Deliver" />
+    <bpmn:sequenceFlow id="Flow_S2" sourceRef="Task_Deliver" targetRef="Task_PrepareBill" />
+    <bpmn:sequenceFlow id="Flow_S3" sourceRef="Task_PrepareBill" targetRef="Event_BillSent" />
+    <bpmn:sequenceFlow id="Flow_S4" sourceRef="Event_BillSent" targetRef="Event_SupplierEnd" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Company_di" bpmnElement="Participant_Company" isHorizontal="true">
+        <omgdc:Bounds x="100" y="100" width="2200" height="600" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Procurement_di" bpmnElement="Lane_Procurement" isHorizontal="true">
+        <omgdc:Bounds x="130" y="100" width="2170" height="320" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Finance_di" bpmnElement="Lane_Finance" isHorizontal="true">
+        <omgdc:Bounds x="130" y="420" width="2170" height="280" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Event_NeedIdentified_di" bpmnElement="Event_NeedIdentified">
+        <omgdc:Bounds x="160" y="202" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IssueRFP_di" bpmnElement="Task_IssueRFP">
+        <omgdc:Bounds x="250" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReceiveProposals_di" bpmnElement="Task_ReceiveProposals">
+        <omgdc:Bounds x="410" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EvaluateProposals_di" bpmnElement="Task_EvaluateProposals">
+        <omgdc:Bounds x="570" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SelectSupplier_di" bpmnElement="Task_SelectSupplier">
+        <omgdc:Bounds x="730" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Negotiate_di" bpmnElement="Task_Negotiate">
+        <omgdc:Bounds x="890" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ContractSent_di" bpmnElement="Event_ContractSent">
+        <omgdc:Bounds x="1050" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OnboardSupplier_di" bpmnElement="Task_OnboardSupplier">
+        <omgdc:Bounds x="1160" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExecuteContract_di" bpmnElement="Task_ExecuteContract">
+        <omgdc:Bounds x="1320" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Event_BillReceived_di" bpmnElement="Event_BillReceived">
+        <omgdc:Bounds x="250" y="522" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_DueDate_di" bpmnElement="Event_DueDate">
+        <omgdc:Bounds x="430" y="522" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PayBill_di" bpmnElement="Task_PayBill">
+        <omgdc:Bounds x="610" y="500" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_LatePayment_di" bpmnElement="Gateway_LatePayment" isMarkerVisible="true">
+        <omgdc:Bounds x="790" y="515" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordLatePayment_di" bpmnElement="Task_RecordLatePayment">
+        <omgdc:Bounds x="930" y="500" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CompanyEnd_di" bpmnElement="Event_CompanyEnd">
+        <omgdc:Bounds x="1200" y="522" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Participant_Supplier_di" bpmnElement="Participant_Supplier" isHorizontal="true">
+        <omgdc:Bounds x="100" y="800" width="2200" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ContractReceived_di" bpmnElement="Event_ContractReceived">
+        <omgdc:Bounds x="250" y="872" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Deliver_di" bpmnElement="Task_Deliver">
+        <omgdc:Bounds x="450" y="850" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrepareBill_di" bpmnElement="Task_PrepareBill">
+        <omgdc:Bounds x="700" y="850" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_BillSent_di" bpmnElement="Event_BillSent">
+        <omgdc:Bounds x="1250" y="872" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_SupplierEnd_di" bpmnElement="Event_SupplierEnd">
+        <omgdc:Bounds x="1450" y="872" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <omgdi:waypoint x="196" y="220" />
+        <omgdi:waypoint x="250" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <omgdi:waypoint x="350" y="220" />
+        <omgdi:waypoint x="410" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <omgdi:waypoint x="510" y="220" />
+        <omgdi:waypoint x="570" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <omgdi:waypoint x="670" y="220" />
+        <omgdi:waypoint x="730" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <omgdi:waypoint x="830" y="220" />
+        <omgdi:waypoint x="890" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <omgdi:waypoint x="990" y="220" />
+        <omgdi:waypoint x="990" y="350" />
+        <omgdi:waypoint x="1050" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <omgdi:waypoint x="1086" y="350" />
+        <omgdi:waypoint x="1160" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <omgdi:waypoint x="1260" y="350" />
+        <omgdi:waypoint x="1320" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <omgdi:waypoint x="1420" y="350" />
+        <omgdi:waypoint x="1420" y="435" />
+        <omgdi:waypoint x="268" y="435" />
+        <omgdi:waypoint x="268" y="522" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <omgdi:waypoint x="286" y="540" />
+        <omgdi:waypoint x="430" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <omgdi:waypoint x="466" y="540" />
+        <omgdi:waypoint x="610" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <omgdi:waypoint x="710" y="540" />
+        <omgdi:waypoint x="790" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <omgdi:waypoint x="815" y="515" />
+        <omgdi:waypoint x="815" y="475" />
+        <omgdi:waypoint x="1218" y="475" />
+        <omgdi:waypoint x="1218" y="522" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <omgdi:waypoint x="840" y="540" />
+        <omgdi:waypoint x="930" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <omgdi:waypoint x="1030" y="540" />
+        <omgdi:waypoint x="1200" y="540" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_S1_di" bpmnElement="Flow_S1">
+        <omgdi:waypoint x="286" y="890" />
+        <omgdi:waypoint x="450" y="890" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S2_di" bpmnElement="Flow_S2">
+        <omgdi:waypoint x="550" y="890" />
+        <omgdi:waypoint x="700" y="890" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S3_di" bpmnElement="Flow_S3">
+        <omgdi:waypoint x="800" y="890" />
+        <omgdi:waypoint x="1250" y="890" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S4_di" bpmnElement="Flow_S4">
+        <omgdi:waypoint x="1286" y="890" />
+        <omgdi:waypoint x="1450" y="890" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="MessageFlow_Contract_di" bpmnElement="MessageFlow_Contract">
+        <omgdi:waypoint x="1086" y="350" />
+        <omgdi:waypoint x="1140" y="350" />
+        <omgdi:waypoint x="1140" y="740" />
+        <omgdi:waypoint x="268" y="740" />
+        <omgdi:waypoint x="268" y="872" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Bill_di" bpmnElement="MessageFlow_Bill">
+        <omgdi:waypoint x="1268" y="872" />
+        <omgdi:waypoint x="1268" y="455" />
+        <omgdi:waypoint x="268" y="455" />
+        <omgdi:waypoint x="268" y="522" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

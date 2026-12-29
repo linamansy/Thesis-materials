@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Procurement">
+    <bpmn:participant id="Participant_Company" name="Company" processRef="Process_Company" />
+    <bpmn:participant id="Participant_Supplier" name="Supplier" processRef="Process_Supplier" />
+    <bpmn:messageFlow id="Flow_RFP" name="RFP" sourceRef="Task_IssueRFP" targetRef="Start_Supplier" />
+    <bpmn:messageFlow id="Flow_Proposal" name="Proposal" sourceRef="Start_Supplier" targetRef="Start_ReceiveResponse" />
+    <bpmn:messageFlow id="Flow_Contract" name="Signed Contract" sourceRef="Task_SignContract" targetRef="Start_Supplier_Contract" />
+    <bpmn:messageFlow id="Flow_Invoice" name="Invoice" sourceRef="Start_Supplier_Invoice" targetRef="Start_ReceiveInvoice" />
+    <bpmn:messageFlow id="Flow_Payment" name="Payment" sourceRef="Task_PayBill" targetRef="Start_Supplier_Payment" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="Start_Need" name="Need Identified">
+      </bpmn:startEvent>
+    <bpmn:task id="Task_IssueRFP" name="Issue RFP">
+      </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Start_ReceiveResponse" name="Receive Proposals">
+      <bpmn:messageEventDefinition id="MedDef_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Evaluate" name="Evaluate Proposals">
+      </bpmn:task>
+    <bpmn:task id="Task_SiteVisit" name="Conduct Site Visits/Interviews">
+      </bpmn:task>
+    <bpmn:task id="Task_Select" name="Select Supplier">
+      </bpmn:task>
+    <bpmn:task id="Task_Negotiate" name="Negotiate Contract">
+      </bpmn:task>
+    <bpmn:task id="Task_SignContract" name="Sign Contract">
+      </bpmn:task>
+    <bpmn:task id="Task_Onboard" name="Onboard Supplier">
+      </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Start_ReceiveInvoice" name="Receive Invoice">
+      <bpmn:messageEventDefinition id="MedDef_2" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_CheckDate" name="Is due date passed?">
+      </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_PayBill" name="Pay Supplier Bill">
+      </bpmn:task>
+    <bpmn:endEvent id="End_Process" name="Process Complete">
+      </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Need" targetRef="Task_IssueRFP" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_IssueRFP" targetRef="Start_ReceiveResponse" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Start_ReceiveResponse" targetRef="Task_Evaluate" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Evaluate" targetRef="Task_SiteVisit" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_SiteVisit" targetRef="Task_Select" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Select" targetRef="Task_Negotiate" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Negotiate" targetRef="Task_SignContract" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_SignContract" targetRef="Task_Onboard" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_Onboard" targetRef="Start_ReceiveInvoice" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Start_ReceiveInvoice" targetRef="Gateway_CheckDate" />
+    <bpmn:sequenceFlow id="Flow_Yes" name="Yes" sourceRef="Gateway_CheckDate" targetRef="Task_PayBill" />
+    <bpmn:sequenceFlow id="Flow_No" name="No" sourceRef="Gateway_CheckDate" targetRef="Start_ReceiveInvoice" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_PayBill" targetRef="End_Process" />
+  </bpmn:process>
+  <bpmn:process id="Process_Supplier" isExecutable="false">
+    <bpmn:startEvent id="Start_Supplier" name="RFP Received">
+      <bpmn:messageEventDefinition id="MedDef_3" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_SubmitProposal" name="Submit Proposal">
+      </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Start_Supplier_Contract" name="Contract Ready">
+      <bpmn:messageEventDefinition id="MedDef_4" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_SignContract_S" name="Sign Contract">
+      </bpmn:task>
+    <bpmn:task id="Start_Supplier_Invoice" name="Deliver Goods and Invoice">
+      </bpmn:task>
+    <bpmn:endEvent id="End_Supplier" name="Supplier Done">
+      </bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="Start_Supplier_Payment" name="Payment Received">
+      <bpmn:messageEventDefinition id="MedDef_5" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="End_Supplier_Final" name="Paid">
+      </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_S1" sourceRef="Start_Supplier" targetRef="Task_SubmitProposal" />
+    <bpmn:sequenceFlow id="Flow_S2" sourceRef="Task_SubmitProposal" targetRef="Start_Supplier_Contract" />
+    <bpmn:sequenceFlow id="Flow_S3" sourceRef="Start_Supplier_Contract" targetRef="Task_SignContract_S" />
+    <bpmn:sequenceFlow id="Flow_S4" sourceRef="Task_SignContract_S" targetRef="Start_Supplier_Invoice" />
+    <bpmn:sequenceFlow id="Flow_S5" sourceRef="Start_Supplier_Invoice" targetRef="Start_Supplier_Payment" />
+    <bpmn:sequenceFlow id="Flow_S6" sourceRef="Start_Supplier_Payment" targetRef="End_Supplier_Final" />
+    <bpmn:sequenceFlow id="Flow_S_End" sourceRef="Start_Supplier_Invoice" targetRef="End_Supplier" />
+  
+    <bpmn:sequenceFlow id="auto_link_out_End_Supplier_to_Start_Supplier_Payment" sourceRef="End_Supplier" targetRef="Start_Supplier_Payment"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmn:datumOrigin />
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmn:dimension="width="1200" height="600">
+      <bpmn:BPMNShape id="Participant_Company_Shape" bpmn:dimension="width="1100" height="350" bpmn:x="50" bpmn:y="50" isHorizontal="true" />
+      <bpmn:BPMNShape id="Participant_Supplier_Shape" bpmn:dimension="width="1100" height="200" bpmn:x="50" bpmn:y="420" isHorizontal="true" />
+      <bpmn:BPMNShape id="Start_Need_Shape" bpmn:dimension="36" height="36" bpmn:x="80" bpmn:y="100" />
+      <bpmn:BPMNShape id="Task_IssueRFP_Shape" bpmn:dimension="100" height="80" bpmn:x="150" bpmn:y="80" />
+      <bpmn:BPMNShape id="Start_ReceiveResponse_Shape" bpmn:dimension="36" height="36" bpmn:x="280" bpmn:y="100" />
+      <bpmn:BPMNShape id="Task_Evaluate_Shape" bpmn:dimension="100" height="80" bpmn:x="350" bpmn:y="80" />
+      <bpmn:BPMNShape id="Task_SiteVisit_Shape" bpmn:dimension="100" height="80" bpmn:x="480" bpmn:y="80" />
+      <bpmn:BPMNShape id="Task_Select_Shape" bpmn:dimension="100" height="80" bpmn:x="610" bpmn:y="80" />
+      <bpmn:BPMNShape id="Task_Negotiate_Shape" bpmn:dimension="100" height="80" bpmn:x="740" bpmn:y="80" />
+      <bpmn:BPMNShape id="Task_SignContract_Shape" bpmn:dimension="100" height="80" bpmn:x="870" bpmn:y="80" />
+      <bpmn:BPMNShape id="Task_Onboard_Shape" bpmn:dimension="100" height="80" bpmn:x="1000" bpmn:y="80" />
+      <bpmn:BPMNShape id="Start_ReceiveInvoice_Shape" bpmn:dimension="36" height="36" bpmn:x="1000" bpmn:y="220" />
+      <bpmn:BPMNShape id="Gateway_CheckDate_Shape" bpmn:dimension="50" height="50" bpmn:x="1000" bpmn:y="280" />
+      <bpmn:BPMNShape id="Task_PayBill_Shape" bpmn:dimension="100" height="80" bpmn:x="1100" bpmn:y="270" />
+      <bpmn:BPMNShape id="End_Process_Shape" bpmn:dimension="36" height="36" bpmn:x="1200" bpmn:y="290" />
+      <bpmn:BPMNShape id="Start_Supplier_Shape_S" bpmn:dimension="36" height="36" bpmn:x="150" bpmn:y="480" />
+      <bpmn:BPMNShape id="Task_SubmitProposal_Shape" bpmn:dimension="100" height="80" bpmn:x="250" bpmn:y="460" />
+      <bpmn:BPMNShape id="Start_Supplier_Contract_Shape" bpmn:dimension="36" height="36" bpmn:x="400" bpmn:y="480" />
+      <bpmn:BPMNShape id="Task_SignContract_S_Shape" bpmn:dimension="100" height="80" bpmn:x="500" bpmn:y="460" />
+      <bpmn:BPMNShape id="Start_Supplier_Invoice_Shape" bpmn:dimension="100" height="80" bpmn:x="650" bpmn:y="460" />
+      <bpmn:BPMNShape id="Start_Supplier_Payment_Shape" bpmn:dimension="36" height="36" bpmn:x="800" bpmn:y="480" />
+      <bpmn:BPMNShape id="End_Supplier_Final_Shape" bpmn:dimension="36" height="36" bpmn:x="900" bpmn:y="480" />
+      <bpmn:BPMNEdge id="Edge_1" bpmn:sourceRef="Start_Need" bpmn:targetRef="Task_IssueRFP" />
+      <bpmn:BPMNEdge id="Edge_2" bpmn:sourceRef="Task_IssueRFP" bpmn:targetRef="Start_ReceiveResponse" />
+      <bpmn:BPMNEdge id="Edge_3" bpmn:sourceRef="Start_ReceiveResponse" bpmn:targetRef="Task_Evaluate" />
+      <bpmn:BPMNEdge id="Edge_4" bpmn:sourceRef="Task_Evaluate" bpmn:targetRef="Task_SiteVisit" />
+      <bpmn:BPMNEdge id="Edge_5" bpmn:sourceRef="Task_SiteVisit" bpmn:targetRef="Task_Select" />
+      <bpmn:BPMNEdge id="Edge_6" bpmn:sourceRef="Task_Select" bpmn:targetRef="Task_Negotiate" />
+      <bpmn:BPMNEdge id="Edge_7" bpmn:sourceRef="Task_Negotiate" bpmn:targetRef="Task_SignContract" />
+      <bpmn:BPMNEdge id="Edge_8" bpmn:sourceRef="Task_SignContract" bpmn:targetRef="Task_Onboard" />
+      <bpmn:BPMNEdge id="Edge_9" bpmn:sourceRef="Task_Onboard" bpmn:targetRef="Start_ReceiveInvoice" />
+      <bpmn:BPMNEdge id="Edge_10" bpmn:sourceRef="Start_ReceiveInvoice" bpmn:targetRef="Gateway_CheckDate" />
+      <bpmn:BPMNEdge id="Edge_11" bpmn:sourceRef="Gateway_CheckDate" bpmn:targetRef="Task_PayBill" />
+      <bpmn:BPMNEdge id="Edge_12" bpmn:sourceRef="Task_PayBill" bpmn:targetRef="End_Process" />
+      <bpmn:BPMNEdge id="Edge_13" bpmn:sourceRef="Start_Supplier" bpmn:targetRef="Task_SubmitProposal" />
+      <bpmn:BPMNEdge id="Edge_14" bpmn:sourceRef="Task_SubmitProposal" bpmn:targetRef="Start_Supplier_Contract" />
+      <bpmn:BPMNEdge id="Edge_15" bpmn:sourceRef="Start_Supplier_Contract" bpmn:targetRef="Task_SignContract_S" />
+      <bpmn:BPMNEdge id="Edge_16" bpmn:sourceRef="Task_SignContract_S" bpmn:targetRef="Start_Supplier_Invoice" />
+      <bpmn:BPMNEdge id="Edge_17" bpmn:sourceRef="Start_Supplier_Invoice" bpmn:targetRef="Start_Supplier_Payment" />
+      <bpmn:BPMNEdge id="Edge_18" bpmn:sourceRef="Start_Supplier_Payment" bpmn:targetRef="End_Supplier_Final" />
+      <bpmn:BPMNEdge id="MF_1" bpmn:sourceRef="Task_IssueRFP" bpmn:targetRef="Start_Supplier" />
+      <bpmn:BPMNEdge id="MF_2" bpmn:sourceRef="Start_Supplier" bpmn:targetRef="Start_ReceiveResponse" />
+      <bpmn:BPMNEdge id="MF_3" bpmn:sourceRef="Task_SignContract" bpmn:targetRef="Start_Supplier_Contract" />
+      <bpmn:BPMNEdge id="MF_4" bpmn:sourceRef="Start_Supplier_Invoice" bpmn:targetRef="Start_ReceiveInvoice" />
+      <bpmn:BPMNEdge id="MF_5" bpmn:sourceRef="Task_PayBill" bpmn:targetRef="Start_Supplier_Payment" />
+    </bpmn:BPMNPlane>
+  </bpmn:BPMNDiagram>
+</bpmn:definitions>

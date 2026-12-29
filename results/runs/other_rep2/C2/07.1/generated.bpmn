@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer"/>
+    <bpmn:participant id="Participant_Company" name="Travel company" processRef="Process_Company"/>
+    <bpmn:participant id="Participant_CardProvider" name="Card provider" processRef="Process_CardProvider"/>
+    <bpmn:messageFlow id="Message_Order" name="Booking order" sourceRef="Customer_SubmitOrder" targetRef="Company_Start"/>
+    <bpmn:messageFlow id="Message_Acknowledgement" name="Order acknowledgement" sourceRef="Company_Acknowledge" targetRef="Customer_Acknowledgement"/>
+    <bpmn:messageFlow id="Message_PaymentRequest" name="Card payment request" sourceRef="Company_RequestPayment" targetRef="CardProvider_Start"/>
+    <bpmn:messageFlow id="Message_PaymentResult" name="Payment result" sourceRef="CardProvider_Result" targetRef="Company_PaymentResult"/>
+    <bpmn:messageFlow id="Message_Ticket" name="Ticket" sourceRef="Company_SendTicket" targetRef="Customer_Ticket"/>
+    <bpmn:messageFlow id="Message_Reminder" name="Check-in and boarding reminders" sourceRef="Company_SendReminder" targetRef="Customer_Reminder"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="Customer_Start" name="Start">
+      <bpmn:outgoing>Customer_Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Customer_Search" name="Search for flight, train, or bus tickets">
+      <bpmn:incoming>Customer_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Customer_Select" name="Select route, date, and time">
+      <bpmn:incoming>Customer_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Customer_PrivacyNotice" name="Review privacy information">
+      <bpmn:incoming>Customer_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Customer_PersonalInfo" name="Provide personal and payment details">
+      <bpmn:incoming>Customer_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Customer_FeeConsent" name="Expressly consent to any disclosed card fee?">
+      <bpmn:incoming>Customer_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_6</bpmn:outgoing>
+      <bpmn:outgoing>Customer_Flow_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="Customer_SubmitOrder" name="Submit booking order">
+      <bpmn:incoming>Customer_Flow_6</bpmn:incoming>
+      <bpmn:incoming>Customer_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_8</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Customer_Acknowledgement" name="Receive order acknowledgement">
+      <bpmn:incoming>Customer_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_9</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Customer_Ticket" name="Receive ticket by email or SMS">
+      <bpmn:incoming>Customer_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_10</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Customer_Reminder" name="Receive pre-travel reminders and instructions">
+      <bpmn:incoming>Customer_Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_11</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Customer_Journey" name="Complete journey; optionally provide feedback">
+      <bpmn:incoming>Customer_Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Customer_Flow_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Customer_End" name="Journey and optional follow-up complete">
+      <bpmn:incoming>Customer_Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Customer_Flow_1" sourceRef="Customer_Start" targetRef="Customer_Search"/>
+    <bpmn:sequenceFlow id="Customer_Flow_2" sourceRef="Customer_Search" targetRef="Customer_Select"/>
+    <bpmn:sequenceFlow id="Customer_Flow_3" sourceRef="Customer_Select" targetRef="Customer_PrivacyNotice"/>
+    <bpmn:sequenceFlow id="Customer_Flow_4" sourceRef="Customer_PrivacyNotice" targetRef="Customer_PersonalInfo"/>
+    <bpmn:sequenceFlow id="Customer_Flow_5" sourceRef="Customer_PersonalInfo" targetRef="Customer_FeeConsent"/>
+    <bpmn:sequenceFlow id="Customer_Flow_6" name="Yes" sourceRef="Customer_FeeConsent" targetRef="Customer_SubmitOrder"/>
+    <bpmn:sequenceFlow id="Customer_Flow_7" name="No fee consent" sourceRef="Customer_FeeConsent" targetRef="Customer_SubmitOrder"/>
+    <bpmn:sequenceFlow id="Customer_Flow_8" sourceRef="Customer_SubmitOrder" targetRef="Customer_Acknowledgement"/>
+    <bpmn:sequenceFlow id="Customer_Flow_9" sourceRef="Customer_Acknowledgement" targetRef="Customer_Ticket"/>
+    <bpmn:sequenceFlow id="Customer_Flow_10" sourceRef="Customer_Ticket" targetRef="Customer_Reminder"/>
+    <bpmn:sequenceFlow id="Customer_Flow_11" sourceRef="Customer_Reminder" targetRef="Customer_Journey"/>
+    <bpmn:sequenceFlow id="Customer_Flow_12" sourceRef="Customer_Journey" targetRef="Customer_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="Company_Start" name="Booking order received">
+      <bpmn:outgoing>Company_Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:intermediateThrowEvent id="Company_Acknowledge" name="Acknowledge order electronically">
+      <bpmn:incoming>Company_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Company_Flow_2</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Company_Validate" name="Validate booking; cap €7/ticket fee at €0.30/payment cost">
+      <bpmn:incoming>Company_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Company_Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Company_PaymentType" name="Credit card payment?">
+      <bpmn:incoming>Company_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Company_Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Company_Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="Company_RequestPayment" name="Request card payment">
+      <bpmn:incoming>Company_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Company_Flow_6</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Company_PaymentResult" name="Receive card payment result">
+      <bpmn:incoming>Company_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Company_Flow_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Company_GenerateTicket" name="Generate ticket">
+      <bpmn:incoming>Company_Flow_5</bpmn:incoming>
+      <bpmn:incoming>Company_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Company_Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Company_UpdateInventory" name="Update seat inventory">
+      <bpmn:incoming>Company_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Company_Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="Company_SendTicket" name="Send ticket by email or SMS">
+      <bpmn:incoming>Company_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Company_Flow_10</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Company_ReminderTimer" name="Scheduled pre-travel reminder time">
+      <bpmn:incoming>Company_Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Company_Flow_11</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration>PT24H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Company_SendReminder" name="Send check-in and boarding instructions">
+      <bpmn:incoming>Company_Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Company_Flow_12</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Company_End" name="Booking communications complete">
+      <bpmn:incoming>Company_Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Company_Flow_1" sourceRef="Company_Start" targetRef="Company_Acknowledge"/>
+    <bpmn:sequenceFlow id="Company_Flow_2" sourceRef="Company_Acknowledge" targetRef="Company_Validate"/>
+    <bpmn:sequenceFlow id="Company_Flow_3" sourceRef="Company_Validate" targetRef="Company_PaymentType"/>
+    <bpmn:sequenceFlow id="Company_Flow_4" name="Credit card" sourceRef="Company_PaymentType" targetRef="Company_RequestPayment"/>
+    <bpmn:sequenceFlow id="Company_Flow_5" name="Other payment" sourceRef="Company_PaymentType" targetRef="Company_GenerateTicket"/>
+    <bpmn:sequenceFlow id="Company_Flow_6" sourceRef="Company_RequestPayment" targetRef="Company_PaymentResult"/>
+    <bpmn:sequenceFlow id="Company_Flow_7" sourceRef="Company_PaymentResult" targetRef="Company_GenerateTicket"/>
+    <bpmn:sequenceFlow id="Company_Flow_8" sourceRef="Company_GenerateTicket" targetRef="Company_UpdateInventory"/>
+    <bpmn:sequenceFlow id="Company_Flow_9" sourceRef="Company_UpdateInventory" targetRef="Company_SendTicket"/>
+    <bpmn:sequenceFlow id="Company_Flow_10" sourceRef="Company_SendTicket" targetRef="Company_ReminderTimer"/>
+    <bpmn:sequenceFlow id="Company_Flow_11" sourceRef="Company_ReminderTimer" targetRef="Company_SendReminder"/>
+    <bpmn:sequenceFlow id="Company_Flow_12" sourceRef="Company_SendReminder" targetRef="Company_End"/>
+  </bpmn:process>
+
+  <bpmn:process id="Process_CardProvider" isExecutable="false">
+    <bpmn:startEvent id="CardProvider_Start" name="Payment request received">
+      <bpmn:outgoing>CardProvider_Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="CardProvider_Process" name="Authorize payment; bill company €0.30 per payment">
+      <bpmn:incoming>CardProvider_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>CardProvider_Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="CardProvider_Result" name="Send payment result">
+      <bpmn:incoming>CardProvider_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>CardProvider_Flow_3</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="CardProvider_End" name="Payment processed">
+      <bpmn:incoming>CardProvider_Flow_3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="CardProvider_Flow_1" sourceRef="CardProvider_Start" targetRef="CardProvider_Process"/>
+    <bpmn:sequenceFlow id="CardProvider_Flow_2" sourceRef="CardProvider_Process" targetRef="CardProvider_Result"/>
+    <bpmn:sequenceFlow id="CardProvider_Flow_3" sourceRef="CardProvider_Result" targetRef="CardProvider_End"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <omgdc:Bounds x="100" y="80" width="2100" height="380"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Start_di" bpmnElement="Customer_Start">
+        <omgdc:Bounds x="160" y="160" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Search_di" bpmnElement="Customer_Search">
+        <omgdc:Bounds x="270" y="138" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Select_di" bpmnElement="Customer_Select">
+        <omgdc:Bounds x="430" y="138" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_PrivacyNotice_di" bpmnElement="Customer_PrivacyNotice">
+        <omgdc:Bounds x="590" y="138" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_PersonalInfo_di" bpmnElement="Customer_PersonalInfo">
+        <omgdc:Bounds x="750" y="138" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_FeeConsent_di" bpmnElement="Customer_FeeConsent" isMarkerVisible="true">
+        <omgdc:Bounds x="930" y="153" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_SubmitOrder_di" bpmnElement="Customer_SubmitOrder">
+        <omgdc:Bounds x="1950" y="300" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Acknowledgement_di" bpmnElement="Customer_Acknowledgement">
+        <omgdc:Bounds x="1640" y="300" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Ticket_di" bpmnElement="Customer_Ticket">
+        <omgdc:Bounds x="1350" y="300" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Reminder_di" bpmnElement="Customer_Reminder">
+        <omgdc:Bounds x="1060" y="300" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_Journey_di" bpmnElement="Customer_Journey">
+        <omgdc:Bounds x="800" y="278" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_End_di" bpmnElement="Customer_End">
+        <omgdc:Bounds x="650" y="300" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Participant_Company_di" bpmnElement="Participant_Company" isHorizontal="true">
+        <omgdc:Bounds x="100" y="540" width="2100" height="360"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_Start_di" bpmnElement="Company_Start">
+        <omgdc:Bounds x="160" y="610" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_Acknowledge_di" bpmnElement="Company_Acknowledge">
+        <omgdc:Bounds x="400" y="610" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_Validate_di" bpmnElement="Company_Validate">
+        <omgdc:Bounds x="600" y="588" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_PaymentType_di" bpmnElement="Company_PaymentType" isMarkerVisible="true">
+        <omgdc:Bounds x="850" y="603" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_RequestPayment_di" bpmnElement="Company_RequestPayment">
+        <omgdc:Bounds x="1110" y="610" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_PaymentResult_di" bpmnElement="Company_PaymentResult">
+        <omgdc:Bounds x="1400" y="610" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_GenerateTicket_di" bpmnElement="Company_GenerateTicket">
+        <omgdc:Bounds x="1400" y="748" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_UpdateInventory_di" bpmnElement="Company_UpdateInventory">
+        <omgdc:Bounds x="1150" y="748" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_SendTicket_di" bpmnElement="Company_SendTicket">
+        <omgdc:Bounds x="900" y="770" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_ReminderTimer_di" bpmnElement="Company_ReminderTimer">
+        <omgdc:Bounds x="650" y="770" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_SendReminder_di" bpmnElement="Company_SendReminder">
+        <omgdc:Bounds x="400" y="770" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_End_di" bpmnElement="Company_End">
+        <omgdc:Bounds x="160" y="770" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Participant_CardProvider_di" bpmnElement="Participant_CardProvider" isHorizontal="true">
+        <omgdc:Bounds x="100" y="980" width="2100" height="240"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CardProvider_Start_di" bpmnElement="CardProvider_Start">
+        <omgdc:Bounds x="1200" y="1060" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CardProvider_Process_di" bpmnElement="CardProvider_Process">
+        <omgdc:Bounds x="1370" y="1038" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CardProvider_Result_di" bpmnElement="CardProvider_Result">
+        <omgdc:Bounds x="1550" y="1060" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CardProvider_End_di" bpmnElement="CardProvider_End">
+        <omgdc:Bounds x="1740" y="1060" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Customer_Flow_1_di" bpmnElement="Customer_Flow_1">
+        <omgdi:waypoint x="196" y="178"/>
+        <omgdi:waypoint x="270" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_2_di" bpmnElement="Customer_Flow_2">
+        <omgdi:waypoint x="370" y="178"/>
+        <omgdi:waypoint x="430" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_3_di" bpmnElement="Customer_Flow_3">
+        <omgdi:waypoint x="530" y="178"/>
+        <omgdi:waypoint x="590" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_4_di" bpmnElement="Customer_Flow_4">
+        <omgdi:waypoint x="690" y="178"/>
+        <omgdi:waypoint x="750" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_5_di" bpmnElement="Customer_Flow_5">
+        <omgdi:waypoint x="850" y="178"/>
+        <omgdi:waypoint x="930" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_6_di" bpmnElement="Customer_Flow_6">
+        <omgdi:waypoint x="955" y="203"/>
+        <omgdi:waypoint x="955" y="240"/>
+        <omgdi:waypoint x="1968" y="240"/>
+        <omgdi:waypoint x="1968" y="300"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_7_di" bpmnElement="Customer_Flow_7">
+        <omgdi:waypoint x="955" y="203"/>
+        <omgdi:waypoint x="955" y="265"/>
+        <omgdi:waypoint x="1968" y="265"/>
+        <omgdi:waypoint x="1968" y="300"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_8_di" bpmnElement="Customer_Flow_8">
+        <omgdi:waypoint x="1950" y="318"/>
+        <omgdi:waypoint x="1676" y="318"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_9_di" bpmnElement="Customer_Flow_9">
+        <omgdi:waypoint x="1640" y="318"/>
+        <omgdi:waypoint x="1386" y="318"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_10_di" bpmnElement="Customer_Flow_10">
+        <omgdi:waypoint x="1350" y="318"/>
+        <omgdi:waypoint x="1096" y="318"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_11_di" bpmnElement="Customer_Flow_11">
+        <omgdi:waypoint x="1096" y="318"/>
+        <omgdi:waypoint x="900" y="318"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Customer_Flow_12_di" bpmnElement="Customer_Flow_12">
+        <omgdi:waypoint x="800" y="318"/>
+        <omgdi:waypoint x="686" y="318"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Company_Flow_1_di" bpmnElement="Company_Flow_1">
+        <omgdi:waypoint x="196" y="628"/>
+        <omgdi:waypoint x="400" y="628"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_Flow_2_di" bpmnElement="Company_Flow_2">
+        <omgdi:waypoint x="436" y="628"/>
+        <omgdi:waypoint x="600" y="628"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_Flow_3_di" bpmnElement="Company_Flow_3">
+        <omgdi:waypoint x="700" y="628"/>
+        <omgdi:waypoint x="850" y="628"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_Flow_4_di" bpmnElement="Company_Flow_4">
+        <omgdi:waypoint x="900" y="628"/>
+        <omgdi:waypoint x="1110" y="628"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_Flow_5_di" bpmnElement="Company_Flow_5">
+        <omgdi:waypoint x="875" y="653"/>
+        <omgdi:waypoint x="875" y="710"/>
+        <omgdi:waypoint x="1450" y="710"/>
+        <omgdi:waypoint x="1450" y="748"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_Flow_6_di" bpmnElement="Company_Flow_6">
+        <omgdi:waypoint x="1146" y="628"/>
+        <omgdi:waypoint x="1400" y="628"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_Flow_7_di" bpmnElement="Company_Flow_7">
+        <omgdi:waypoint x="1418" y="646"/>
+        <omgdi:waypoint x="1418" y="748"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_Flow_8_di" bpmnElement="Company_Flow_8">
+        <omgdi:waypoint x="1400" y="788"/>
+        <omgdi:waypoint x="1250" y="788"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_Flow_9_di" bpmnElement="Company_Flow_9">
+        <omgdi:waypoint x="1150" y="788"/>
+        <omgdi:waypoint x="936" y="788"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_Flow_10_di" bpmnElement="Company_Flow_10">
+        <omgdi:waypoint x="900" y="788"/>
+        <omgdi:waypoint x="686" y="788"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_Flow_11_di" bpmnElement="Company_Flow_11">
+        <omgdi:waypoint x="650" y="788"/>
+        <omgdi:waypoint x="436" y="788"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Company_Flow_12_di" bpmnElement="Company_Flow_12">
+        <omgdi:waypoint x="400" y="788"/>
+        <omgdi:waypoint x="196" y="788"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="CardProvider_Flow_1_di" bpmnElement="CardProvider_Flow_1">
+        <omgdi:waypoint x="1236" y="1078"/>
+        <omgdi:waypoint x="1370" y="1078"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CardProvider_Flow_2_di" bpmnElement="CardProvider_Flow_2">
+        <omgdi:waypoint x="1470" y="1078"/>
+        <omgdi:waypoint x="1550" y="1078"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CardProvider_Flow_3_di" bpmnElement="CardProvider_Flow_3">
+        <omgdi:waypoint x="1586" y="1078"/>
+        <omgdi:waypoint x="1740" y="1078"/>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Message_Order_di" bpmnElement="Message_Order">
+        <omgdi:waypoint x="1968" y="336"/>
+        <omgdi:waypoint x="1968" y="490"/>
+        <omgdi:waypoint x="178" y="490"/>
+        <omgdi:waypoint x="178" y="610"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Acknowledgement_di" bpmnElement="Message_Acknowledgement">
+        <omgdi:waypoint x="418" y="610"/>
+        <omgdi:waypoint x="418" y="490"/>
+        <omgdi:waypoint x="1658" y="490"/>
+        <omgdi:waypoint x="1658" y="300"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_PaymentRequest_di" bpmnElement="Message_PaymentRequest">
+        <omgdi:waypoint x="1128" y="646"/>
+        <omgdi:waypoint x="1128" y="940"/>
+        <omgdi:waypoint x="1218" y="940"/>
+        <omgdi:waypoint x="1218" y="1060"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_PaymentResult_di" bpmnElement="Message_PaymentResult">
+        <omgdi:waypoint x="1568" y="1060"/>
+        <omgdi:waypoint x="1568" y="940"/>
+        <omgdi:waypoint x="1418" y="940"/>
+        <omgdi:waypoint x="1418" y="646"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Ticket_di" bpmnElement="Message_Ticket">
+        <omgdi:waypoint x="918" y="806"/>
+        <omgdi:waypoint x="918" y="940"/>
+        <omgdi:waypoint x="1368" y="940"/>
+        <omgdi:waypoint x="1368" y="300"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_Reminder_di" bpmnElement="Message_Reminder">
+        <omgdi:waypoint x="418" y="806"/>
+        <omgdi:waypoint x="418" y="950"/>
+        <omgdi:waypoint x="1078" y="950"/>
+        <omgdi:waypoint x="1078" y="300"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Procurement">
+    <bpmn:participant id="Participant_Company" name="Company" processRef="Process_Company"/>
+    <bpmn:participant id="Participant_Supplier" name="Supplier" processRef="Process_Supplier"/>
+    <bpmn:messageFlow id="Flow_RFP" name="RFP" sourceRef="Task_IssueRFP" targetRef="Start_Supplier_RFP"/>
+    <bpmn:messageFlow id="Flow_Proposal" name="Proposal Submission" sourceRef="Task_SubmitProposal" targetRef="Start_ReceiveProposal"/>
+    <bpmn:messageFlow id="Flow_Contract" name="Contract Terms" sourceRef="Task_Negotiate" targetRef="Task_ReviewContract"/>
+    <bpmn:messageFlow id="Flow_Signed" name="Signed Contract" sourceRef="Task_SignContract" targetRef="Task_FinalizeOnboarding"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Company" isExecutable="false">
+    <bpmn:startEvent id="Start_Need" name="Need Identified"/>
+    <bpmn:task id="Task_IssueRFP" name="Issue RFP"/>
+    <bpmn:intermediateCatchEvent id="Start_ReceiveProposal" name="Receive Proposal">
+      <bpmn:messageEventDefinition id="MessageEvent_1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Evaluate" name="Evaluate Proposals"/>
+    <bpmn:task id="Task_SiteVisit" name="Conduct Site Visits/Interviews"/>
+    <bpmn:exclusiveGateway id="Gateway_Selection" name="Supplier Selected?"/>
+    <bpmn:task id="Task_Negotiate" name="Negotiate Contract"/>
+    <bpmn:task id="Task_SignContract" name="Sign Contract"/>
+    <bpmn:task id="Task_FinalizeOnboarding" name="Onboard Supplier"/>
+    <bpmn:endEvent id="End_Onboarded" name="Supplier Onboarded"/>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Need" targetRef="Task_IssueRFP"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_IssueRFP" targetRef="Start_ReceiveProposal"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Start_ReceiveProposal" targetRef="Task_Evaluate"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Evaluate" targetRef="Task_SiteVisit"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_SiteVisit" targetRef="Gateway_Selection"/>
+    <bpmn:sequenceFlow id="Flow_6" name="Yes" sourceRef="Gateway_Selection" targetRef="Task_Negotiate"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Negotiate" targetRef="Task_SignContract"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_SignContract" targetRef="Task_FinalizeOnboarding"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_FinalizeOnboarding" targetRef="End_Onboarded"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Supplier" isExecutable="false">
+    <bpmn:startEvent id="Start_Supplier_RFP" name="RFP Received">
+      <bpmn:messageEventDefinition id="MessageEvent_2"/>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_SubmitProposal" name="Submit Proposal"/>
+    <bpmn:task id="Task_ReviewContract" name="Review Contract Terms"/>
+    <bpmn:endEvent id="End_Supplier" name="Ready for Business"/>
+    <bpmn:sequenceFlow id="Flow_S1" sourceRef="Start_Supplier_RFP" targetRef="Task_SubmitProposal"/>
+    <bpmn:sequenceFlow id="Flow_S2" sourceRef="Task_SubmitProposal" targetRef="Task_ReviewContract"/>
+    <bpmn:sequenceFlow id="Flow_S3" sourceRef="Task_ReviewContract" targetRef="End_Supplier"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_Procurement">
+      <bpmndi:BPMNShape id="Participant_Company_Di" bpmnElement="Participant_Company" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1000" height="250"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Supplier_Di" bpmnElement="Participant_Supplier" isHorizontal="true">
+        <dc:Bounds x="160" y="380" width="1000" height="250"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Need_Di" bpmnElement="Start_Need">
+        <dc:Bounds x="210" y="160" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IssueRFP_Di" bpmnElement="Task_IssueRFP">
+        <dc:Bounds x="300" y="140" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_ReceiveProposal_Di" bpmnElement="Start_ReceiveProposal">
+        <dc:Bounds x="450" y="160" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Evaluate_Di" bpmnElement="Task_Evaluate">
+        <dc:Bounds x="540" y="140" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SiteVisit_Di" bpmnElement="Task_SiteVisit">
+        <dc:Bounds x="680" y="140" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Selection_Di" bpmnElement="Gateway_Selection" isMarkerVisible="true">
+        <dc:Bounds x="810" y="155" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Negotiate_Di" bpmnElement="Task_Negotiate">
+        <dc:Bounds x="900" y="140" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SignContract_Di" bpmnElement="Task_SignContract">
+        <dc:Bounds x="1040" y="140" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FinalizeOnboarding_Di" bpmnElement="Task_FinalizeOnboarding">
+        <dc:Bounds x="1180" y="140" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Onboarded_Di" bpmnElement="End_Onboarded">
+        <dc:Bounds x="1320" y="160" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Supplier_RFP_Di" bpmnElement="Start_Supplier_RFP">
+        <dc:Bounds x="300" y="460" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SubmitProposal_Di" bpmnElement="Task_SubmitProposal">
+        <dc:Bounds x="380" y="440" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewContract_Di" bpmnElement="Task_ReviewContract">
+        <dc:Bounds x="520" y="440" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Supplier_Di" bpmnElement="End_Supplier">
+        <dc:Bounds x="660" y="460" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_Di" bpmnElement="Flow_1">
+        <di:waypoint x="246" y="178"/>
+        <di:waypoint x="300" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_Di" bpmnElement="Flow_2">
+        <di:waypoint x="400" y="180"/>
+        <di:waypoint x="450" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_Di" bpmnElement="Flow_3">
+        <di:waypoint x="486" y="178"/>
+        <di:waypoint x="540" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_Di" bpmnElement="Flow_4">
+        <di:waypoint x="640" y="180"/>
+        <di:waypoint x="680" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_Di" bpmnElement="Flow_5">
+        <di:waypoint x="780" y="180"/>
+        <di:waypoint x="810" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_Di" bpmnElement="Flow_6">
+        <di:waypoint x="860" y="180"/>
+        <di:waypoint x="900" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_Di" bpmnElement="Flow_7">
+        <di:waypoint x="1000" y="180"/>
+        <di:waypoint x="1040" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_Di" bpmnElement="Flow_8">
+        <di:waypoint x="1140" y="180"/>
+        <di:waypoint x="1180" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_Di" bpmnElement="Flow_9">
+        <di:waypoint x="1280" y="180"/>
+        <di:waypoint x="1320" y="178"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S1_Di" bpmnElement="Flow_S1">
+        <di:waypoint x="336" y="478"/>
+        <di:waypoint x="380" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S2_Di" bpmnElement="Flow_S2">
+        <di:waypoint x="480" y="480"/>
+        <di:waypoint x="520" y="480"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S3_Di" bpmnElement="Flow_S3">
+        <di:waypoint x="620" y="480"/>
+        <di:waypoint x="660" y="478"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RFP_Di" bpmnElement="Flow_RFP">
+        <di:waypoint x="350" y="220"/>
+        <di:waypoint x="350" y="460"/>
+        <di:waypoint x="336" y="460"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Proposal_Di" bpmnElement="Flow_Proposal">
+        <di:waypoint x="430" y="440"/>
+        <di:waypoint x="430" y="200"/>
+        <di:waypoint x="450" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Contract_Di" bpmnElement="Flow_Contract">
+        <di:waypoint x="950" y="220"/>
+        <di:waypoint x="950" y="440"/>
+        <di:waypoint x="570" y="440"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Signed_Di" bpmnElement="Flow_Signed">
+        <di:waypoint x="1090" y="220"/>
+        <di:waypoint x="1090" y="440"/>
+        <di:waypoint x="1180" y="180"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

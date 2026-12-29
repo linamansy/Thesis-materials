@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Shipping">
+    <bpmn:participant id="Participant_Secretary" name="Secretary" processRef="Process_Secretary" />
+    <bpmn:participant id="Participant_LogisticsHead" name="Logistics Department Head" processRef="Process_LogisticsHead" />
+    <bpmn:participant id="Participant_Warehouse" name="Warehousemen" processRef="Process_Warehouse" />
+    <bpmn:participant id="Participant_LogisticsCompanies" name="Logistic Companies" processRef="Process_LogisticsCompanies" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Secretary" isExecutable="false">
+    <bpmn:startEvent id="Start_Secretary" name="Shipping Needed" />
+    <bpmn:task id="Task_Clarify" name="Clarify Shipping Method" />
+    <bpmn:exclusiveGateway id="Gateway_Amount" name="Amount Size?" />
+    <bpmn:task id="Task_Invite" name="Invite Three Companies" />
+    <bpmn:task id="Task_Select" name="Select One Company" />
+    <bpmn:task id="Task_Label" name="Write Package Label" />
+    <bpmn:endEvent id="End_Secretary" name="Shipping Arranged" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Secretary" targetRef="Task_Clarify" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Clarify" targetRef="Gateway_Amount" />
+    <bpmn:sequenceFlow id="Flow_Large" name="Large" sourceRef="Gateway_Amount" targetRef="Task_Invite" />
+    <bpmn:sequenceFlow id="Flow_Small" name="Small" sourceRef="Gateway_Amount" targetRef="Task_Label" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Invite" targetRef="Task_Select" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Select" targetRef="End_Secretary" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_Label" targetRef="End_Secretary" />
+  </bpmn:process>
+  <bpmn:process id="Process_LogisticsHead" isExecutable="false">
+    <bpmn:startEvent id="Start_Logistics" name="Label Created" />
+    <bpmn:exclusiveGateway id="Gateway_Insurance" name="Insurance Needed?" />
+    <bpmn:task id="Task_Insurance" name="Take Parcel Insurance" />
+    <bpmn:endEvent id="End_Logistics" name="Insurance Handled" />
+    <bpmn:sequenceFlow id="Flow_L1" sourceRef="Start_Logistics" targetRef="Gateway_Insurance" />
+    <bpmn:sequenceFlow id="Flow_L2" name="Yes" sourceRef="Gateway_Insurance" targetRef="Task_Insurance" />
+    <bpmn:sequenceFlow id="Flow_L3" name="No" sourceRef="Gateway_Insurance" targetRef="End_Logistics" />
+    <bpmn:sequenceFlow id="Flow_L4" sourceRef="Task_Insurance" targetRef="End_Logistics" />
+  </bpmn:process>
+  <bpmn:process id="Process_Warehouse" isExecutable="false">
+    <bpmn:startEvent id="Start_Warehouse" name="Shipping Process Started" />
+    <bpmn:task id="Task_Package" name="Package Goods" />
+    <bpmn:task id="Task_Prepare" name="Prepare Goods for Pickup" />
+    <bpmn:endEvent id="End_Warehouse" name="Ready for Pickup" />
+    <bpmn:sequenceFlow id="Flow_W1" sourceRef="Start_Warehouse" targetRef="Task_Package" />
+    <bpmn:sequenceFlow id="Flow_W2" sourceRef="Task_Package" targetRef="Task_Prepare" />
+    <bpmn:sequenceFlow id="Flow_W3" sourceRef="Task_Prepare" targetRef="End_Warehouse" />
+  </bpmn:process>
+  <bpmn:process id="Process_LogisticsCompanies" isExecutable="false">
+    <bpmn:startEvent id="Start_Companies" name="Invitation Received" />
+    <bpmn:task id="Task_Offer" name="Make Offers" />
+    <bpmn:endEvent id="End_Companies" name="Offer Sent" />
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="Start_Companies" targetRef="Task_Offer" />
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_Offer" targetRef="End_Companies" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmn:dimension폭="1200" bpmn:dimensionHeight="800">
+      <bpmndi:BPMNShape id="Shape_Secretary" bpmn:isType="bpmn:participant" bpmn:isHorizontal="true" x="100" y="50" width="1000" height="200" />
+      <bpmndi:BPMNShape id="Shape_LogisticsHead" bpmn:isType="bpmn:participant" bpmn:isHorizontal="true" x="100" y="280" width="1000" height="150" />
+      <bpmndi:BPMNShape id="Shape_Warehouse" bpmn:isType="bpmn:participant" bpmn:isHorizontal="true" x="100" y="450" width="1000" height="150" />
+      <bpmndi:BPMNShape id="Shape_Companies" bpmn:isType="bpmn:participant" bpmn:isHorizontal="true" x="100" y="620" width="1000" height="150" />
+      
+      <bpmndi:BPMNShape id="Shape_Start_Sec" bpmn:isType="bpmn:startEvent" x="150" y="120" width="36" height="36" />
+      <bpmndi:BPMNShape id="Shape_Task_Clarify" bpmn:isType="bpmn:task" x="220" y="100" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Gateway_Amt" bpmn:isType="bpmn:exclusiveGateway" x="360" y="115" width="50" height="50" />
+      <bpmndi:BPMNShape id="Shape_Task_Invite" bpmn:isType="bpmn:task" x="450" y="50" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Task_Select" bpmn:isType="bpmn:task" x="580" y="50" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Task_Label" bpmn:isType="bpmn:task" x="450" y="170" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_End_Sec" bpmn:isType="bpmn:endEvent" x="750" y="120" width="36" height="36" />
+
+      <bpmndi:BPMNShape id="Shape_Start_Log" bpmn:isType="bpmn:startEvent" x="150" y="350" width="36" height="36" />
+      <bpmndi:BPMNShape id="Shape_Gateway_Ins" bpmn:isType="bpmn:exclusiveGateway" x="220" y="345" width="50" height="50" />
+      <bpmndi:BPMNShape id="Shape_Task_Ins" bpmn:isType="bpmn:task" x="300" y="330" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_End_Log" bpmn:isType="bpmn:endEvent" x="450" y="350" width="36" height="36" />
+
+      <bpmndi:BPMNShape id="Shape_Start_War" bpmn:isType="bpmn:startEvent" x="150" y="500" width="36" height="36" />
+      <bpmndi:BPMNShape id="Shape_Task_Pkg" bpmn:isType="bpmn:task" x="220" y="480" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_Task_Prep" bpmn:isType="bpmn:task" x="360" y="480" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_End_War" bpmn:isType="bpmn:endEvent" x="500" y="500" width="36" height="36" />
+
+      <bpmndi:BPMNShape id="Shape_Start_Comp" bpmn:isType="bpmn:startEvent" x="150" y="670" width="36" height="36" />
+      <bpmndi:BPMNShape id="Shape_Task_Offer" bpmn:isType="bpmn:task" x="220" y="650" width="100" height="80" />
+      <bpmndi:BPMNShape id="Shape_End_Comp" bpmn:isType="bpmn:endEvent" x="360" y="670" width="36" height="36" />
+
+      <bpmndi:BPMNEdge id="Edge_1" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Start_Sec" targetRef="Shape_Task_Clarify" />
+      <bpmndi:BPMNEdge id="Edge_2" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Task_Clarify" targetRef="Shape_Gateway_Amt" />
+      <bpmndi:BPMNEdge id="Edge_3" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Gateway_Amt" targetRef="Shape_Task_Invite" />
+      <bpmndi:BPMNEdge id="Edge_4" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Gateway_Amt" targetRef="Shape_Task_Label" />
+      <bpmndi:BPMNEdge id="Edge_5" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Task_Invite" targetRef="Shape_Task_Select" />
+      <bpmndi:BPMNEdge id="Edge_6" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Task_Select" targetRef="Shape_End_Sec" />
+      <bpmndi:BPMNEdge id="Edge_7" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Task_Label" targetRef="Shape_End_Sec" />
+
+      <bpmndi:BPMNEdge id="Edge_L1" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Start_Log" targetRef="Shape_Gateway_Ins" />
+      <bpmndi:BPMNEdge id="Edge_L2" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Gateway_Ins" targetRef="Shape_Task_Ins" />
+      <bpmndi:BPMNEdge id="Edge_L3" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Gateway_Ins" targetRef="Shape_End_Log" />
+      <bpmndi:BPMNEdge id="Edge_L4" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Task_Ins" targetRef="Shape_End_Log" />
+
+      <bpmndi:BPMNEdge id="Edge_W1" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Start_War" targetRef="Shape_Task_Pkg" />
+      <bpmndi:BPMNEdge id="Edge_W2" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Task_Pkg" targetRef="Shape_Task_Prep" />
+      <bpmndi:BPMNEdge id="Edge_W3" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Task_Prep" targetRef="Shape_End_War" />
+
+      <bpmndi:BPMNEdge id="Edge_C1" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Start_Comp" targetRef="Shape_Task_Offer" />
+      <bpmndi:BPMNEdge id="Edge_C2" bpmn:isType="bpmn:sequenceFlow" sourceRef="Shape_Task_Offer" targetRef="Shape_End_Comp" />
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

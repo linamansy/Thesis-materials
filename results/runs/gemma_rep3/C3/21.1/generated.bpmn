@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Shipping">
+    <bpmn:participant id="p1" name="Secretary" processRef="Process_Secretary"/>
+    <bpmn:participant id="p2" name="Logistics Department Head" processRef="Process_LogisticsHead"/>
+    <bpmn:participant id="p3" name="Warehousemen" processRef="Process_Warehousemen"/>
+    <bpmn:participant id="p4" name="Logistic Company" processRef="Process_LogisticCompany"/>
+    <bpmn:messageFlow id="mf1" name="Offers" sourceRef="t_invite" targetRef="se_receive_offers"/>
+    <bpmn:messageFlow id="mf2" name="Driver Details" sourceRef="t_send_details" targetRef="ice_receive_details"/>
+    <bpmn:messageFlow id="mf3" name="Insurance Request" sourceRef="t_check_insurance" targetRef="t_take_insurance"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Secretary" isExecutable="false">
+    <bpmn:startEvent id="se_start" name="Goods to be shipped"/>
+    <bpmn:task id="t_clarify" name="Clarify shipping method"/>
+    <bpmn:exclusiveGateway id="gw_amount" name="Amount size?"/>
+    <bpmn:task id="t_invite" name="Invite 3 companies"/>
+    <bpmn:task id="t_select" name="Select one company"/>
+    <bpmn:task id="t_label" name="Write package label"/>
+    <bpmn:intermediateCatchEvent id="ice_receive_details" name="Receive Driver Details">
+      <bpmn:messageEventDefinition id="med1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="t_store" name="Store details in shipping file"/>
+    <bpmn:endEvent id="ee_end" name="Shipping prepared"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="se_start" targetRef="t_clarify"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="t_clarify" targetRef="gw_amount"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="gw_amount" name="Large" targetRef="t_invite"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="t_invite" targetRef="t_select"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="t_select" targetRef="ice_receive_details"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="gw_amount" name="Small" targetRef="t_label"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="t_label" targetRef="ice_receive_details"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="ice_receive_details" targetRef="t_store"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="t_store" targetRef="ee_end"/>
+  </bpmn:process>
+  <bpmn:process id="Process_LogisticsHead" isExecutable="false">
+    <bpmn:task id="t_check_insurance" name="Check if insurance necessary"/>
+    <bpmn:task id="t_take_insurance" name="Take parcel insurance"/>
+    <bpmn:endEvent id="ee_lh_end" name="Insurance handled"/>
+    <bpmn:sequenceFlow id="sf1" sourceRef="t_check_insurance" targetRef="t_take_insurance"/>
+    <bpmn:sequenceFlow id="sf2" sourceRef="t_take_insurance" targetRef="ee_lh_end"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Warehousemen" isExecutable="false">
+    <bpmn:startEvent id="se_w_start" name="Packaging started"/>
+    <bpmn:task id="t_package" name="Package goods"/>
+    <bpmn:task id="t_prepare_pickup" name="Prepare for pickup"/>
+    <bpmn:endEvent id="ee_w_end" name="Goods ready"/>
+    <bpmn:sequenceFlow id="sw1" sourceRef="se_w_start" targetRef="t_package"/>
+    <bpmn:sequenceFlow id="sw2" sourceRef="t_package" targetRef="t_prepare_pickup"/>
+    <bpmn:sequenceFlow id="sw3" sourceRef="t_prepare_pickup" targetRef="ee_w_end"/>
+  </bpmn:process>
+  <bpmn:process id="Process_LogisticCompany" isExecutable="false">
+    <bpmn:startEvent id="se_lc_start" name="Selected"/>
+    <bpmn:intermediateCatchEvent id="se_receive_offers" name="Receive Invitation">
+      <bpmn:messageEventDefinition id="med2"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="t_make_offer" name="Make offer"/>
+    <bpmn:task id="t_send_details" name="Email driver details"/>
+    <bpmn:endEvent id="ee_lc_end" name="Details sent"/>
+    <bpmn:sequenceFlow id="sl1" sourceRef="se_lc_start" targetRef="se_receive_offers"/>
+    <bpmn:sequenceFlow id="sl2" sourceRef="se_receive_offers" targetRef="t_make_offer"/>
+    <bpmn:sequenceFlow id="sl3" sourceRef="t_make_offer" targetRef="t_send_details"/>
+    <bpmn:sequenceFlow id="sl4" sourceRef="t_send_details" targetRef="ee_lc_end"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_Shipping">
+      <bpmndi:BPMNShape id="Shape_P1" bpmnElement="p1" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1000" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_P2" bpmnElement="p2" isHorizontal="true">
+        <dc:Bounds x="160" y="260" width="1000" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_P3" bpmnElement="p3" isHorizontal="true">
+        <dc:Bounds x="160" y="440" width="1000" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_P4" bpmnElement="p4" isHorizontal="true">
+        <dc:Bounds x="160" y="620" width="1000" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SE1" bpmnElement="se_start">
+        <dc:Bounds x="210" y="142" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T1" bpmnElement="t_clarify">
+        <dc:Bounds x="280" y="120" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW1" bpmnElement="gw_amount" isMarkerVisible="true">
+        <dc:Bounds x="420" y="135" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T2" bpmnElement="t_invite">
+        <dc:Bounds x="520" y="80" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T3" bpmnElement="t_select">
+        <dc:Bounds x="660" y="80" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T4" bpmnElement="t_label">
+        <dc:Bounds x="520" y="180" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ICE1" bpmnElement="ice_receive_details" isInterrupting="false">
+        <dc:Bounds x="800" y="142" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T5" bpmnElement="t_store">
+        <dc:Bounds x="880" y="120" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EE1" bpmnElement="ee_end">
+        <dc:Bounds x="1030" y="142" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T6" bpmnElement="t_check_insurance">
+        <dc:Bounds x="280" y="300" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T7" bpmnElement="t_take_insurance">
+        <dc:Bounds x="440" y="300" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EE2" bpmnElement="ee_lh_end">
+        <dc:Bounds x="600" y="322" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SE3" bpmnElement="se_w_start">
+        <dc:Bounds x="210" y="492" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T8" bpmnElement="t_package">
+        <dc:Bounds x="280" y="470" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T9" bpmnElement="t_prepare_pickup">
+        <dc:Bounds x="440" y="470" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EE3" bpmnElement="ee_w_end">
+        <dc:Bounds x="600" y="492" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SE4" bpmnElement="se_lc_start">
+        <dc:Bounds x="210" y="672" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ICE2" bpmnElement="se_receive_offers" isInterrupting="false">
+        <dc:Bounds x="280" y="672" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T10" bpmnElement="t_make_offer">
+        <dc:Bounds x="360" y="650" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T11" bpmnElement="t_send_details">
+        <dc:Bounds x="500" y="650" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EE4" bpmnElement="ee_lc_end">
+        <dc:Bounds x="650" y="672" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_1" bpmnElement="f1">
+        <di:waypoint x="246" y="160"/>
+        <di:waypoint x="280" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_2" bpmnElement="f2">
+        <di:waypoint x="380" y="160"/>
+        <di:waypoint x="420" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_3" bpmnElement="f3">
+        <di:waypoint x="470" y="160"/>
+        <di:waypoint x="520" y="120"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_4" bpmnElement="f4">
+        <di:waypoint x="620" y="120"/>
+        <di:waypoint x="660" y="120"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_5" bpmnElement="f5">
+        <di:waypoint x="760" y="120"/>
+        <di:waypoint x="800" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_6" bpmnElement="f6">
+        <di:waypoint x="470" y="220"/>
+        <di:waypoint x="520" y="220"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_7" bpmnElement="f7">
+        <di:waypoint x="620" y="220"/>
+        <di:waypoint x="800" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_8" bpmnElement="f8">
+        <di:waypoint x="836" y="160"/>
+        <di:waypoint x="880" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_9" bpmnElement="f9">
+        <di:waypoint x="980" y="160"/>
+        <di:waypoint x="1030" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10" bpmnElement="sf1">
+        <di:waypoint x="380" y="340"/>
+        <di:waypoint x="440" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_11" bpmnElement="sf2">
+        <di:waypoint x="540" y="340"/>
+        <di:waypoint x="600" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_12" bpmnElement="sw1">
+        <di:waypoint x="246" y="510"/>
+        <di:waypoint x="280" y="510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_13" bpmnElement="sw2">
+        <di:waypoint x="380" y="510"/>
+        <di:waypoint x="440" y="510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_14" bpmnElement="sw3">
+        <di:waypoint x="540" y="510"/>
+        <di:waypoint x="600" y="510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_15" bpmnElement="sl1">
+        <di:waypoint x="246" y="690"/>
+        <di:waypoint x="280" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_16" bpmnElement="sl2">
+        <di:waypoint x="316" y="690"/>
+        <di:waypoint x="360" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_17" bpmnElement="sl3">
+        <di:waypoint x="460" y="690"/>
+        <di:waypoint x="500" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_18" bpmnElement="sl4">
+        <di:waypoint x="600" y="690"/>
+        <di:waypoint x="650" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_mf1" bpmnElement="mf1" flowCategory="message">
+        <di:waypoint x="570" y="160"/>
+        <di:waypoint x="570" y="650"/>
+        <di:waypoint x="316" y="650"/>
+        <di:waypoint x="316" y="708"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_mf2" bpmnElement="mf2" flowCategory="message">
+        <di:waypoint x="550" y="730"/>
+        <di:waypoint x="550" y="160"/>
+        <di:waypoint x="800" y="160"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_mf3" bpmnElement="mf3" flowCategory="message">
+        <di:waypoint x="330" y="300"/>
+        <di:waypoint x="330" y="260"/>
+        <di:waypoint x="440" y="340"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

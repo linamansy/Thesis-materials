@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Shipping">
+    <bpmn:participant id="p_secretary" name="Secretary" processRef="Process_Secretary"/>
+    <bpmn:participant id="p_logistics_head" name="Logistics Department Head" processRef="Process_LogisticsHead"/>
+    <bpmn:participant id="p_warehouse" name="Warehousemen" processRef="Process_Warehouse"/>
+    <bpmn:participant id="p_logistic_companies" name="Logistic Companies" processRef="Process_LogisticCompanies"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Secretary" isExecutable="false">
+    <bpmn:startEvent id="se_start" name="Goods to be shipped"/>
+    <bpmn:task id="t_clarify" name="Clarify shipping method"/>
+    <bpmn:exclusiveGateway id="gw_amount" name="Amount size?"/>
+    <bpmn:task id="t_invite" name="Invite three companies"/>
+    <bpmn:intermediateCatchEvent id="ice_wait" name="Wait 5-6 weeks">
+      <bpmn:timerEventDefinition id="ted1"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="t_select" name="Select one company"/>
+    <bpmn:task id="t_label" name="Write package label"/>
+    <bpmn:endEvent id="ee_sec_end" name="Shipping method decided"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="se_start" targetRef="t_clarify"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="t_clarify" targetRef="gw_amount"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="gw_amount" name="Large" targetRef="t_invite"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="gw_amount" name="Small" targetRef="t_label"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="t_invite" targetRef="ice_wait"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="ice_wait" targetRef="t_select"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="t_select" targetRef="ee_sec_end"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="t_label" targetRef="ee_sec_end"/>
+  </bpmn:process>
+  <bpmn:process id="Process_LogisticsHead" isExecutable="false">
+    <bpmn:startEvent id="se_lh_start" name="Label received"/>
+    <bpmn:exclusiveGateway id="gw_insurance" name="Insurance needed?"/>
+    <bpmn:task id="t_insurance" name="Take parcel insurance"/>
+    <bpmn:endEvent id="ee_lh_end" name="Insurance handled"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="se_lh_start" targetRef="gw_insurance"/>
+    <bpmn:sequenceFlow id="f10" sourceRef="gw_insurance" name="Yes" targetRef="t_insurance"/>
+    <bpmn:sequenceFlow id="f11" sourceRef="gw_insurance" name="No" targetRef="ee_lh_end"/>
+    <bpmn:sequenceFlow id="f12" sourceRef="t_insurance" targetRef="ee_lh_end"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Warehouse" isExecutable="false">
+    <bpmn:startEvent id="se_wh_start" name="Shipping process started"/>
+    <bpmn:task id="t_package" name="Package goods"/>
+    <bpmn:task id="t_prepare" name="Prepare for pickup"/>
+    <bpmn:endEvent id="ee_wh_end" name="Ready for pickup"/>
+    <bpmn:sequenceFlow id="f13" sourceRef="se_wh_start" targetRef="t_package"/>
+    <bpmn:sequenceFlow id="f14" sourceRef="t_package" targetRef="t_prepare"/>
+    <bpmn:sequenceFlow id="f15" sourceRef="t_prepare" targetRef="ee_wh_end"/>
+  </bpmn:process>
+  <bpmn:process id="Process_LogisticCompanies" isExecutable="false">
+    <bpmn:startEvent id="se_comp_start" name="Offer requested"/>
+    <bpmn:task id="t_offer" name="Make offer"/>
+    <bpmn:endEvent id="ee_comp_end" name="Offer sent"/>
+    <bpmn:sequenceFlow id="f16" sourceRef="se_comp_start" targetRef="t_offer"/>
+    <bpmn:sequenceFlow id="f17" sourceRef="t_offer" targetRef="ee_comp_end"/>
+  </bpmn:process>
+  <bpmn:messageFlow id="mf1" name="Offer Request" sourceRef="t_invite" targetRef="se_comp_start"/>
+  <bpmn:messageFlow id="mf2" name="Offer" sourceRef="t_offer" targetRef="t_select"/>
+</bpmn:definitions>
