@@ -20,11 +20,7 @@ The study compares three conditions that differ only in the knowledge block adde
 | `src`, `scripts`, `config.yaml` | pipeline and analysis scripts with their settings |
 | `docs` | analysis plans |
 
-## Notes
 
-- **Other areas:** variants 08.1, 09.1 and 48.1 were not generated, because retrieval had missed their target paragraph. The analysis
-  plan (`docs/prereg_other_areas_25nov.md`) had foreseen no generation in this case; the remaining cases were run as an exploratory study.
-- **Coverage judge:** the reported decisions (folders `coverage_blind`, and `coverage` for Gemma 4) were made by Claude without seeing the condition.
 
 ## Not included
 
