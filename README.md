@@ -19,13 +19,15 @@ The thesis comprises two studies:
 | `data/silver_*` | silver references, made by an LLM (gpt-oss-120b) |
 | `prompts` | prompts of retrieval, mediation and evaluation |
 | `results/runs` | generated BPMN 2.0 models, knowledge blocks and mediation output: `final_rep*` and `other_rep*` with gpt-6-luna, `gemma_rep*` with Gemma 4 |
+| `results/final_test` | final tests as reported in the thesis: required step over all 19 variants, and F1 (`scripts/final_test_19_variants.py`) |
 | `results/final`, `results/other_areas`, `results/gemma` | evaluation tables, LLM-judge decisions, check sheets |
 | `results/placement`, `results/diagnostics` | placement check, rejection test |
 | `results/gripl` | result tables for the GRIPL-v2 models |
 | `src`, `scripts`, `config.yaml` | pipeline and analysis scripts with their settings |
-| `docs` | analysis plans |
+| `docs` | analysis plans; `final_test_30dec.md` describes the final tests |
 
-
+The final test in the thesis covers all 19 variants. The original plan named the 14 order and purchasing variants; the test was
+extended after the results were known.
 
 ## Not included
 
