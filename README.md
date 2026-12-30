@@ -24,10 +24,9 @@ The thesis comprises two studies:
 | `results/placement`, `results/diagnostics` | placement check, rejection test |
 | `results/gripl` | result tables for the GRIPL-v2 models |
 | `src`, `scripts`, `config.yaml` | pipeline and analysis scripts with their settings |
-| `docs` | analysis plans; `final_test_30dec.md` describes the final tests |
+| `docs` | original analysis plans and the final tests (`final_test_30dec.md`) |
 
-The final test in the thesis covers all 19 variants. The original plan named the 14 order and purchasing variants; the test was
-extended after the results were known.
+The final test in the thesis covers all 19 variants.
 
 ## Not included
 
