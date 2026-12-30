@@ -5,6 +5,11 @@ Study materials of the bachelor's thesis by Lina Khaled.
 The study compares three conditions that differ only in the knowledge block added to the process description:
 **C1** no knowledge, **C2** the retrieved law paragraphs, **C3** the same paragraphs after mediation.
 
+The thesis comprises two studies:
+
+- **PMo study:** order and purchasing and other areas, 42 process descriptions (23 processes and 19 legal variants).
+- **GRIPL-v2 study:** mediation on 93 process models, ten of which were also generated.
+
 | Folder | Content |
 |---|---|
 | `data/final_cases` | order and purchasing: 13 processes and 14 legal variants, reference models, `key.json` (target paragraph and expected step per variant) |
